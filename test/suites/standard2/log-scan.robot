@@ -79,7 +79,7 @@ Scan Service Startup Journal
     IF    ${check_forbidden}    Should Not Find Forbidden
     Should Not Find Cannot Patch Resource
     Services Should Not Timeout When Stopping
-    API Server Should Stop Before Etcd
+    API Server Shutdown Should Follow Manager Order
     Should Find Etcd Is Ready
     Should Find MicroShift Is Ready
 
@@ -96,13 +96,13 @@ Services Should Not Timeout When Stopping
     [Documentation]    Logs should not say "Timed out waiting for services to stop"
     Pattern Should Not Appear In Log Output    ${CURSOR}    MICROSHIFT STOP TIMED OUT
 
-API Server Should Stop Before Etcd
-    [Documentation]    A systemd stop after readiness shuts down the API server before asking etcd to stop.
+API Server Shutdown Should Follow Manager Order
+    [Documentation]    The API server begins draining only after the manager asks it to stop, before etcd stops.
     ${output}    ${rc}=    Get Log Output With Pattern
     ...    ${CURSOR}
-    ...    SERVICE STOPPING.*service="(kube-apiserver|etcd)"
+    ...    SERVICE STOPPING.*service="(kube-apiserver|etcd)"|kube-apiserver .*name="ShutdownInitiated"
     Should Be Equal As Integers    ${rc}    0
-    Should Match Regexp    ${output}    (?s)service="kube-apiserver".*service="etcd"
+    Should Match Regexp    ${output}    (?s)service="kube-apiserver".*name="ShutdownInitiated".*service="etcd"
 
 Should Find Etcd Is Ready
     [Documentation]    Logs should say "etcd is ready"

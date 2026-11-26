@@ -396,9 +396,8 @@ func (s *KubeAPIServer) Run(ctx context.Context, ready chan<- struct{}, stopped 
 		return err
 	}
 
-	// Carrying a patch for NewAPIServerCommand to use cmd.Context().Done() as the stop channel
-	// instead of the channel returned by SetupSignalHandler, which expects to be called at most
-	// once in a process.
+	// The rebase patch keeps OS signal handling out of the embedded command.
+	// ExecuteContext below gives ServiceManager control of when it drains.
 	cmd := kubeapiserver.NewAPIServerCommand()
 	cmd.SetArgs([]string{
 		"--openshift-config", fd.Name(),

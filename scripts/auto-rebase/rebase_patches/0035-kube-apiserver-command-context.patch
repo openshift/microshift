@@ -1,0 +1,50 @@
+diff --git a/deps/github.com/openshift/kubernetes/cmd/kube-apiserver/app/server.go b/deps/github.com/openshift/kubernetes/cmd/kube-apiserver/app/server.go
+--- a/deps/github.com/openshift/kubernetes/cmd/kube-apiserver/app/server.go
++++ b/deps/github.com/openshift/kubernetes/cmd/kube-apiserver/app/server.go
+@@ -74,7 +74,6 @@
+ // NewAPIServerCommand creates a *cobra.Command object with default parameters
+ func NewAPIServerCommand() *cobra.Command {
+ 	s := options.NewServerRunOptions()
+-	ctx := genericapiserver.SetupSignalContextNotExiting()
+ 	featureGate := s.GenericServerRunOptions.ComponentGlobalsRegistry.FeatureGateFor(basecompatibility.DefaultKubeComponent)
+ 	cmd := &cobra.Command{
+ 		Use: "kube-apiserver",
+@@ -94,6 +93,7 @@ func NewAPIServerCommand() *cobra.Command {
+ 			rest.SetDefaultWarningHandler(rest.NoWarnings{})
+ 			return nil
+ 		},
+ 		RunE: func(cmd *cobra.Command, args []string) error {
++			ctx := cmd.Context()
+ 			verflag.PrintAndExitIfRequested()
+ 			fs := cmd.Flags()
+@@ -163,8 +163,6 @@ func NewAPIServerCommand() *cobra.Command {
+ 		},
+ 	}
+ 
+-	cmd.SetContext(ctx)
+-
+ 	fs := cmd.Flags()
+ 	namedFlagSets := s.Flags()
+ 	s.Flagz = flagz.NamedFlagSetsReader{
+diff --git a/deps/github.com/openshift/kubernetes/cmd/kube-apiserver/apiserver.go b/deps/github.com/openshift/kubernetes/cmd/kube-apiserver/apiserver.go
+--- a/deps/github.com/openshift/kubernetes/cmd/kube-apiserver/apiserver.go
++++ b/deps/github.com/openshift/kubernetes/cmd/kube-apiserver/apiserver.go
+@@ -21,16 +21,18 @@
+ import (
+ 	"os"
+ 	_ "time/tzdata" // for timeZone support in CronJob
+ 
++	genericapiserver "k8s.io/apiserver/pkg/server"
+ 	"k8s.io/component-base/cli"
+ 	_ "k8s.io/component-base/logs/json/register"          // for JSON log format registration
+ 	_ "k8s.io/component-base/metrics/prometheus/clientgo" // load all the prometheus client-go plugins
+ 	_ "k8s.io/component-base/metrics/prometheus/version"  // for version metric registration
+ 	"k8s.io/kubernetes/cmd/kube-apiserver/app"
+ )
+ 
+ func main() {
+ 	command := app.NewAPIServerCommand()
++	command.SetContext(genericapiserver.SetupSignalContextNotExiting())
+ 	code := cli.Run(command)
+ 	os.Exit(code)
+ }

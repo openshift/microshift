@@ -126,6 +126,8 @@ A SIGTERM or SIGINT after startup readiness calls `ServiceManager.StopAll` befor
 
 Signals received before readiness and service failures still cancel the parent context directly.
 
+The embedded API server drains when its service context is canceled, not when the process receives an OS signal. The standalone `kube-apiserver` binary still derives its command context from OS signals.
+
 After startup, `ServiceManager.StopServices` can stop an explicit set of registered services with the same dependency ordering without canceling the parent context. If the caller's context expires, stops already requested continue but the manager does not cancel any remaining services. This operation does not select dependents or start replacements.
 
 ## Certificate Renewal Transactions
