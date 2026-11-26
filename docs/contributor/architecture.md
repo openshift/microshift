@@ -122,7 +122,11 @@ After the control plane is ready, `StartComponents()` deploys infrastructure ser
 
 ### 5. Graceful Shutdown
 
-Signal handling (SIGTERM, SIGINT) triggers ordered service termination with a 15-second timeout.
+A SIGTERM or SIGINT after startup readiness calls `ServiceManager.StopAll` before canceling the shared parent context. Independent services stop concurrently. The manager stops each prerequisite only after its dependents signal that they have stopped, including dependents reached through already completed startup services. If ordered shutdown cannot finish, canceling the parent signals all remaining services. Ordered shutdown and the final wait share a single 15-second deadline.
+
+Signals received before readiness and service failures still cancel the parent context directly.
+
+After startup, `ServiceManager.StopServices` can stop an explicit set of registered services with the same dependency ordering without canceling the parent context. If the caller's context expires, stops already requested continue but the manager does not cancel any remaining services. This operation does not select dependents or start replacements.
 
 ## Certificate Renewal Transactions
 

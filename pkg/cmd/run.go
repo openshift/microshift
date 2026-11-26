@@ -321,6 +321,7 @@ func RunMicroshift(cfg *config.Config) error {
 	signal.Notify(sigTerm, os.Interrupt, syscall.SIGTERM)
 
 	var serviceErr error
+	var orderedStop bool
 
 	select {
 	case <-ready:
@@ -357,6 +358,7 @@ func RunMicroshift(cfg *config.Config) error {
 		select {
 		case <-sigTerm:
 			klog.Info("Interrupt received")
+			orderedStop = true
 		case err := <-m.ErrChan():
 			serviceErr = err
 			klog.Infof("Service error: %v", err)
@@ -374,11 +376,19 @@ func RunMicroshift(cfg *config.Config) error {
 	}
 	klog.Info("MICROSHIFT STOPPING")
 	microshiftStop := time.Now()
+	shutdownCtx, cancelShutdown := context.WithDeadline(context.Background(), microshiftStop.Add(gracefulShutdownTimeout*time.Second))
+	defer cancelShutdown()
+
+	if orderedStop {
+		if err := m.StopAll(shutdownCtx); err != nil {
+			klog.Warningf("Ordered service shutdown incomplete: %v", err)
+		}
+	}
 	runCancel()
 
 	select {
 	case <-stopped:
-	case <-time.After(time.Duration(gracefulShutdownTimeout) * time.Second):
+	case <-shutdownCtx.Done():
 		klog.InfoS("MICROSHIFT STOP TIMED OUT", "since-stop", time.Since(microshiftStop))
 	}
 	klog.InfoS("MICROSHIFT STOPPED", "since-stop", time.Since(microshiftStop))
