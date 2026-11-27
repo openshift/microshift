@@ -324,14 +324,10 @@ func (s *KubeAPIServer) configureAuditPolicy(cfg *config.Config) error {
 }
 
 func (s *KubeAPIServer) Run(ctx context.Context, ready chan<- struct{}, stopped chan<- struct{}) error {
+	defer close(stopped)
 	if err := s.configure(ctx, s.configuration); err != nil {
 		return fmt.Errorf("configuration failed: %w", err)
 	}
-
-	defer close(stopped)
-	errorChannel := make(chan error, 1)
-	ctx, cancel := context.WithCancel(ctx)
-	defer cancel()
 
 	restConfig, err := clientcmd.BuildConfigFromFlags(s.masterURL, "")
 	if err != nil {
@@ -347,29 +343,6 @@ func (s *KubeAPIServer) Run(ctx context.Context, ready chan<- struct{}, stopped 
 	if err != nil {
 		return err
 	}
-
-	// run readiness check
-	go func() {
-		err := wait.PollUntilContextTimeout(ctx, time.Second, kubeAPIStartupTimeout*time.Second, true, func(ctx context.Context) (bool, error) {
-			var status int
-			if err := restClient.Get().AbsPath("/readyz").Do(ctx).StatusCode(&status).Error(); err != nil {
-				klog.Infof("%q not yet ready: %v", s.Name(), err)
-				return false, nil
-			}
-			if status < 200 || status >= 400 {
-				klog.Infof("%q not yet ready: received http status %d", s.Name(), status)
-				return false, nil
-			}
-			return true, nil
-		})
-		if err != nil {
-			errorChannel <- fmt.Errorf("readiness check failed: %w", err)
-			cancel()
-			return
-		}
-		klog.Infof("%q is ready", s.Name())
-		close(ready)
-	}()
 
 	fd, err := os.CreateTemp("", "kube-apiserver-config-*.yaml")
 	if err != nil {
@@ -404,22 +377,24 @@ func (s *KubeAPIServer) Run(ctx context.Context, ready chan<- struct{}, stopped 
 		"-v", strconv.Itoa(s.verbosity),
 	})
 
-	panicChannel := make(chan any, 1)
-	go func() {
-		defer func() {
-			if r := recover(); r != nil {
-				panicChannel <- r
+	return util.RunWithReadiness(ctx, s.Name(), ready, cmd.ExecuteContext, func(ctx context.Context) error {
+		err := wait.PollUntilContextTimeout(ctx, time.Second, kubeAPIStartupTimeout*time.Second, true, func(ctx context.Context) (bool, error) {
+			var status int
+			if err := restClient.Get().AbsPath("/readyz").Do(ctx).StatusCode(&status).Error(); err != nil {
+				klog.Infof("%q not yet ready: %v", s.Name(), err)
+				return false, nil
 			}
-		}()
-		errorChannel <- cmd.ExecuteContext(ctx)
-	}()
-
-	select {
-	case err := <-errorChannel:
-		return err
-	case perr := <-panicChannel:
-		panic(perr)
-	}
+			if status < 200 || status >= 400 {
+				klog.Infof("%q not yet ready: received http status %d", s.Name(), status)
+				return false, nil
+			}
+			return true, ctx.Err()
+		})
+		if err != nil {
+			return fmt.Errorf("readiness check failed: %w", err)
+		}
+		return nil
+	})
 }
 
 func discoverEtcdServers(ctx context.Context, kubeconfigPath string) ([]string, error) {
