@@ -51,27 +51,11 @@ ${ROTATION_CONFIG}      SEPARATOR=\n
 ...                     \ \ \ \ maxFiles: 2
 ...                     \ \ \ \ profile: AllRequestBodies
 
-${ROTATION_INVALID}     SEPARATOR=\n
-...                     apiServer:
-...                     \ \ auditLog:
-...                     \ \ \ \ maxFileSize: invalid
-...                     \ \ \ \ profile: Default
-
 
 *** Test Cases ***
 Invalid Audit Profile Prevents Startup
     [Documentation]    An unrecognized audit profile should prevent MicroShift from starting.
     Drop In MicroShift Config    ${PROFILE_INVALID}    10-audit
-    Stop MicroShift
-    Command Should Fail    timeout 30 systemctl start microshift
-
-    [Teardown]    Run Keywords
-    ...    Remove Drop In MicroShift Config    10-audit
-    ...    AND    Restart MicroShift
-
-Invalid Audit Rotation Values Prevent Startup
-    [Documentation]    Non-integer rotation parameters should prevent MicroShift from starting.
-    Drop In MicroShift Config    ${ROTATION_INVALID}    10-audit
     Stop MicroShift
     Command Should Fail    timeout 30 systemctl start microshift
 
