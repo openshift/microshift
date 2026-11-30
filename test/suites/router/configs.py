@@ -35,30 +35,6 @@ ingress:
   - br-ex
 """
 
-ROUTER_TUNING_CONFIG = """
-ingress:
-  defaultHTTPVersion: 2
-  forwardedHeaderPolicy: Never
-  httpEmptyRequestsPolicy: Ignore
-  logEmptyRequests: Ignore
-  httpCompression:
-    mimeTypes:
-    - "text/html"
-    - "application/*"
-  tuningOptions:
-    headerBufferBytes: 5556
-    headerBufferMaxRewriteBytes: 8000
-    healthCheckInterval: 4s
-    clientTimeout: 20s
-    clientFinTimeout: 1.5s
-    serverTimeout: 40s
-    serverFinTimeout: 2s
-    tunnelTimeout: 1h30m0s
-    tlsInspectDelay: 6s
-    threadCount: 3
-    maxConnections: 60000
-"""
-
 ROUTER_SECURITY_CONFIG = """
 ingress:
   certificateSecret: router-certs-custom

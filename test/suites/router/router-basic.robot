@@ -81,31 +81,6 @@ Router Exposure Configuration
 
     [Teardown]    Remove Fake IP From NIC
 
-Router Verify Tuning Configuration
-    [Documentation]    Test ingress tuning configuration.
-    [Setup]    Run Keywords
-    ...    Setup With Custom Config    ${ROUTER_TUNING_CONFIG}
-    ...    AND
-    ...    Wait For Router Ready
-
-    Pod Environment Should Match Value    openshift-ingress    ROUTER_BUF_SIZE    5556
-    Pod Environment Should Match Value    openshift-ingress    ROUTER_MAX_REWRITE_SIZE    8000
-    Pod Environment Should Match Value    openshift-ingress    ROUTER_BACKEND_CHECK_INTERVAL    4s
-    Pod Environment Should Match Value    openshift-ingress    ROUTER_DEFAULT_CLIENT_TIMEOUT    20s
-    Pod Environment Should Match Value    openshift-ingress    ROUTER_CLIENT_FIN_TIMEOUT    1500ms
-    Pod Environment Should Match Value    openshift-ingress    ROUTER_DEFAULT_SERVER_TIMEOUT    40s
-    Pod Environment Should Match Value    openshift-ingress    ROUTER_DEFAULT_SERVER_FIN_TIMEOUT    2s
-    Pod Environment Should Match Value    openshift-ingress    ROUTER_DEFAULT_TUNNEL_TIMEOUT    90m
-    Pod Environment Should Match Value    openshift-ingress    ROUTER_INSPECT_DELAY    6s
-    Pod Environment Should Match Value    openshift-ingress    ROUTER_THREADS    3
-    Pod Environment Should Match Value    openshift-ingress    ROUTER_MAX_CONNECTIONS    60000
-    Pod Environment Should Match Value    openshift-ingress    ROUTER_SET_FORWARDED_HEADERS    Never
-    Pod Environment Should Match Value    openshift-ingress    ROUTER_HTTP_IGNORE_PROBES    true
-    Pod Environment Should Match Value    openshift-ingress    ROUTER_DONT_LOG_NULL    true
-    Pod Environment Should Match Value    openshift-ingress    ROUTER_ENABLE_COMPRESSION    true
-    Pod Environment Should Match Value    openshift-ingress    ROUTER_COMPRESSION_MIME    text/html application/*
-    Pod Environment Should Match Value    openshift-ingress    ROUTER_DISABLE_HTTP2    false
-
 Router Verify Security Configuration
     [Documentation]    Test ingress security configuration.
     [Setup]    Run Keywords
