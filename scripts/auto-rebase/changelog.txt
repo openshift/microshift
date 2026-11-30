@@ -1,12 +1,12 @@
-- api embedded-component b32f49f8a70985c6ad9abb2dc579abc18d143051 to 81a284bb8e3c4e7183235f7865b8233ab16eef62
-  - ef7b448b 2026-11-04T13:32:05+05:30 fix(api): Correct API server Modern TLS profile documentation
+- kubernetes embedded-component 1684819c7d9e1ac63ecee8563a6f5d5d08c7e652 to a78de5ffec67341307d621b04d7674af87258aca
+  - 395a96969 2026-11-17T05:15:57Z UPSTREAM: <carry>: OCPBUGS-103900: CVE-2026-33814: pin golang.org/x/net to sustaining fork v0.50.0-sec.4
 
-- machine-config-operator embedded-component 45ac1ae9219992cb7f21d84a547881d62799e318 to 54c09119331aee1d76b1a3ef2fa3244f081d85fe
-  - 7280abb2 2026-11-24T12:06:25Z OCPBUGS-128859: Fix mtu-migration sed eating space separator on IPv6 routes
+- machine-config-operator embedded-component 54c09119331aee1d76b1a3ef2fa3244f081d85fe to 052c8d7c7aa05f32c40f25e4b2b5dcaab2db44bf
+  - 17d04701 2026-11-03T15:44:41Z OCPBUGS-72554: on-prem: redispatch API VIP connections away from unreachable masters
 
-- ovn-kubernetes image-amd64 fbc37056e979371c1d43a638611eae75a82934ca to a2289adba7a0d2abd707ddc62b3d474b61827be9
-  - 84cfe480 2026-10-23T04:12:01-04:00 Downstream only: unicast gateway GARPs after VM migration
+- kubernetes image-amd64 1684819c7d9e1ac63ecee8563a6f5d5d08c7e652 to a78de5ffec67341307d621b04d7674af87258aca
+  - 395a96969 2026-11-17T05:15:57Z UPSTREAM: <carry>: OCPBUGS-103900: CVE-2026-33814: pin golang.org/x/net to sustaining fork v0.50.0-sec.4
 
-- ovn-kubernetes image-arm64 fbc37056e979371c1d43a638611eae75a82934ca to a2289adba7a0d2abd707ddc62b3d474b61827be9
-  - 84cfe480 2026-10-23T04:12:01-04:00 Downstream only: unicast gateway GARPs after VM migration
+- kubernetes image-arm64 1684819c7d9e1ac63ecee8563a6f5d5d08c7e652 to a78de5ffec67341307d621b04d7674af87258aca
+  - 395a96969 2026-11-17T05:15:57Z UPSTREAM: <carry>: OCPBUGS-103900: CVE-2026-33814: pin golang.org/x/net to sustaining fork v0.50.0-sec.4
 
