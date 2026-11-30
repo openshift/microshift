@@ -178,3 +178,24 @@ ingress:
 		t.Errorf("missing security volumes: certificate found=%t, client CA found=%t", certificateFound, clientCAFound)
 	}
 }
+
+func TestIngressRenderAccessLoggingConfigurationSyslog(t *testing.T) {
+	deployment := renderIngressTestDeployment(t, `
+ingress:
+  accessLogging:
+    status: Enabled
+    destination:
+      type: Syslog
+      syslog:
+        address: 1.2.3.4
+        port: 9000
+        facility: local7
+        maxLength: 1000
+`)
+	assertIngressTestEnv(t, ingressTestRouter(t, deployment), map[string]string{
+		"ROUTER_SYSLOG_ADDRESS": "1.2.3.4:9000",
+		"ROUTER_LOG_LEVEL":      "info",
+		"ROUTER_LOG_MAX_LENGTH": "1000",
+		"ROUTER_LOG_FACILITY":   "local7",
+	})
+}
