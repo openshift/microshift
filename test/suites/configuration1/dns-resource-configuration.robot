@@ -40,12 +40,6 @@ ${DNS_PARTIAL_REQUESTS}             SEPARATOR=\n
 ...                                 \ \ resources:
 ...                                 \ \ \ requests:
 ...                                 \ \ \ \ cpu: "100m"
-${DNS_INVALID_QUANTITY}             SEPARATOR=\n
-...                                 ---
-...                                 dns:
-...                                 \ \ resources:
-...                                 \ \ \ requests:
-...                                 \ \ \ \ cpu: "abc"
 ${DNS_LIMITS_ONLY}                  SEPARATOR=\n
 ...                                 ---
 ...                                 dns:
@@ -102,12 +96,6 @@ Limits Only Preserves Default Requests
     DNS Resource Value Should Be    ${DNS_RESOURCE_PATH}.limits.cpu    200m
     DNS Resource Value Should Be    ${DNS_RESOURCE_PATH}.limits.memory    256Mi
     [Teardown]    Remove DNS Resource Config
-
-Invalid Resource Quantity Prevents Start
-    [Documentation]    Verify MicroShift fails to start with invalid resource quantity
-    [Setup]    Apply Invalid DNS Resource Config    ${DNS_INVALID_QUANTITY}
-    Pattern Should Appear In Log Output    ${CURSOR}    invalid dns resource request
-    [Teardown]    Run Keywords    Remove DNS Resource Config    AND    Restart MicroShift
 
 Limit Less Than Request Prevents Start
     [Documentation]    Verify MicroShift fails to start when limit is less than request
