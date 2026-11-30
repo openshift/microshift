@@ -26,10 +26,6 @@ ${CP_VALID}                     SEPARATOR=\n
 ...                             kubelet:
 ...                             \ \ imageCredentialProviderConfigPath: ${CP_CONFIG_FILE}
 ...                             \ \ imageCredentialProviderBinDir: ${CP_BIN_DIR}
-${CP_ONLY_CONFIG_PATH}          SEPARATOR=\n
-...                             ---
-...                             kubelet:
-...                             \ \ imageCredentialProviderConfigPath: ${CP_CONFIG_FILE}
 ${CP_PROVIDER_CONFIG}           SEPARATOR=\n
 ...                             apiVersion: kubelet.config.k8s.io/v1
 ...                             kind: CredentialProviderConfig
@@ -88,14 +84,6 @@ Valid Configuration Applies Kubelet Flags
     Should Be Equal As Strings    ${config.kubelet.imageCredentialProviderConfigPath}    ${CP_CONFIG_FILE}
     Should Be Equal As Strings    ${config.kubelet.imageCredentialProviderBinDir}    ${CP_BIN_DIR}
     [Teardown]    Remove Credential Provider Config
-
-Only One Key Prevents Start
-    [Documentation]    MicroShift fails to start when only one of the two keys is set
-    [Setup]    Apply Invalid Credential Provider Config    ${CP_ONLY_CONFIG_PATH}
-    Pattern Should Appear In Log Output
-    ...    ${CURSOR}
-    ...    imageCredentialProviderConfigPath and kubelet\\.imageCredentialProviderBinDir must be set together
-    [Teardown]    Run Keywords    Remove Credential Provider Config    AND    Restart MicroShift
 
 World Writable Bin Directory Prevents Start
     [Documentation]    MicroShift refuses to start when the bin directory is writable by others

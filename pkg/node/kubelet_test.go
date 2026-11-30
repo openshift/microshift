@@ -104,5 +104,7 @@ func Test_setImageCredentialProviderFlags(t *testing.T) {
 		err := setImageCredentialProviderFlags(flags, cfg)
 		require.Error(t, err)
 		assert.Contains(t, err.Error(), "must be set together")
+		assert.Empty(t, flags.ImageCredentialProviderConfigPath)
+		assert.Empty(t, flags.ImageCredentialProviderBinDir)
 	})
 }
