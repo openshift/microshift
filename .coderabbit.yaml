@@ -13,3 +13,36 @@ reviews:
   labeling_instructions:
     - label: "ready-for-human-review"
       instructions: "Apply when CodeRabbit approves the PR with no outstanding comments or requested changes."
+  high_level_summary_in_walkthrough: true
+  high_level_summary_instructions: |
+    Keep the normal PR summary. Apply the following only to PRs targeting main.
+
+    Consult the MicroShift CI Artifact Primer for scenario naming and deployment types:
+    https://github.com/openshift-eng/edge-tooling/blob/main/plugins/microshift-ci/agents/references/microshift-ci-primer.md
+    Use it as background, not as a list of runnable jobs. Verify coverage
+    against the MicroShift scenario source. If the primer is unavailable,
+    don't claim to have read it; use the scenario source if sufficient.
+
+    Temporary pilot: If the PR title contains [CI primer pilot], add one line
+    to the walkthrough even if there is no coverage gap. Start it with
+    "Primer check:" and quote the primer's definition of zprel from
+    "Version-source markers", with a link to the source. If you cannot read
+    that section, write "Primer check: could not verify". Do not guess.
+
+    Add a short "Suggested CI (advisory)" note only if the diff and scenario
+    source show a concrete gap in normal presubmit coverage. Name the changed
+    behavior, the affected scenario, and what the extra run exercises.
+    A shared suite name does not establish equivalent coverage across RPM
+    and bootc, OS versions, architectures, or install and upgrade paths.
+
+    Recommend at most one job, and only from this main-branch allowlist:
+    - EL10 arm64 bootc periodic scenarios on the PR: /test e2e-aws-tests-bootc-periodic-arm-el10
+
+    Skip the recommendation if the job is expected to run automatically or
+    is already queued, running, or passed for this revision. If status is
+    unavailable, ask the author to check CI before running it. Show the
+    command only as inline code in a sentence, never as a standalone trigger.
+    If there is a concrete gap but no allowlisted job fits, name the scenario
+    without a command. If there is no concrete gap, omit the advisory.
+    Keep this in the walkthrough only; do not start jobs or make it a finding
+    or merge gate.
