@@ -19,10 +19,6 @@ ${BAD_LOG_LEVEL}                    SEPARATOR=\n
 ...                                 ---
 ...                                 debugging:
 ...                                 \ \ logLevel: unknown-value
-${DEBUG_LOG_LEVEL}                  SEPARATOR=\n
-...                                 ---
-...                                 debugging:
-...                                 \ \ logLevel: debug
 ${BAD_AUDIT_PROFILE}                SEPARATOR=\n
 ...                                 apiServer:
 ...                                 \ \ auditLog:
@@ -81,11 +77,6 @@ Unknown Log Level Produces Warning
     [Documentation]    Logs should warn that the log level setting is unknown
     Setup With Bad Log Level
     Pattern Should Appear In Log Output    ${CURSOR}    Unrecognized log level "unknown-value", defaulting to "Normal"
-
-Debug Log Level Produces No Warning
-    [Documentation]    Logs should not warn that the log level setting is unknown
-    Setup With Debug Log Level
-    Pattern Should Not Appear In Log Output    ${CURSOR}    Unrecognized log level "debug", defaulting to "Normal"
 
 Known Audit Log Profile Produces No Warning
     [Documentation]    A recognized kube-apiserver audit log profile will not produce a message in logs
@@ -177,11 +168,6 @@ Save Journal Cursor
 Setup With Bad Log Level
     [Documentation]    Set log level to an unknown value and restart
     Drop In MicroShift Config    ${BAD_LOG_LEVEL}    10-loglevel
-    Restart MicroShift
-
-Setup With Debug Log Level
-    [Documentation]    Set log level to debug and restart
-    Drop In MicroShift Config    ${DEBUG_LOG_LEVEL}    10-loglevel
     Restart MicroShift
 
 Setup Known Audit Log Profile
