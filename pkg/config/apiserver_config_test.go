@@ -27,3 +27,15 @@ apiServer:
 	require.ErrorContains(t, err, "unsupported cipher suite TLS_INVALID_CIPHER")
 	require.Nil(t, cfg)
 }
+
+func TestInvalidTLSVersionIsRejected(t *testing.T) {
+	cfg, err := getActiveConfigFromYAMLDropins([][]byte{[]byte(`
+apiServer:
+  tls:
+    cipherSuites:
+      - TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256
+    minVersion: VersionTLSInvalid
+`)})
+	require.ErrorContains(t, err, "unsupported value VersionTLSInvalid for tls.MinVersion")
+	require.Nil(t, cfg)
+}
