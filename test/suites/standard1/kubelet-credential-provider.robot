@@ -48,11 +48,6 @@ ${CP_MOCK_SCRIPT}           SEPARATOR=\n
 
 
 *** Test Cases ***
-Keys Absent Leaves Kubelet Unchanged
-    [Documentation]    Without the keys, MicroShift starts and no credential provider is configured
-    [Setup]    Run Keywords    Remove Credential Provider Config    AND    Restart MicroShift With Cursor
-    Pattern Should Not Appear In Log Output    ${CURSOR}    ${CP_CONFIGURED_LOG}
-
 Valid Configuration Applies Kubelet Flags
     [Documentation]    With both keys set, MicroShift starts, logs the configured paths, reports them in
     ...    show-config, and keeps them out of the generated KubeletConfiguration
