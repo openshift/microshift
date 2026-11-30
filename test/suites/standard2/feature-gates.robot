@@ -1,5 +1,5 @@
 *** Settings ***
-Documentation       Verify that that MicroShift feature gate configuration is correctly integrated into the kube-apiserver.
+Documentation       Verify MicroShift feature gates reach the kube-apiserver and in-process kubelet.
 ...                 Validation testing is handled by prerun unit tests and is not included here.
 
 Resource            ../../resources/common.resource
@@ -24,6 +24,7 @@ ${CUSTOM_FEATURE_GATES}         SEPARATOR=\n
 ...                             \ \ \ \ \ \ \ \ - TestFeatureEnabled
 ...                             \ \ \ \ \ \ disabled:
 ...                             \ \ \ \ \ \ \ \ - TestFeatureDisabled
+...                             \ \ \ \ \ \ \ \ - CPUManagerPolicyBetaOptions
 ${FEATURE_GATE_LOCK_FILE}       /var/lib/microshift/no-upgrade
 
 
@@ -34,11 +35,15 @@ Custom Feature Gates Are Passed To Kube APIServer
     ...    MicroShift configuration to the kube-apiserver, regardless of whether the feature gates are valid or have any effect.
     ...    Also verify that feature gate lock file is created when custom feature gates are configured.
     ...    The lock file prevents upgrades and configuration changes when CustomNoUpgrade feature set is used.
+    ...    Verify a supported gate also reaches the kubelet's shared runtime feature gate. The gate defaults
+    ...    to true, so it is disabled here to prove propagation.
     [Setup]    Setup Custom Feature Gates Test
     Wait Until Keyword Succeeds    2 min    5 sec
     ...    Pattern Should Appear In Log Output    ${CURSOR}    kube:feature-gates=.*TestFeatureEnabled=true
     Wait Until Keyword Succeeds    2 min    5 sec
     ...    Pattern Should Appear In Log Output    ${CURSOR}    kube:feature-gates=.*TestFeatureDisabled=false
+    Wait Until Keyword Succeeds    2 min    5 sec
+    ...    Pattern Should Appear In Log Output    ${CURSOR}    kubelet I.*CPUManagerPolicyBetaOptions":false
     Wait Until Keyword Succeeds    2 min    5 sec
     ...    Feature Gate Lock File Should Exist
     Feature Gate Lock File Should Contain Feature Gates    CustomNoUpgrade    TestFeatureEnabled
