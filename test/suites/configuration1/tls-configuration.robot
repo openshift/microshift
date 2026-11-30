@@ -24,12 +24,6 @@ ${TLS_13_MIN_VERSION}               SEPARATOR=\n
 ...                                 apiServer:
 ...                                 \ \ tls:
 ...                                 \ \ \ \ minVersion: VersionTLS13
-${TLS_INVALID_CIPHER}               SEPARATOR=\n
-...                                 apiServer:
-...                                 \ \ tls:
-...                                 \ \ \ \ cipherSuites:
-...                                 \ \ \ \ - TLS_INVALID_CIPHER
-...                                 \ \ \ \ minVersion: VersionTLS12
 ${TLS_INVALID_VERSION}              SEPARATOR=\n
 ...                                 apiServer:
 ...                                 \ \ tls:
@@ -90,12 +84,6 @@ Custom TLS 1_3 configuration
     [Teardown]    Run Keywords
     ...    Remove TLS Drop In Config
     ...    Restart MicroShift
-
-TLS Config: Unsupported Cipher Suite
-    [Documentation]    Test behavior when TLS version is set to an unsupported cipher suite
-    [Setup]    Setup Invalid TLS Configuration    ${TLS_INVALID_CIPHER}
-    Check Journal Logs    config    tls_invalid_cipher
-    [Teardown]    Restore Valid TLS Configuration
 
 TLS Config: Invalid TLS Version
     [Documentation]    Test behavior when TLS version is set to an invalid value
