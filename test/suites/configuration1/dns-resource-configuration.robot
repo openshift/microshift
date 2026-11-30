@@ -13,37 +13,20 @@ Test Tags           slow    restart
 
 
 *** Variables ***
-${DNS_DROPIN}                       10-dns-resources
-${DNS_RESOURCE_PATH}                .spec.template.spec.containers[0].resources
-${DNS_CUSTOM_RESOURCES}             SEPARATOR=\n
-...                                 ---
-...                                 dns:
-...                                 \ \ resources:
-...                                 \ \ \ requests:
-...                                 \ \ \ \ cpu: "100m"
-...                                 \ \ \ \ memory: "150Mi"
-...                                 \ \ \ limits:
-...                                 \ \ \ \ cpu: "200m"
-...                                 \ \ \ \ memory: "256Mi"
-${DNS_LIMITS_ONLY}                  SEPARATOR=\n
-...                                 ---
-...                                 dns:
-...                                 \ \ resources:
-...                                 \ \ \ limits:
-...                                 \ \ \ \ cpu: "200m"
-...                                 \ \ \ \ memory: "256Mi"
+${DNS_DROPIN}               10-dns-resources
+${DNS_CUSTOM_RESOURCES}     SEPARATOR=\n
+...                         ---
+...                         dns:
+...                         \ \ resources:
+...                         \ \ \ requests:
+...                         \ \ \ \ cpu: "100m"
+...                         \ \ \ \ memory: "150Mi"
+...                         \ \ \ limits:
+...                         \ \ \ \ cpu: "200m"
+...                         \ \ \ \ memory: "256Mi"
 
 
 *** Test Cases ***
-Limits Only Preserves Default Requests
-    [Documentation]    Configure only limits and verify default requests are preserved
-    [Setup]    Apply DNS Resource Config    ${DNS_LIMITS_ONLY}
-    DNS Resource Value Should Be    ${DNS_RESOURCE_PATH}.requests.cpu    50m
-    DNS Resource Value Should Be    ${DNS_RESOURCE_PATH}.requests.memory    70Mi
-    DNS Resource Value Should Be    ${DNS_RESOURCE_PATH}.limits.cpu    200m
-    DNS Resource Value Should Be    ${DNS_RESOURCE_PATH}.limits.memory    256Mi
-    [Teardown]    Remove DNS Resource Config
-
 DNS Resolution After Resource Change
     [Documentation]    Verify CoreDNS resolves cluster-local services after resource change
     [Setup]    Apply DNS Resource Config    ${DNS_CUSTOM_RESOURCES}
@@ -65,24 +48,6 @@ Teardown
     Restart MicroShift
     Remove Kubeconfig
     Logout MicroShift Host
-
-Get DNS Resource Value
-    [Documentation]    Get a resource value from the dns-default DaemonSet
-    [Arguments]    ${jsonpath}
-    ${value}=    Oc Get JsonPath    daemonset    openshift-dns    dns-default    ${jsonpath}
-    RETURN    ${value}
-
-DNS Resource Value Should Be
-    [Documentation]    Wait for the dns-default DaemonSet resource value to match expected
-    [Arguments]    ${jsonpath}    ${expected}
-    Wait Until Keyword Succeeds    10x    5s
-    ...    DNS Resource Value Should Match    ${jsonpath}    ${expected}
-
-DNS Resource Value Should Match
-    [Documentation]    Assert a dns-default DaemonSet resource value matches expected
-    [Arguments]    ${jsonpath}    ${expected}
-    ${value}=    Get DNS Resource Value    ${jsonpath}
-    Should Be Equal As Strings    ${value}    ${expected}
 
 Apply DNS Resource Config
     [Documentation]    Remove any existing drop-in, apply a new DNS resource config and restart MicroShift
