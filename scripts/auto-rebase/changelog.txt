@@ -1,3 +1,37 @@
-- coredns image-arm64 6704e15689cbc58c40c2747d04a39a1d55104fef to 53f738cb7fc3c617c9352f95180f834ed7d304d6
+- cluster-kube-apiserver-operator embedded-component d0b79035dcec4011d4968e4701f8ff13d921cf2e to 1638bac1b7b5eef944f9dc0b293de48c92fd0780
+  - 788cbb3 2026-09-30T19:01:58-05:00 UPSTREAM: <drop>: vendor
+  - 47509c7 2026-09-30T19:01:58-05:00 UPSTREAM: <carry>: [release-4.16] OCPBUGS-102944: Replace golang.org/x/net with github.com/openshift-sustaining/net@v0.35.0-sec.4 to address CVE-2026-33814
+
+- cluster-policy-controller embedded-component eaea543f4c845a7b65705f12e162cc121bb12f88 to 229dcb02c31ea4fae2f2b5ee03333e4baba1338d
+  - 87d34d1 2026-08-24T17:22:50+02:00 UPSTREAM: <carry>: OCPBUGS-102976: Bump golang.org/x/net to v0.35.0-sec.3
+  - b250259 2026-08-24T17:22:50+02:00 UPSTREAM: <drop>: OCPBUGS-102976: Bump golang.org/x/net to v0.35.0-sec.3
+
+- kubernetes embedded-component 41c4e9ba94f4f1bfece6b81f287a9e3cf63e79cd to 50f4c35af9b866bf81c1087151664d2a0b6ad4f9
+  - b6f205f21 2026-10-13T17:17:23+05:30 UPSTREAM: <drop>: Refresh vendor for CVE-2026-35469
+  - 400fb4628 2026-10-13T17:17:06+05:30 UPSTREAM: <carry>: Bump github.com/moby/spdystream from v0.2.0 to v0.5.1
+
+- machine-config-operator embedded-component 7327bb2359dd01f5b98c6bc3bd43ae134b080d02 to 6c538c20153776b00849446718a28fad38848383
+  - a33098bd 2026-09-07T17:13:05+05:30 Fix: added patched version of golang.org/x/net package to rectify CVE-2026-33814
+
+- openshift-controller-manager embedded-component 90f73f7ea939b221b79684ebe6d2feb843fc1f83 to 0dac343fdba23598c3f38ca31d1fe470547e1fad
+  - 0a3b774 2026-09-24T06:06:00+00:00 OCPBUGS-103056: Use patched x/net fork v0.35.0-sec.4
+
+- coredns image-amd64 6704e15689cbc58c40c2747d04a39a1d55104fef to 53f738cb7fc3c617c9352f95180f834ed7d304d6
   - 1558b08 2026-08-26T13:46:17+05:30 Fix: added patched version of golang.org/x/net package to rectify CVE-2026-33814
+
+- router image-amd64 c9c28f5d129bb4c4217b29170196b0d451190e8d to c377b5411239a76ee850389509a169e278bc1f91
+  - d108ae0 2026-11-05T11:48:14+05:30 OCPBUGS-86724: go mod tidy and vendor sync for CVE fix
+  - f20bd99 2026-11-05T11:47:25+05:30 OCPBUGS-86724: Prevent SSRF via FQDN-typed EndpointSlices
+
+- kubernetes image-amd64 41c4e9ba94f4f1bfece6b81f287a9e3cf63e79cd to 50f4c35af9b866bf81c1087151664d2a0b6ad4f9
+  - b6f205f21 2026-10-13T17:17:23+05:30 UPSTREAM: <drop>: Refresh vendor for CVE-2026-35469
+  - 400fb4628 2026-10-13T17:17:06+05:30 UPSTREAM: <carry>: Bump github.com/moby/spdystream from v0.2.0 to v0.5.1
+
+- router image-arm64 c9c28f5d129bb4c4217b29170196b0d451190e8d to c377b5411239a76ee850389509a169e278bc1f91
+  - d108ae0 2026-11-05T11:48:14+05:30 OCPBUGS-86724: go mod tidy and vendor sync for CVE fix
+  - f20bd99 2026-11-05T11:47:25+05:30 OCPBUGS-86724: Prevent SSRF via FQDN-typed EndpointSlices
+
+- kubernetes image-arm64 41c4e9ba94f4f1bfece6b81f287a9e3cf63e79cd to 50f4c35af9b866bf81c1087151664d2a0b6ad4f9
+  - b6f205f21 2026-10-13T17:17:23+05:30 UPSTREAM: <drop>: Refresh vendor for CVE-2026-35469
+  - 400fb4628 2026-10-13T17:17:06+05:30 UPSTREAM: <carry>: Bump github.com/moby/spdystream from v0.2.0 to v0.5.1
 
