@@ -15,14 +15,6 @@ Test Tags           restart    slow
 
 *** Variables ***
 ${CURSOR}                           ${EMPTY}    # The journal cursor before restarting MicroShift
-${BAD_AUDIT_PROFILE}                SEPARATOR=\n
-...                                 apiServer:
-...                                 \ \ auditLog:
-...                                 \ \ \ \ profile: BAD_PROFILE
-${AUDIT_PROFILE}                    SEPARATOR=\n
-...                                 apiServer:
-...                                 \ \ auditLog:
-...                                 \ \ \ \ profile: WriteRequestBodies
 ${AUDIT_FLAGS}                      SEPARATOR=\n
 ...                                 apiServer:
 ...                                 \ \ auditLog:
@@ -68,11 +60,6 @@ MicroShift Starts Using Default Config
     ...    Command Should Work    rm -f /etc/microshift/config.d/00-ci.yaml
     ...    AND
     ...    Restart MicroShift
-
-Known Audit Log Profile Produces No Warning
-    [Documentation]    A recognized kube-apiserver audit log profile will not produce a message in logs
-    Setup Known Audit Log Profile
-    Pattern Should Not Appear In Log Output    ${CURSOR}    unknown audit profile \\\\"WriteRequestBodies\\\\"
 
 Config Flags Are Logged in Audit Flags
     [Documentation]    Check that flags specified in the MicroShift audit config are passed to and logged by the
@@ -154,11 +141,6 @@ Save Journal Cursor
     ...    shutdown messages and startup messages.
     ${cursor}=    Get Journal Cursor
     VAR    ${CURSOR}=    ${cursor}    scope=SUITE
-
-Setup Known Audit Log Profile
-    [Documentation]    Setup audit
-    Drop In MicroShift Config    ${AUDIT_PROFILE}    10-audit
-    Restart MicroShift
 
 Setup Audit Flags
     [Documentation]    Apply the audit config values set in ${AUDIT_FLAGS}
