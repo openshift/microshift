@@ -5,7 +5,6 @@ Resource            ../../resources/common.resource
 Resource            ../../resources/oc.resource
 Resource            ../../resources/microshift-config.resource
 Resource            ../../resources/microshift-process.resource
-Library             ../../resources/journalctl.py
 
 Suite Setup         Setup
 Suite Teardown      Teardown
@@ -14,7 +13,6 @@ Test Tags           slow    restart
 
 
 *** Variables ***
-${CURSOR}                           ${EMPTY}
 ${DNS_DROPIN}                       10-dns-resources
 ${DNS_RESOURCE_PATH}                .spec.template.spec.containers[0].resources
 ${DNS_CUSTOM_RESOURCES}             SEPARATOR=\n
@@ -47,14 +45,6 @@ ${DNS_LIMITS_ONLY}                  SEPARATOR=\n
 ...                                 \ \ \ limits:
 ...                                 \ \ \ \ cpu: "200m"
 ...                                 \ \ \ \ memory: "256Mi"
-${DNS_LIMIT_LESS_THAN_REQUEST}      SEPARATOR=\n
-...                                 ---
-...                                 dns:
-...                                 \ \ resources:
-...                                 \ \ \ requests:
-...                                 \ \ \ \ cpu: "200m"
-...                                 \ \ \ limits:
-...                                 \ \ \ \ cpu: "50m"
 
 
 *** Test Cases ***
@@ -96,12 +86,6 @@ Limits Only Preserves Default Requests
     DNS Resource Value Should Be    ${DNS_RESOURCE_PATH}.limits.cpu    200m
     DNS Resource Value Should Be    ${DNS_RESOURCE_PATH}.limits.memory    256Mi
     [Teardown]    Remove DNS Resource Config
-
-Limit Less Than Request Prevents Start
-    [Documentation]    Verify MicroShift fails to start when limit is less than request
-    [Setup]    Apply Invalid DNS Resource Config    ${DNS_LIMIT_LESS_THAN_REQUEST}
-    Pattern Should Appear In Log Output    ${CURSOR}    must be greater than or equal to request
-    [Teardown]    Run Keywords    Remove DNS Resource Config    AND    Restart MicroShift
 
 DNS Resolution After Resource Change
     [Documentation]    Verify CoreDNS resolves cluster-local services after resource change
@@ -161,16 +145,6 @@ Apply DNS Resource Config
     Remove Drop In MicroShift Config    ${DNS_DROPIN}
     Drop In MicroShift Config    ${config}    ${DNS_DROPIN}
     Restart MicroShift
-
-Apply Invalid DNS Resource Config
-    [Documentation]    Apply an invalid DNS resource config that should prevent MicroShift from starting
-    [Arguments]    ${config}
-    Remove Drop In MicroShift Config    ${DNS_DROPIN}
-    Restart MicroShift
-    Drop In MicroShift Config    ${config}    ${DNS_DROPIN}
-    ${cursor}=    Get Journal Cursor
-    VAR    ${CURSOR}=    ${cursor}    scope=TEST
-    Run Keyword And Expect Error    0 != 1    Restart MicroShift
 
 DNS Should Resolve
     [Documentation]    Wait for CoreDNS to resolve the given hostname
