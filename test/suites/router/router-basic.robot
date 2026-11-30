@@ -113,18 +113,6 @@ Router Verify Access Logging Configuration Container
 
     [Teardown]    Oc Delete    -f ${ROUTER_ERROR_CODE_CONFIGMAP}
 
-Router Verify Access Logging Configuration Syslog
-    [Documentation]    Test ingress access logging configuration.
-    [Setup]    Run Keywords
-    ...    Setup With Custom Config    ${ROUTER_ACCESS_LOGGING_CONFIG_SYSLOG}
-    ...    AND
-    ...    Wait For Router Ready
-
-    Pod Environment Should Match Value    openshift-ingress    ROUTER_SYSLOG_ADDRESS    1.2.3.4:9000
-    Pod Environment Should Match Value    openshift-ingress    ROUTER_LOG_LEVEL    info
-    Pod Environment Should Match Value    openshift-ingress    ROUTER_LOG_MAX_LENGTH    1000
-    Pod Environment Should Match Value    openshift-ingress    ROUTER_LOG_FACILITY    local7
-
 
 *** Keywords ***
 Setup

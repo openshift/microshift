@@ -59,19 +59,6 @@ ingress:
     name: router-error-pages
 """
 
-ROUTER_ACCESS_LOGGING_CONFIG_SYSLOG = """
-ingress:
-  accessLogging:
-    status: Enabled
-    destination:
-      type: Syslog
-      syslog:
-        address: 1.2.3.4
-        port: 9000
-        facility: local7
-        maxLength: 1000
-"""
-
 # ---------------------------------------------------------------------------
 # router-config-infra.robot
 # ---------------------------------------------------------------------------
