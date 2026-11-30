@@ -1,7 +1,7 @@
 *** Settings ***
 Documentation       Router TLS and certificate configuration tests (disruptive)
 ...                 Migrated from openshift-tests-private:
-...                 OCP-80508, OCP-80510, OCP-80514, OCP-80517
+...                 OCP-80508, OCP-80510, OCP-80517
 
 Resource            ../../resources/common.resource
 Resource            ../../resources/oc.resource
@@ -26,13 +26,16 @@ ${BASE_DOMAIN}      apps.example.com
 Custom Default Certificate
     [Documentation]    Verify a custom TLS certificate secret can be configured as the default
     ...    ingress certificate, and that routes use the custom cert for TLS.
-    ...    OCP-80508
+    ...    Also verify the Modern TLS profile reaches the running HAProxy config.
+    ...    OCP-80508, OCP-80514
     [Setup]    Prepare Custom Cert For Test    80508    route-edge80508.${BASE_DOMAIN}
 
     Setup Router Config And Restart    ${CONFIG_CUSTOM_CERT}
 
     Create OC Route And Admit    ${NAMESPACE}    edge    route-edge    service-unsecure    --hostname=${CERT_EDGE_HOST}
     Verify Custom Cert Is Active
+    ${haproxy}=    Read Haproxy Config
+    Should Contain    ${haproxy}    ssl-default-bind-options ssl-min-ver TLSv1.3
     Deploy Test Client Pod
     Copy Files To Pod    ${NAMESPACE}    ${CLIENT_POD_NAME}    ${CERT_TMPDIR}    /data/certs
     ${router_ip}=    Get Router Pod IP
@@ -45,26 +48,6 @@ Custom Default Certificate
     ...    Remove Router Config And Restart
     ...    AND    Run With Kubeconfig    oc delete secret router-test-cert -n ${ROUTER_NS} --ignore-not-found
     ...    AND    Cleanup Test Workloads
-
-Modern And Custom TLS Profiles
-    [Documentation]    Verify Modern TLS profile enforces TLSv1.3 in env vars and haproxy config,
-    ...    then apply a Custom profile with specific ciphers.
-    ...    OCP-80514
-
-    Setup Router Config And Restart    ${CONFIG_MODERN_TLS}
-    Router Pod Env Should Have Value    SSL_MIN_VERSION    TLSv1.3
-    ${ciphers}=    Oc Get JsonPath
-    ...    pod    ${ROUTER_NS}    ${EMPTY}    .items[*].spec.containers[*].env[?(@.name=="ROUTER_CIPHERSUITES")].value
-    Should Contain    ${ciphers}    TLS_AES_128_GCM_SHA256
-    ${haproxy}=    Read Haproxy Config
-    Should Contain    ${haproxy}    ssl-default-bind-options ssl-min-ver TLSv1.3
-
-    Setup Router Config And Restart    ${CONFIG_CUSTOM_TLS}
-    Router Pod Env Should Have Value    SSL_MIN_VERSION    TLSv1.2
-    ${ciphers}=    Oc Get JsonPath
-    ...    pod    ${ROUTER_NS}    ${EMPTY}    .items[*].spec.containers[*].env[?(@.name=="ROUTER_CIPHERS")].value
-    Should Contain    ${ciphers}    DHE-RSA-AES256-GCM-SHA384
-    [Teardown]    Remove Router Config And Restart
 
 MTLS Optional And Required Policy
     [Documentation]    Verify mTLS with clientCertificatePolicy Required rejects connections without

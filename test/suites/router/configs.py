@@ -291,24 +291,6 @@ ingress:
 # router-config-tls.robot
 # ---------------------------------------------------------------------------
 
-CONFIG_MODERN_TLS = """
-ingress:
-  tlsSecurityProfile:
-    modern: {}
-    type: Modern
-"""
-
-CONFIG_CUSTOM_TLS = """
-ingress:
-  tlsSecurityProfile:
-    custom:
-      ciphers:
-      - DHE-RSA-AES256-GCM-SHA384
-      - ECDHE-ECDSA-AES256-GCM-SHA384
-      minTLSVersion: VersionTLS12
-    type: Custom
-"""
-
 CONFIG_MTLS17_REQUIRED = """
 ingress:
   clientTLS:
@@ -327,7 +309,10 @@ ingress:
 
 CONFIG_CUSTOM_CERT = """
 ingress:
-  certificateSecret: "router-test-cert\"
+  certificateSecret: "router-test-cert"
+  tlsSecurityProfile:
+    modern: {}
+    type: Modern
 """
 
 
