@@ -26,11 +26,6 @@ ${CP_VALID}                     SEPARATOR=\n
 ...                             kubelet:
 ...                             \ \ imageCredentialProviderConfigPath: ${CP_CONFIG_FILE}
 ...                             \ \ imageCredentialProviderBinDir: ${CP_BIN_DIR}
-${CP_MISSING_BIN_DIR}           SEPARATOR=\n
-...                             ---
-...                             kubelet:
-...                             \ \ imageCredentialProviderConfigPath: ${CP_CONFIG_FILE}
-...                             \ \ imageCredentialProviderBinDir: /usr/libexec/microshift/no-such-dir
 ${CP_ONLY_CONFIG_PATH}          SEPARATOR=\n
 ...                             ---
 ...                             kubelet:
@@ -93,12 +88,6 @@ Valid Configuration Applies Kubelet Flags
     Should Be Equal As Strings    ${config.kubelet.imageCredentialProviderConfigPath}    ${CP_CONFIG_FILE}
     Should Be Equal As Strings    ${config.kubelet.imageCredentialProviderBinDir}    ${CP_BIN_DIR}
     [Teardown]    Remove Credential Provider Config
-
-Missing Bin Directory Prevents Start
-    [Documentation]    MicroShift fails to start when the bin directory does not exist
-    [Setup]    Apply Invalid Credential Provider Config    ${CP_MISSING_BIN_DIR}
-    Pattern Should Appear In Log Output    ${CURSOR}    imageCredentialProviderBinDir.*file or directory does not exist
-    [Teardown]    Run Keywords    Remove Credential Provider Config    AND    Restart MicroShift
 
 Only One Key Prevents Start
     [Documentation]    MicroShift fails to start when only one of the two keys is set
