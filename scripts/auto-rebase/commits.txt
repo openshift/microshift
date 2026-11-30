@@ -5,14 +5,14 @@ https://github.com/openshift/cluster-ingress-operator embedded-component b90068a
 https://github.com/openshift/cluster-kube-apiserver-operator embedded-component b99173ad2a12fa8b60c317540a52aa5426f60e63
 https://github.com/openshift/cluster-kube-controller-manager-operator embedded-component cab37a8b6d19976051c70aa3b1e5f471297b0589
 https://github.com/openshift/cluster-kube-scheduler-operator embedded-component 5ab7becc03a10e7b19bcd9f544dbe88940157dc7
-https://github.com/openshift/cluster-network-operator embedded-component c3e2e335a4d52f4e5f97e35a9428305bd8075a94
+https://github.com/openshift/cluster-network-operator embedded-component 20cceab6f5c1ba508ecd2b5c7846f5062ffeb575
 https://github.com/openshift/cluster-openshift-controller-manager-operator embedded-component 0b26806c4afd016297e9eb612bd9a9746ec0bd8a
 https://github.com/openshift/cluster-policy-controller embedded-component 22810075f91276a6504358567abf04db071e23fa
 https://github.com/openshift/csi-external-snapshotter embedded-component 0f6d62e49e13a1b18c79662b1a7bac751bbd336d
 https://github.com/openshift/etcd embedded-component 198fd5c3a21cd4015ce020b5ea9114bfc097c630
 https://github.com/openshift/kubernetes embedded-component 4d7864576af25b833ffb9633360b2a4e36c14605
 https://github.com/openshift/kubernetes-kube-storage-version-migrator embedded-component 011ac052b84dc897b1facf9a269180369e29ea77
-https://github.com/openshift/machine-config-operator embedded-component f1ed8069ffdeab486cc2b572cfe50114e1920ce6
+https://github.com/openshift/machine-config-operator embedded-component 30e9077c983167ab19618e7f9d0b920baf21b821
 https://github.com/openshift/openshift-controller-manager embedded-component f33af2098ca26cd602b452645e29e3072088e6cc
 https://github.com/openshift/operator-framework-olm embedded-component 4be0cbe0a8f1ddec542d05aced8aabb835a831c8
 https://github.com/openshift/route-controller-manager embedded-component c2021f0df34b60ddbfb51bc64aae5ee01ca8cbc9
@@ -22,7 +22,7 @@ https://github.com/openshift/coredns image-amd64 c085be2d42c3e7113cd4fb79e4e877a
 https://github.com/openshift/csi-external-snapshotter image-amd64 0f6d62e49e13a1b18c79662b1a7bac751bbd336d
 https://github.com/openshift/router image-amd64 61ccd520dd350378d38be0c81b388d438f5af84c
 https://github.com/openshift/kube-rbac-proxy image-amd64 e87dbe50ad6bf76fd649b688de49024e3c18a1fc
-https://github.com/openshift/ovn-kubernetes image-amd64 bc568a0a3e0707e279f5db4e60f25c53e1931f93
+https://github.com/openshift/ovn-kubernetes image-amd64 0c9c5fb266ceddfa794ec9860f313e635faf7d20
 https://github.com/openshift/kubernetes image-amd64 4d7864576af25b833ffb9633360b2a4e36c14605
 https://github.com/openshift/service-ca-operator image-amd64 4ece83101d3f1422273979aaa7d15bc225530b7a
 https://github.com/openshift/oc image-arm64 682969f6eee555ac283220a285b316301f07c394
@@ -30,6 +30,6 @@ https://github.com/openshift/coredns image-arm64 c085be2d42c3e7113cd4fb79e4e877a
 https://github.com/openshift/csi-external-snapshotter image-arm64 0f6d62e49e13a1b18c79662b1a7bac751bbd336d
 https://github.com/openshift/router image-arm64 61ccd520dd350378d38be0c81b388d438f5af84c
 https://github.com/openshift/kube-rbac-proxy image-arm64 e87dbe50ad6bf76fd649b688de49024e3c18a1fc
-https://github.com/openshift/ovn-kubernetes image-arm64 bc568a0a3e0707e279f5db4e60f25c53e1931f93
+https://github.com/openshift/ovn-kubernetes image-arm64 0c9c5fb266ceddfa794ec9860f313e635faf7d20
 https://github.com/openshift/kubernetes image-arm64 4d7864576af25b833ffb9633360b2a4e36c14605
 https://github.com/openshift/service-ca-operator image-arm64 4ece83101d3f1422273979aaa7d15bc225530b7a
