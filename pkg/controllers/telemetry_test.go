@@ -35,3 +35,47 @@ func TestTelemetryManagerDisabledFromConfig(t *testing.T) {
 		}
 	}
 }
+
+func TestParseTelemetryPullSecret(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		data    string
+		want    string
+		wantErr string
+	}{
+		{
+			name: "cloud credentials",
+			data: `{"auths":{"cloud.openshift.com":{"auth":"telemetry-token"},"registry.example.com":{"auth":"registry-token"}}}`,
+			want: "telemetry-token",
+		},
+		{
+			name:    "wrong pull secret",
+			data:    `{"auths":{"registry.example.com":{"auth":"registry-token"}}}`,
+			wantErr: "cloud.openshift.com not found",
+		},
+		{
+			name:    "missing auths",
+			data:    `{}`,
+			wantErr: "auths not found",
+		},
+		{
+			name:    "missing cloud auth",
+			data:    `{"auths":{"cloud.openshift.com":{}}}`,
+			wantErr: "auth not found",
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := parsePullSecret([]byte(tc.data))
+			if tc.wantErr != "" {
+				if err == nil || err.Error() != tc.wantErr {
+					t.Fatalf("parsePullSecret() error = %v, want %q", err, tc.wantErr)
+				}
+			} else if err != nil {
+				t.Fatal(err)
+			}
+			if got != tc.want {
+				t.Errorf("parsePullSecret() = %q, want %q", got, tc.want)
+			}
+		})
+	}
+}
