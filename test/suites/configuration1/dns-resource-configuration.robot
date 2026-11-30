@@ -25,12 +25,6 @@ ${DNS_CUSTOM_RESOURCES}             SEPARATOR=\n
 ...                                 \ \ \ limits:
 ...                                 \ \ \ \ cpu: "200m"
 ...                                 \ \ \ \ memory: "256Mi"
-${DNS_PARTIAL_REQUESTS}             SEPARATOR=\n
-...                                 ---
-...                                 dns:
-...                                 \ \ resources:
-...                                 \ \ \ requests:
-...                                 \ \ \ \ cpu: "100m"
 ${DNS_LIMITS_ONLY}                  SEPARATOR=\n
 ...                                 ---
 ...                                 dns:
@@ -41,13 +35,6 @@ ${DNS_LIMITS_ONLY}                  SEPARATOR=\n
 
 
 *** Test Cases ***
-Partial Requests Preserves Defaults
-    [Documentation]    Configure only CPU request and verify memory default is preserved
-    [Setup]    Apply DNS Resource Config    ${DNS_PARTIAL_REQUESTS}
-    DNS Resource Value Should Be    ${DNS_RESOURCE_PATH}.requests.cpu    100m
-    DNS Resource Value Should Be    ${DNS_RESOURCE_PATH}.requests.memory    70Mi
-    [Teardown]    Remove DNS Resource Config
-
 Limits Only Preserves Default Requests
     [Documentation]    Configure only limits and verify default requests are preserved
     [Setup]    Apply DNS Resource Config    ${DNS_LIMITS_ONLY}

@@ -82,3 +82,13 @@ dns:
 `)
 	assertDNSTestResources(t, renderDNSTestDaemonSet(t, cfg), "100m", "150Mi", "", "")
 }
+
+func TestDNSRenderPartialRequestsPreservesDefaults(t *testing.T) {
+	cfg := loadComponentTestConfig(t, `
+dns:
+  resources:
+    requests:
+      cpu: 100m
+`)
+	assertDNSTestResources(t, renderDNSTestDaemonSet(t, cfg), "100m", "70Mi", "", "")
+}
