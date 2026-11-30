@@ -46,29 +46,6 @@ Custom Default Certificate
     ...    AND    Run With Kubeconfig    oc delete secret router-test-cert -n ${ROUTER_NS} --ignore-not-found
     ...    AND    Cleanup Test Workloads
 
-Old And Intermediate TLS Profiles
-    [Documentation]    Verify the default Intermediate TLS profile cipher settings, then apply Old
-    ...    profile and verify updated cipher settings, then restore Intermediate.
-    ...    OCP-80510
-
-    Router Pod Env Should Have Value    SSL_MIN_VERSION    TLSv1.2
-    ${ciphers}=    Oc Get JsonPath
-    ...    pod    ${ROUTER_NS}    ${EMPTY}    .items[*].spec.containers[*].env[?(@.name=="ROUTER_CIPHERSUITES")].value
-    Should Contain    ${ciphers}    TLS_AES_128_GCM_SHA256
-
-    Setup Router Config And Restart    ${CONFIG_OLD_TLS}
-    Router Pod Env Should Have Value    SSL_MIN_VERSION    TLSv1.1
-    ${ciphers}=    Oc Get JsonPath
-    ...    pod    ${ROUTER_NS}    ${EMPTY}    .items[*].spec.containers[*].env[?(@.name=="ROUTER_CIPHERS")].value
-    Should Contain    ${ciphers}    DES-CBC3-SHA
-
-    Setup Router Config And Restart    ${CONFIG_INTERMEDIATE_TLS}
-    Router Pod Env Should Have Value    SSL_MIN_VERSION    TLSv1.2
-    ${ciphers}=    Oc Get JsonPath
-    ...    pod    ${ROUTER_NS}    ${EMPTY}    .items[*].spec.containers[*].env[?(@.name=="ROUTER_CIPHERSUITES")].value
-    Should Contain    ${ciphers}    TLS_AES_128_GCM_SHA256
-    [Teardown]    Remove Router Config And Restart
-
 Modern And Custom TLS Profiles
     [Documentation]    Verify Modern TLS profile enforces TLSv1.3 in env vars and haproxy config,
     ...    then apply a Custom profile with specific ciphers.

@@ -291,20 +291,6 @@ ingress:
 # router-config-tls.robot
 # ---------------------------------------------------------------------------
 
-CONFIG_OLD_TLS = """
-ingress:
-  tlsSecurityProfile:
-    old: {}
-    type: Old
-"""
-
-CONFIG_INTERMEDIATE_TLS = """
-ingress:
-  tlsSecurityProfile:
-    intermediate: {}
-    type: Intermediate
-"""
-
 CONFIG_MODERN_TLS = """
 ingress:
   tlsSecurityProfile:

@@ -199,3 +199,49 @@ ingress:
 		"ROUTER_LOG_FACILITY":   "local7",
 	})
 }
+
+// OCP-80510: Old And Intermediate TLS Profiles.
+func TestIngressRenderOldAndIntermediateTLSProfiles(t *testing.T) {
+	const intermediateCiphers = "ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305"
+	const oldCiphers = intermediateCiphers + ":ECDHE-ECDSA-AES128-SHA256:ECDHE-RSA-AES128-SHA256:ECDHE-ECDSA-AES128-SHA:ECDHE-RSA-AES128-SHA:ECDHE-ECDSA-AES256-SHA384:ECDHE-RSA-AES256-SHA384:ECDHE-ECDSA-AES256-SHA:ECDHE-RSA-AES256-SHA:AES128-GCM-SHA256:AES256-GCM-SHA384:AES128-SHA256:AES256-SHA256:AES128-SHA:AES256-SHA:DES-CBC3-SHA"
+	for _, tc := range []struct {
+		name       string
+		dropin     string
+		minVersion string
+		ciphers    string
+	}{
+		{name: "default Intermediate", minVersion: "TLSv1.2", ciphers: intermediateCiphers},
+		{
+			name: "Old",
+			dropin: `
+ingress:
+  tlsSecurityProfile:
+    old: {}
+    type: Old
+`,
+			// HAProxy does not support TLS 1.0; production maps Old to TLS 1.1.
+			minVersion: "TLSv1.1",
+			ciphers:    oldCiphers,
+		},
+		{
+			name: "Intermediate",
+			dropin: `
+ingress:
+  tlsSecurityProfile:
+    intermediate: {}
+    type: Intermediate
+`,
+			minVersion: "TLSv1.2",
+			ciphers:    intermediateCiphers,
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			deployment := renderIngressTestDeployment(t, tc.dropin)
+			assertIngressTestEnv(t, ingressTestRouter(t, deployment), map[string]string{
+				"SSL_MIN_VERSION":     tc.minVersion,
+				"ROUTER_CIPHERS":      tc.ciphers,
+				"ROUTER_CIPHERSUITES": "TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256",
+			})
+		})
+	}
+}
