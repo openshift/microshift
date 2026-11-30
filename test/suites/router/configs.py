@@ -63,68 +63,6 @@ ingress:
 # router-config-infra.robot
 # ---------------------------------------------------------------------------
 
-LOGGING_INVALID_MAXLENGTH_NEG1 = """
-ingress:
-  accessLogging:
-    httpCaptureCookies:
-    - matchType: Exact
-      maxLength: -1
-      name: foo
-    status: Enabled
-"""
-
-LOGGING_INVALID_MAXLENGTH_ZERO = """
-ingress:
-  accessLogging:
-    httpCaptureCookies:
-    - matchType: Exact
-      maxLength: 0
-      name: foo
-    status: Enabled
-"""
-
-LOGGING_INVALID_COOKIE_NAME = """
-ingress:
-  accessLogging:
-    httpCaptureCookies:
-    - matchType: Exact
-      maxLength: 100
-      name: "foo 33#?-"
-    status: Enabled
-"""
-
-LOGGING_INVALID_HEADER_MAXLENGTH = """
-ingress:
-  accessLogging:
-    httpCaptureHeaders:
-      request:
-      - maxLength: -1
-        name: Host
-      response:
-      - maxLength: 10
-        name: "Server"
-    status: Enabled
-"""
-
-LOGGING_INVALID_STATUS = """
-ingress:
-  accessLogging:
-    httpCaptureHeaders:
-      request:
-      - maxLength: 10
-        name: Host
-    status: Enable
-"""
-
-LOGGING_COOKIES_NO_STATUS = """
-ingress:
-  accessLogging:
-    httpCaptureCookies:
-    - matchType: Prefix
-      maxLength: 100
-      namePrefix: foo
-"""
-
 CONFIG_ROUTER_REMOVED = """
 ingress:
   status: Removed
