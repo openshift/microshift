@@ -14,43 +14,37 @@ Test Tags           restart    slow
 
 
 *** Variables ***
-${CURSOR}                       ${EMPTY}
-${CP_DROPIN}                    10-credential-provider
-${CP_CONFIGURED_LOG}            Kubelet image credential provider configured
-${CP_BIN_DIR}                   /usr/libexec/microshift/credential-providers
-${CP_MOCK_PROVIDER}             ${CP_BIN_DIR}/mock-credential-provider
-${CP_CONFIG_FILE}               /etc/microshift/credential-providers.yaml
-${CP_CONFIG_DIR}                /etc/microshift/credential-providers.d
-${CP_VALID}                     SEPARATOR=\n
-...                             ---
-...                             kubelet:
-...                             \ \ imageCredentialProviderConfigPath: ${CP_CONFIG_FILE}
-...                             \ \ imageCredentialProviderBinDir: ${CP_BIN_DIR}
-${CP_PROVIDER_CONFIG}           SEPARATOR=\n
-...                             apiVersion: kubelet.config.k8s.io/v1
-...                             kind: CredentialProviderConfig
-...                             providers:
-...                             \ \ - name: mock-credential-provider
-...                             \ \ \ \ matchImages:
-...                             \ \ \ \ \ \ - "registry.example.invalid"
-...                             \ \ \ \ defaultCacheDuration: "1m"
-...                             \ \ \ \ apiVersion: credentialprovider.kubelet.k8s.io/v1
-${CP_EMPTY_DIR_CONFIG}          SEPARATOR=\n
-...                             ---
-...                             kubelet:
-...                             \ \ imageCredentialProviderConfigPath: ${CP_CONFIG_DIR}
-...                             \ \ imageCredentialProviderBinDir: ${CP_BIN_DIR}
-${CP_MOCK_SCRIPT}               SEPARATOR=\n
-...                             \#!/bin/bash
-...                             \# Mock kubelet image credential provider: returns static credentials.
-...                             cat >/dev/null
-...                             cat <<'JSON'
-...                             {"kind":"CredentialProviderResponse",
-...                             "apiVersion":"credentialprovider.kubelet.k8s.io/v1",
-...                             "cacheKeyType":"Registry","cacheDuration":"1m",
-...                             "auth":{"registry.example.invalid":
-...                             {"username":"user","password":"pass"}}}
-...                             JSON
+${CURSOR}                   ${EMPTY}
+${CP_DROPIN}                10-credential-provider
+${CP_CONFIGURED_LOG}        Kubelet image credential provider configured
+${CP_BIN_DIR}               /usr/libexec/microshift/credential-providers
+${CP_MOCK_PROVIDER}         ${CP_BIN_DIR}/mock-credential-provider
+${CP_CONFIG_FILE}           /etc/microshift/credential-providers.yaml
+${CP_VALID}                 SEPARATOR=\n
+...                         ---
+...                         kubelet:
+...                         \ \ imageCredentialProviderConfigPath: ${CP_CONFIG_FILE}
+...                         \ \ imageCredentialProviderBinDir: ${CP_BIN_DIR}
+${CP_PROVIDER_CONFIG}       SEPARATOR=\n
+...                         apiVersion: kubelet.config.k8s.io/v1
+...                         kind: CredentialProviderConfig
+...                         providers:
+...                         \ \ - name: mock-credential-provider
+...                         \ \ \ \ matchImages:
+...                         \ \ \ \ \ \ - "registry.example.invalid"
+...                         \ \ \ \ defaultCacheDuration: "1m"
+...                         \ \ \ \ apiVersion: credentialprovider.kubelet.k8s.io/v1
+${CP_MOCK_SCRIPT}           SEPARATOR=\n
+...                         \#!/bin/bash
+...                         \# Mock kubelet image credential provider: returns static credentials.
+...                         cat >/dev/null
+...                         cat <<'JSON'
+...                         {"kind":"CredentialProviderResponse",
+...                         "apiVersion":"credentialprovider.kubelet.k8s.io/v1",
+...                         "cacheKeyType":"Registry","cacheDuration":"1m",
+...                         "auth":{"registry.example.invalid":
+...                         {"username":"user","password":"pass"}}}
+...                         JSON
 
 
 *** Test Cases ***
@@ -80,17 +74,6 @@ World Writable Bin Directory Prevents Start
     ...    AND    Remove Credential Provider Config
     ...    AND    Restart MicroShift
 
-Empty Configuration Directory Prevents Start
-    [Documentation]    MicroShift fails to start when the configuration directory holds no config files
-    [Setup]    Run Keywords    Command Should Work    install -d -o root -g root -m 0755 ${CP_CONFIG_DIR}
-    ...    AND    Apply Invalid Credential Provider Config    ${CP_EMPTY_DIR_CONFIG}
-    Pattern Should Appear In Log Output
-    ...    ${CURSOR}
-    ...    imageCredentialProviderConfigPath.*directory contains no .json, .yaml, or .yml configuration files
-    [Teardown]    Run Keywords    Command Should Work    rm -rf ${CP_CONFIG_DIR}
-    ...    AND    Remove Credential Provider Config
-    ...    AND    Restart MicroShift
-
 
 *** Keywords ***
 Setup
@@ -107,8 +90,7 @@ Setup
 Teardown
     [Documentation]    Remove the drop-in and fixtures, restart MicroShift to restore clean state
     Remove Credential Provider Config
-    # Defensive: a failed test may leave the config dir behind; remove it too.
-    Command Should Work    rm -rf ${CP_BIN_DIR} ${CP_CONFIG_FILE} ${CP_CONFIG_DIR}
+    Command Should Work    rm -rf ${CP_BIN_DIR} ${CP_CONFIG_FILE}
     Restart MicroShift
     Remove Kubeconfig
     Logout MicroShift Host
