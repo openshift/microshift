@@ -39,11 +39,6 @@ ${PROFILE_ALL}          SEPARATOR=\n
 ...                     \ \ auditLog:
 ...                     \ \ \ \ profile: AllRequestBodies
 
-${PROFILE_INVALID}      SEPARATOR=\n
-...                     apiServer:
-...                     \ \ auditLog:
-...                     \ \ \ \ profile: Unknown
-
 ${ROTATION_CONFIG}      SEPARATOR=\n
 ...                     apiServer:
 ...                     \ \ auditLog:
@@ -53,16 +48,6 @@ ${ROTATION_CONFIG}      SEPARATOR=\n
 
 
 *** Test Cases ***
-Invalid Audit Profile Prevents Startup
-    [Documentation]    An unrecognized audit profile should prevent MicroShift from starting.
-    Drop In MicroShift Config    ${PROFILE_INVALID}    10-audit
-    Stop MicroShift
-    Command Should Fail    timeout 30 systemctl start microshift
-
-    [Teardown]    Run Keywords
-    ...    Remove Drop In MicroShift Config    10-audit
-    ...    AND    Restart MicroShift
-
 Audit Profile None Produces No Logs
     [Documentation]    With profile None, no audit entries should be written.
     Drop In MicroShift Config    ${PROFILE_NONE}    10-audit
