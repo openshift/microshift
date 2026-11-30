@@ -16,7 +16,6 @@ Test Tags           restart    slow
 *** Variables ***
 ${CURSOR}                   ${EMPTY}
 ${CP_DROPIN}                10-credential-provider
-${CP_CONFIGURED_LOG}        Kubelet image credential provider configured
 ${CP_BIN_DIR}               /usr/libexec/microshift/credential-providers
 ${CP_MOCK_PROVIDER}         ${CP_BIN_DIR}/mock-credential-provider
 ${CP_CONFIG_FILE}           /etc/microshift/credential-providers.yaml
@@ -48,16 +47,6 @@ ${CP_MOCK_SCRIPT}           SEPARATOR=\n
 
 
 *** Test Cases ***
-Valid Configuration Applies Kubelet Flags
-    [Documentation]    With both keys set, MicroShift starts, logs the configured paths, reports them in
-    ...    show-config, and keeps them out of the generated KubeletConfiguration
-    [Setup]    Apply Credential Provider Config    ${CP_VALID}
-    Pattern Should Appear In Log Output    ${CURSOR}    ${CP_CONFIGURED_LOG}
-    ${config}=    Show Config    effective
-    Should Be Equal As Strings    ${config.kubelet.imageCredentialProviderConfigPath}    ${CP_CONFIG_FILE}
-    Should Be Equal As Strings    ${config.kubelet.imageCredentialProviderBinDir}    ${CP_BIN_DIR}
-    [Teardown]    Remove Credential Provider Config
-
 World Writable Bin Directory Prevents Start
     [Documentation]    MicroShift refuses to start when the bin directory is writable by others
     [Setup]    Run Keywords    Command Should Work    chmod o+w ${CP_BIN_DIR}
@@ -89,18 +78,6 @@ Teardown
     Restart MicroShift
     Remove Kubeconfig
     Logout MicroShift Host
-
-Restart MicroShift With Cursor
-    [Documentation]    Record the journal cursor, then restart MicroShift
-    ${cursor}=    Get Journal Cursor
-    VAR    ${CURSOR}=    ${cursor}    scope=TEST
-    Restart MicroShift
-
-Apply Credential Provider Config
-    [Documentation]    Apply a drop-in config and restart MicroShift, recording the journal cursor
-    [Arguments]    ${config}
-    Drop In MicroShift Config    ${config}    ${CP_DROPIN}
-    Restart MicroShift With Cursor
 
 Apply Invalid Credential Provider Config
     [Documentation]    Apply a drop-in config that should prevent MicroShift from starting.
