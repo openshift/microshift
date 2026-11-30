@@ -245,3 +245,50 @@ ingress:
 		})
 	}
 }
+
+// OCP-80514: Modern And Custom TLS Profiles.
+func TestIngressRenderModernAndCustomTLSProfiles(t *testing.T) {
+	for _, tc := range []struct {
+		name       string
+		dropin     string
+		minVersion string
+		ciphers    string
+		suites     string
+	}{
+		{
+			name: "Modern",
+			dropin: `
+ingress:
+  tlsSecurityProfile:
+    modern: {}
+    type: Modern
+`,
+			minVersion: "TLSv1.3",
+			suites:     "TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256",
+		},
+		{
+			name: "Custom",
+			dropin: `
+ingress:
+  tlsSecurityProfile:
+    custom:
+      ciphers:
+      - DHE-RSA-AES256-GCM-SHA384
+      - ECDHE-ECDSA-AES256-GCM-SHA384
+      minTLSVersion: VersionTLS12
+    type: Custom
+`,
+			minVersion: "TLSv1.2",
+			ciphers:    "DHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-AES256-GCM-SHA384",
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			deployment := renderIngressTestDeployment(t, tc.dropin)
+			assertIngressTestEnv(t, ingressTestRouter(t, deployment), map[string]string{
+				"SSL_MIN_VERSION":     tc.minVersion,
+				"ROUTER_CIPHERS":      tc.ciphers,
+				"ROUTER_CIPHERSUITES": tc.suites,
+			})
+		})
+	}
+}
