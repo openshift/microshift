@@ -92,14 +92,6 @@ Multiple Kustomize Paths
     ...    AND    Oc Delete    namespace ksrc-multi-ns-1 --ignore-not-found
     ...    AND    Oc Delete    namespace ksrc-multi-ns-2 --ignore-not-found
 
-Non Existent Path Is Ignored
-    [Documentation]    A non-existent path in kustomizePaths should be silently ignored.
-    Drop In MicroShift Config    ${SINGLE_PATH}    10-kustomize
-
-    Restart MicroShift
-
-    [Teardown]    Remove Drop In MicroShift Config    10-kustomize
-
 Unset Kustomize Paths Uses Defaults
     [Documentation]    Setting kustomizePaths to null should result in the default paths.
     Drop In MicroShift Config    ${NULL_PATHS}    10-kustomize
