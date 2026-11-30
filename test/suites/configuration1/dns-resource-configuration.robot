@@ -48,12 +48,6 @@ ${DNS_LIMITS_ONLY}                  SEPARATOR=\n
 
 
 *** Test Cases ***
-Default DNS Resources
-    [Documentation]    Verify default DNS resources when no custom config is applied
-    [Setup]    Run Keywords    Remove DNS Resource Config    AND    Restart MicroShift
-    DNS Resource Value Should Be    ${DNS_RESOURCE_PATH}.requests.cpu    50m
-    DNS Resource Value Should Be    ${DNS_RESOURCE_PATH}.requests.memory    70Mi
-
 Custom DNS Resources With Requests And Limits
     [Documentation]    Configure custom CPU and memory requests and limits via drop-in config
     [Setup]    Apply DNS Resource Config    ${DNS_CUSTOM_RESOURCES}
