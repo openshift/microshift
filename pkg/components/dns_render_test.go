@@ -57,3 +57,17 @@ func assertDNSTestResources(t *testing.T, daemonSet *appsv1.DaemonSet, cpu, memo
 func TestDNSRenderDefaultResources(t *testing.T) {
 	assertDNSTestResources(t, renderDNSTestDaemonSet(t, loadComponentTestConfig(t)), "50m", "70Mi", "", "")
 }
+
+func TestDNSRenderCustomResourcesWithRequestsAndLimits(t *testing.T) {
+	cfg := loadComponentTestConfig(t, `
+dns:
+  resources:
+    requests:
+      cpu: 100m
+      memory: 150Mi
+    limits:
+      cpu: 200m
+      memory: 256Mi
+`)
+	assertDNSTestResources(t, renderDNSTestDaemonSet(t, cfg), "100m", "150Mi", "200m", "256Mi")
+}

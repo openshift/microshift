@@ -48,15 +48,6 @@ ${DNS_LIMITS_ONLY}                  SEPARATOR=\n
 
 
 *** Test Cases ***
-Custom DNS Resources With Requests And Limits
-    [Documentation]    Configure custom CPU and memory requests and limits via drop-in config
-    [Setup]    Apply DNS Resource Config    ${DNS_CUSTOM_RESOURCES}
-    DNS Resource Value Should Be    ${DNS_RESOURCE_PATH}.requests.cpu    100m
-    DNS Resource Value Should Be    ${DNS_RESOURCE_PATH}.requests.memory    150Mi
-    DNS Resource Value Should Be    ${DNS_RESOURCE_PATH}.limits.cpu    200m
-    DNS Resource Value Should Be    ${DNS_RESOURCE_PATH}.limits.memory    256Mi
-    [Teardown]    Remove DNS Resource Config
-
 Requests Only Without Limits
     [Documentation]    Configure only requests without limits and verify no limits are injected
     [Setup]    Apply DNS Resource Config    ${DNS_REQUESTS_ONLY}
