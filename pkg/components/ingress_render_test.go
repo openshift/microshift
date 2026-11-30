@@ -292,3 +292,20 @@ ingress:
 		})
 	}
 }
+
+// OCP-84260: Negative Logging Config Validation.
+func TestIngressRenderAccessLoggingCookiesWithoutStatus(t *testing.T) {
+	deployment := renderIngressTestDeployment(t, `
+ingress:
+  accessLogging:
+    httpCaptureCookies:
+    - matchType: Prefix
+      maxLength: 100
+      namePrefix: foo
+`)
+	// The original live test required the Deployment generation to stay unchanged.
+	// Compare the whole rendered Deployment, including sidecars and volumes.
+	if !reflect.DeepEqual(deployment, renderIngressTestDeployment(t)) {
+		t.Error("capture cookies without Enabled status changed the rendered Deployment")
+	}
+}
