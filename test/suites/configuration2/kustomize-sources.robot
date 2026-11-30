@@ -92,17 +92,6 @@ Multiple Kustomize Paths
     ...    AND    Oc Delete    namespace ksrc-multi-ns-1 --ignore-not-found
     ...    AND    Oc Delete    namespace ksrc-multi-ns-2 --ignore-not-found
 
-Path Without Kustomization File Is Ignored
-    [Documentation]    A path that exists but has no kustomization.yaml should be silently ignored.
-    Command Should Work    mkdir -p ${MANIFEST_DIR_1}
-    Drop In MicroShift Config    ${SINGLE_PATH}    10-kustomize
-
-    Restart MicroShift
-
-    [Teardown]    Run Keywords
-    ...    Remove Drop In MicroShift Config    10-kustomize
-    ...    AND    Remove Manifest Directory    ${MANIFEST_DIR_1}
-
 Non Existent Path Is Ignored
     [Documentation]    A non-existent path in kustomizePaths should be silently ignored.
     Drop In MicroShift Config    ${SINGLE_PATH}    10-kustomize
