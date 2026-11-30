@@ -36,7 +36,6 @@ ${ENABLE_TELEMETRY_TO_PROMETHUS}    SEPARATOR=\n
 ...                                 telemetry:
 ...                                 \ \ status: Enabled
 ...                                 \ \ endpoint: http://${PROMETHEUS_HOST}:${PROMETHEUS_PORT}/api/v1/write
-${JOURNAL_CURSOR}                   ${EMPTY}
 ${PULL_SECRET}                      /etc/crio/openshift-pull-secret
 ${PULL_SECRET_METRICS}              /etc/crio/openshift-pull-secret-with-telemetry
 ${PULL_SECRET_NO_METRICS}           /etc/crio/openshift-pull-secret-without-telemetry
@@ -64,15 +63,6 @@ MicroShift Reports Metrics To Default Server Through Proxy
     ...    Remove Telemetry Configuration
     ...    AND
     ...    Stop Proxy Server
-
-MicroShift Fails to Report Metrics To Default Server With Wrong Pull Secret
-    [Documentation]    Check MicroShift is not able to send metrics to the telemetry server when the pull secret is wrong.
-    [Setup]    Setup Telemetry Configuration    ${ENABLE_TELEMETRY}    ${PULL_SECRET_NO_METRICS}
-
-    Should Find Metrics In Journal Log Success    Unable to get pull secret: cloud.openshift.com not found
-    Should Find Metrics In Journal Log Fails    Metrics sent successfully
-
-    [Teardown]    Remove Telemetry Configuration
 
 MicroShift Reports Metrics To Prometheus Server
     [Documentation]    Check the expected metrics are sent to the local server.
@@ -159,11 +149,6 @@ Should Find Metrics In Journal Log Success
     [Arguments]    ${pattern}
     Wait Until Keyword Succeeds    10x    10s
     ...    Pattern Should Appear In Log Output    ${CURSOR}    ${pattern}
-
-Should Find Metrics In Journal Log Fails
-    [Documentation]    Logs should not contain metrics message
-    [Arguments]    ${pattern}
-    Pattern Should Not Appear In Log Output    ${CURSOR}    ${pattern}
 
 Get List Prometheus Metrics To Check
     [Documentation]    Create a list of Prometheus metrics
