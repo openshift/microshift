@@ -25,6 +25,7 @@ import (
 
 const (
 	haproxyMaxTimeoutMilliseconds = 2147483647 * time.Millisecond
+	clientCABundleFilename        = "ca-bundle.pem"
 )
 
 var (
@@ -583,7 +584,6 @@ func generateIngressParams(cfg *config.Config, fipsEnabled bool) (assets.RenderP
 	}
 
 	clientAuthPolicy := ""
-	clientCABundleFilename := "ca-bundle.pem"
 	clientCAMountPath := "/etc/pki/tls/client-ca"
 	clientCAMapName := ""
 	clientAuthCAPath := ""

@@ -1,6 +1,7 @@
 package components
 
 import (
+	"reflect"
 	"testing"
 
 	embedded "github.com/openshift/microshift/assets"
@@ -104,4 +105,76 @@ ingress:
 		"ROUTER_COMPRESSION_MIME":           "text/html application/*",
 		"ROUTER_DISABLE_HTTP2":              "false",
 	})
+}
+
+func TestIngressRenderSecurityConfiguration(t *testing.T) {
+	deployment := renderIngressTestDeployment(t, `
+ingress:
+  certificateSecret: router-certs-custom
+  routeAdmissionPolicy:
+    wildcardPolicy: WildcardsAllowed
+  clientTLS:
+    allowedSubjectPatterns: ["route-custom.apps.example.com"]
+    clientCertificatePolicy: Required
+    clientCA:
+      name: router-ca-certs-custom
+  tlsSecurityProfile:
+    type: Custom
+    custom:
+      Ciphers:
+      - ECDHE-RSA-AES256-GCM-SHA384
+      - DHE-RSA-AES256-GCM-SHA384
+      - TLS_CHACHA20_POLY1305_SHA256
+      MinTLSVersion: VersionTLS13
+`)
+	router := ingressTestRouter(t, deployment)
+	assertIngressTestEnv(t, router, map[string]string{
+		"ROUTER_ALLOW_WILDCARD_ROUTES":  "true",
+		"ROUTER_MUTUAL_TLS_AUTH":        "required",
+		"ROUTER_MUTUAL_TLS_AUTH_CA":     "/etc/pki/tls/client-ca/" + clientCABundleFilename,
+		"ROUTER_CIPHERS":                "ECDHE-RSA-AES256-GCM-SHA384:DHE-RSA-AES256-GCM-SHA384",
+		"ROUTER_CIPHERSUITES":           "TLS_CHACHA20_POLY1305_SHA256",
+		"SSL_MIN_VERSION":               "TLSv1.3",
+		"ROUTER_MUTUAL_TLS_AUTH_FILTER": "(?:route-custom.apps.example.com)",
+	})
+	for _, want := range []corev1.VolumeMount{
+		{Name: "default-certificate", MountPath: "/etc/pki/tls/private", ReadOnly: true},
+		{Name: "router-ca-certs-custom", MountPath: "/etc/pki/tls/client-ca", ReadOnly: true},
+	} {
+		found := false
+		for _, mount := range router.VolumeMounts {
+			if reflect.DeepEqual(mount, want) {
+				found = true
+			}
+		}
+		if !found {
+			t.Errorf("missing volume mount %+v", want)
+		}
+	}
+	certificateFound, clientCAFound := false, false
+	for _, volume := range deployment.Spec.Template.Spec.Volumes {
+		switch volume.Name {
+		case "default-certificate":
+			certificateFound = true
+			if volume.Secret == nil || volume.Secret.SecretName != "router-certs-custom" {
+				t.Errorf("certificate volume = %+v, want secret router-certs-custom", volume)
+			}
+		case "router-ca-certs-custom":
+			clientCAFound = true
+			ca := volume.ConfigMap
+			if ca == nil || ca.Name != "router-ca-certs-custom" {
+				t.Errorf("client CA volume = %+v, want configmap router-ca-certs-custom", volume)
+				continue
+			}
+			if ca.Optional == nil || *ca.Optional {
+				t.Error("client CA configmap must be required")
+			}
+			if len(ca.Items) != 1 || ca.Items[0].Key != clientCABundleFilename || ca.Items[0].Path != clientCABundleFilename {
+				t.Errorf("client CA items = %+v, want %s key and path", ca.Items, clientCABundleFilename)
+			}
+		}
+	}
+	if !certificateFound || !clientCAFound {
+		t.Errorf("missing security volumes: certificate found=%t, client CA found=%t", certificateFound, clientCAFound)
+	}
 }

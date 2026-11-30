@@ -35,26 +35,6 @@ ingress:
   - br-ex
 """
 
-ROUTER_SECURITY_CONFIG = """
-ingress:
-  certificateSecret: router-certs-custom
-  routeAdmissionPolicy:
-    wildcardPolicy: WildcardsAllowed
-  clientTLS:
-    allowedSubjectPatterns: ["route-custom.apps.example.com"]
-    clientCertificatePolicy: Required
-    clientCA:
-      name: router-ca-certs-custom
-  tlsSecurityProfile:
-    type: Custom
-    custom:
-      Ciphers:
-      - ECDHE-RSA-AES256-GCM-SHA384
-      - DHE-RSA-AES256-GCM-SHA384
-      - TLS_CHACHA20_POLY1305_SHA256
-      MinTLSVersion: VersionTLS13
-"""
-
 ROUTER_ACCESS_LOGGING_CONFIG = """
 ingress:
   accessLogging:
