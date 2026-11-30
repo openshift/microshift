@@ -25,13 +25,6 @@ ${DNS_CUSTOM_RESOURCES}             SEPARATOR=\n
 ...                                 \ \ \ limits:
 ...                                 \ \ \ \ cpu: "200m"
 ...                                 \ \ \ \ memory: "256Mi"
-${DNS_REQUESTS_ONLY}                SEPARATOR=\n
-...                                 ---
-...                                 dns:
-...                                 \ \ resources:
-...                                 \ \ \ requests:
-...                                 \ \ \ \ cpu: "100m"
-...                                 \ \ \ \ memory: "150Mi"
 ${DNS_PARTIAL_REQUESTS}             SEPARATOR=\n
 ...                                 ---
 ...                                 dns:
@@ -48,14 +41,6 @@ ${DNS_LIMITS_ONLY}                  SEPARATOR=\n
 
 
 *** Test Cases ***
-Requests Only Without Limits
-    [Documentation]    Configure only requests without limits and verify no limits are injected
-    [Setup]    Apply DNS Resource Config    ${DNS_REQUESTS_ONLY}
-    DNS Resource Value Should Be    ${DNS_RESOURCE_PATH}.requests.cpu    100m
-    DNS Resource Value Should Be    ${DNS_RESOURCE_PATH}.requests.memory    150Mi
-    DNS Resource Value Should Be Empty    ${DNS_RESOURCE_PATH}.limits
-    [Teardown]    Remove DNS Resource Config
-
 Partial Requests Preserves Defaults
     [Documentation]    Configure only CPU request and verify memory default is preserved
     [Setup]    Apply DNS Resource Config    ${DNS_PARTIAL_REQUESTS}
@@ -106,23 +91,11 @@ DNS Resource Value Should Be
     Wait Until Keyword Succeeds    10x    5s
     ...    DNS Resource Value Should Match    ${jsonpath}    ${expected}
 
-DNS Resource Value Should Be Empty
-    [Documentation]    Wait for the dns-default DaemonSet resource value to be empty
-    [Arguments]    ${jsonpath}
-    Wait Until Keyword Succeeds    10x    5s
-    ...    DNS Resource Value Should Match Empty    ${jsonpath}
-
 DNS Resource Value Should Match
     [Documentation]    Assert a dns-default DaemonSet resource value matches expected
     [Arguments]    ${jsonpath}    ${expected}
     ${value}=    Get DNS Resource Value    ${jsonpath}
     Should Be Equal As Strings    ${value}    ${expected}
-
-DNS Resource Value Should Match Empty
-    [Documentation]    Assert a dns-default DaemonSet resource value is empty
-    [Arguments]    ${jsonpath}
-    ${value}=    Get DNS Resource Value    ${jsonpath}
-    Should Be Empty    ${value}
 
 Apply DNS Resource Config
     [Documentation]    Remove any existing drop-in, apply a new DNS resource config and restart MicroShift

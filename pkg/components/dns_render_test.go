@@ -71,3 +71,14 @@ dns:
 `)
 	assertDNSTestResources(t, renderDNSTestDaemonSet(t, cfg), "100m", "150Mi", "200m", "256Mi")
 }
+
+func TestDNSRenderRequestsOnlyWithoutLimits(t *testing.T) {
+	cfg := loadComponentTestConfig(t, `
+dns:
+  resources:
+    requests:
+      cpu: 100m
+      memory: 150Mi
+`)
+	assertDNSTestResources(t, renderDNSTestDaemonSet(t, cfg), "100m", "150Mi", "", "")
+}
