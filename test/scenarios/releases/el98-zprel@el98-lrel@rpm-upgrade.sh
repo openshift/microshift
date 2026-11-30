@@ -44,7 +44,7 @@ scenario_run_tests() {
 
     # Enable the rhocp repo for the current minor version to install previous Z-stream version
     run_command_on_vm host1 "sudo subscription-manager repos --enable fast-datapath-for-rhel-9-\$(uname -m)-rpms"
-    run_command_on_vm host1 "sudo subscription-manager repos --enable rhocp-4.${MINOR_VERSION}-for-rhel-9-\$(uname -m)-rpms"
+    run_command_on_vm host1 "sudo subscription-manager repos --enable rhocp-${MAJOR_VERSION}.${MINOR_VERSION}-for-rhel-9-\$(uname -m)-rpms"
 
     local -r reponame=$(basename "${BREW_REPO}")
     local -r repo_url="${WEB_SERVER_URL}/rpm-repos/${reponame}"
