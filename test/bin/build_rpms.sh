@@ -10,6 +10,40 @@ SCRIPTDIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 # shellcheck source=test/bin/common.sh
 source "${SCRIPTDIR}/common.sh"
 
+# Run independent RPM jobs in the same prebuilt toolchain. Prepare the
+# image once so the parallel jobs do not race to pull it.
+use_prebuilt_builder() {
+    local -n commands=$1
+    local -r image="${BOOTC_RPM_BUILDER_IMAGE}"
+    local -a runner=(
+        podman run --rm --pull=never --userns=keep-id
+        --user "$(id -u):$(id -g)"
+        --volume "${ROOTDIR}:${ROOTDIR}:z" --workdir "${ROOTDIR}"
+        --env HOME=/tmp --env GOPATH=/tmp/go --env "GOCACHE=${OUTPUTDIR}/rpm-go-cache"
+        --env TARGET_ARCH --env MICROSHIFT_VARIANT
+    )
+    local git_dir
+    git_dir="$(git rev-parse --path-format=absolute --git-common-dir)"
+    if [[ "${git_dir}" != "${ROOTDIR}/.git" ]]; then
+        # A linked worktree refers to Git metadata outside its own directory.
+        runner+=(--volume "${git_dir}:${git_dir}:ro,z")
+    fi
+    runner+=("${image}" bash -lc)
+
+    if ! podman image exists "${image}"; then
+        podman pull --authfile "${PULL_SECRET:-${HOME}/.pull-secret.json}" "${image}"
+    fi
+
+    # These tools are used later by the bootc static-delta scenario.
+    "${runner[@]}" './scripts/fetch_tools.sh tar-diff'
+
+    local prefix i
+    printf -v prefix '%q ' "${runner[@]}"
+    for i in "${!commands[@]}"; do
+        printf -v "commands[${i}]" '%s%q' "${prefix}" "${commands[i]}"
+    done
+}
+
 build_rpms() {
     cd "${ROOTDIR}"
     echo "Cleaning up any old builds"
@@ -18,8 +52,8 @@ build_rpms() {
     # Normal build of current branch from source
     local build_cmds=("make rpm")
 
-    # In CI, build the current branch from source with the build tools using used by OCP
-    if [ -v CI_JOB_NAME ]; then
+    # Without a prebuilt image, preserve the existing CI build split.
+    if [ -v CI_JOB_NAME ] && [ -z "${BOOTC_RPM_BUILDER_IMAGE:-}" ]; then
         build_cmds=("make rpm-podman")
     fi
 
@@ -34,6 +68,9 @@ build_rpms() {
         # such as: microshift being unable to make a backup or greenboot checks failing
         './test/agent/build.sh' \
     )
+    if [[ -n "${BOOTC_RPM_BUILDER_IMAGE:-}" ]]; then
+        use_prebuilt_builder build_cmds
+    fi
     local -r num_build_cmds="${#build_cmds[@]}"
     local -r build_rpms_log="${IMAGEDIR}/build_rpms.json"
     local -r build_rpms_jobs_log="${IMAGEDIR}/build_rpms_jobs.txt"
