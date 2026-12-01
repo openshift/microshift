@@ -4,6 +4,7 @@
 
 set -xeuo pipefail
 export PS4='+ $(date "+%T.%N") ${BASH_SOURCE#$HOME/}:$LINENO \011'
+build_start="${SECONDS}"
 
 # Cannot use common.sh yet because some dependencies may be missing,
 # but we only need ROOTDIR at this time.
@@ -228,12 +229,12 @@ cd "${ROOTDIR}"
 # Set up branch-specific repos and firewalld on both build paths.
 build_deps_flag=--no-build
 if ! ${COMPOSER_CLI_BUILDS} && ! ${UPDATE_CACHE}; then
-    # Periodic conformance scenarios still use Go to build Sonobuoy on the host.
-    if [[ -n "${BOOTC_RPM_BUILDER_IMAGE:-}" && "${CI_JOB_NAME}" != *periodic* ]]; then
+    # Prow presubmits skip conformance even when using the periodic test set.
+    # Other periodic jobs can still need host Go to build Sonobuoy.
+    if [[ "${CI_JOB_NAME}" != *conformance* ]] &&
+       [[ "${CI_JOB_NAME}" == pull-ci-* || "${CI_JOB_NAME}" != *periodic* ]]; then
         build_deps_flag=--no-build-deps
     fi
-else
-    unset BOOTC_RPM_BUILDER_IMAGE
 fi
 $(dry_run) bash -x ./scripts/devenv-builder/configure-vm.sh --skip-dnf-update "${build_deps_flag}" --force-firewall "${PULL_SECRET}"
 if ${COMPOSER_CLI_BUILDS} || ${UPDATE_CACHE}; then
@@ -284,7 +285,11 @@ else
 
     # Re-build from source after downloading the cache because
     # the build may depend on some cached artifacts
-    $(dry_run) bash -x ./bin/build_rpms.sh
+    if ${COMPOSER_CLI_BUILDS}; then
+        $(dry_run) bash -x ./bin/build_rpms.sh
+    else
+        PULL_SECRET="${PULL_SECRET}" $(dry_run) bash -x ./bin/build_rpms.sh --container
+    fi
 
     # Optionally run bootc image builds
     if ${COMPOSER_CLI_BUILDS} ; then
@@ -294,5 +299,5 @@ else
     fi
 fi
 
-echo "Build phase complete"
+echo "Build phase complete in $((SECONDS - build_start))s"
 exit 0

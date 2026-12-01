@@ -684,26 +684,17 @@ on the runtime environment:
 > See [Image Caching in AWS S3 Bucket](#image-caching-in-aws-s3-bucket)
 > for more information.
 
-Bootc-only CI jobs set up the artifact web server and container tools
-without installing or starting `osbuild-composer`. `-update_cache`
-still uses Composer because it also builds ostree artifacts.
+Bootc-only CI jobs build the RPM toolchain image from
+`packaging/images/Containerfile.rpm-builder` once on the hypervisor and
+use it for all source RPMs, the test-agent RPM, and the static-delta
+tools. These jobs skip Composer. Jobs that can run conformance keep host
+build tools for Sonobuoy. The mixed `-update_cache` path is unchanged.
 
-To try the prebuilt RPM toolchain, set `BOOTC_RPM_BUILDER_IMAGE` to an
-image built from `packaging/images/Containerfile.rpm-builder`. Use an
-image for the hypervisor's architecture, pinned by digest in CI. For
-example, on a disposable hypervisor with CI credentials and a published
-builder image:
-
-```bash
-CI_JOB_NAME=microshift-metal-bootc-el9 \
-  BOOTC_RPM_BUILDER_IMAGE='registry.example.com/microshift/rpm-builder@sha256:<digest>' \
-  ./test/bin/ci_phase_iso_build.sh
-```
-
-This uses the prebuilt image for all RPM builds and prepares the
-static-delta tools. Non-periodic bootc jobs then skip installing the RPM
-build dependencies on the host. Periodic jobs still install host Go
-for the Sonobuoy conformance scenario.
+To estimate the build phase with the RPM toolchain image already on disk,
+subtract `RPM builder image built in` from `Build phase complete in` in
+the CI log. Compare that result with the same job and cache state on the
+baseline. This estimate does not include a registry pull for the custom
+image.
 
 ### ci_phase_iso_boot.sh
 
