@@ -347,6 +347,7 @@ gettool_tar-diff() {
     # See https://github.com/containers/tar-diff
     local ver="v0.1.2"
     for pkg in tar-diff tar-patch ; do
+        [[ -x "${DEST_DIR}/${pkg}" ]] && continue
         GOBIN=${DEST_DIR} GOFLAGS="" go install -mod=mod github.com/containers/tar-diff/cmd/${pkg}@${ver}
     done
 }
