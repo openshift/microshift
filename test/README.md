@@ -684,6 +684,27 @@ on the runtime environment:
 > See [Image Caching in AWS S3 Bucket](#image-caching-in-aws-s3-bucket)
 > for more information.
 
+Bootc-only CI jobs set up the artifact web server and container tools
+without installing or starting `osbuild-composer`. `-update_cache`
+still uses Composer because it also builds ostree artifacts.
+
+To try the prebuilt RPM toolchain, set `BOOTC_RPM_BUILDER_IMAGE` to an
+image built from `packaging/images/Containerfile.rpm-builder`. Use an
+image for the hypervisor's architecture, pinned by digest in CI. For
+example, on a disposable hypervisor with CI credentials and a published
+builder image:
+
+```bash
+CI_JOB_NAME=microshift-metal-bootc-el9 \
+  BOOTC_RPM_BUILDER_IMAGE='registry.example.com/microshift/rpm-builder@sha256:<digest>' \
+  ./test/bin/ci_phase_iso_build.sh
+```
+
+This uses the prebuilt image for all RPM builds and prepares the
+static-delta tools. Non-periodic bootc jobs then skip installing the RPM
+build dependencies on the host. Periodic jobs still install host Go
+for the Sonobuoy conformance scenario.
+
 ### ci_phase_iso_boot.sh
 
 Runs on the hypervisor. Responsible for launching all of the VMs that
