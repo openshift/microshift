@@ -279,25 +279,25 @@ get_scenario_type_from_path() {
 
 # Prepare a static delta file between two container images specified in the
 # function arguments. The images are copied from the mirror registry to a local
-# directory and compared using the 'tar-diff' command.
+# directory and compared using the 'oci-delta' command.
 #
-# The result is stored in the '${BOOTC_STATIC_DELTA}/${src}@${dst}.tardiff' file.
+# The result is stored in the '${BOOTC_STATIC_DELTA}/${src}@${dst}.delta' file.
 #
 # Arguments:
 #   src - Source container image name
 #   dst - Destination container image name
 # Return:
-#   '${src}@${dst}.tardiff' file stored in the '${BOOTC_STATIC_DELTA}' directory
+#   '${src}@${dst}.delta' file stored in the '${BOOTC_STATIC_DELTA}' directory
 prepare_static_delta() {
     local -r src=$1
     local -r dst=$2
-    local -r tardiff="${src}@${dst}.tardiff"
+    local -r delta="${src}@${dst}.delta"
 
     local -r workdir="$(mktemp -d /tmp/bootc-delta-prepare.XXXXXXXX)"
     # shellcheck disable=SC2164
     pushd "${workdir}" &>/dev/null
 
-    "${ROOTDIR}/scripts/fetch_tools.sh" tar-diff
+    "${ROOTDIR}/scripts/fetch_tools.sh" oci-delta
 
     # Export the images and archive them
     # Note: Cannot use 'docker-archive' because it only supports Docker Schema 2 manifests
@@ -308,13 +308,19 @@ prepare_static_delta() {
             oci-archive:"${i}.tar"
     done
 
-    # Create a tar-diff file and list tar sizes
-    "${ROOTDIR}/_output/bin/tar-diff" "${src}.tar" "${dst}.tar" "${tardiff}"
-    ls -lh ./*.tar*
+    # Create an oci-delta file and list the image and delta sizes.
+    # Note: The command runs under 'sudo' to avoid the tool re-executing
+    # itself into a user namespace when started as a non-root user. The
+    # ownership of the result is restored afterwards to keep the files in
+    # the '${BOOTC_STATIC_DELTA}' directory manageable by the invoking user.
+    sudo "${ROOTDIR}/_output/bin/oci-delta" create --statistics \
+        "${src}.tar" "${dst}.tar" "${delta}"
+    sudo chown "$(id -u):$(id -g)" "${delta}"
+    ls -lh ./*.tar* "${delta}"
 
-    # Store the tar-diff file in the static delta directory
+    # Store the oci-delta file in the static delta directory
     mkdir -p "${BOOTC_STATIC_DELTA}"
-    mv -f "${tardiff}" "${BOOTC_STATIC_DELTA}/"
+    mv -f "${delta}" "${BOOTC_STATIC_DELTA}/"
 
     # shellcheck disable=SC2164
     popd &>/dev/null
@@ -322,11 +328,13 @@ prepare_static_delta() {
 }
 
 # Apply a static delta file created by the 'prepare_static_delta' function.
-# The '${src}' image is copied from the mirror registry to a local directory
-# and merged with the '${BOOTC_STATIC_DELTA}/${src}@${dst}.tardiff' file.
+# The '${src}' image is copied from the mirror registry into the local
+# container storage, where the layers it shares with the '${dst}' image are
+# reused to reconstruct the '${dst}' image from the
+# '${BOOTC_STATIC_DELTA}/${src}@${dst}.delta' file.
 #
-# The result of the merge is uploaded to the mirror registry and stored under
-# the '${dst}-patched' name.
+# The result of the reconstruction is uploaded to the mirror registry and
+# stored under the '${dst}-from-sdelta' name.
 #
 # Arguments:
 #   src - Source container image name
@@ -336,30 +344,44 @@ prepare_static_delta() {
 apply_static_delta() {
     local -r src=$1
     local -r dst=$2
-    local -r tardiff="${src}@${dst}.tardiff"
+    local -r delta="${src}@${dst}.delta"
+    local -r image="${MIRROR_REGISTRY_URL}/${dst}-from-sdelta"
 
     local -r workdir="$(mktemp -d /tmp/bootc-delta-apply.XXXXXXXX)"
     # shellcheck disable=SC2164
     pushd "${workdir}" &>/dev/null
 
-    "${ROOTDIR}/scripts/fetch_tools.sh" tar-diff
+    "${ROOTDIR}/scripts/fetch_tools.sh" oci-delta
 
-    # Export the source image to be patched
-    skopeo copy --all --preserve-digests \
+    # Copy the source image to be patched into the local container storage.
+    # The storage is accessed under 'sudo', because the image build procedure
+    # uses the same storage for the images it pushes to the mirror registry.
+    sudo skopeo copy \
         --authfile "${MIRROR_REGISTRY_DIR}/config/microshift_auth.json" \
         docker://"${MIRROR_REGISTRY_URL}/${src}:latest" \
-        oci:"${src}"
+        containers-storage:"${MIRROR_REGISTRY_URL}/${src}:latest"
 
-    # Upgrade the source image to the destination using tar-patch and list tar sizes
-    cp "${BOOTC_STATIC_DELTA}/${tardiff}" .
-    "${ROOTDIR}/_output/bin/tar-patch" "${tardiff}" "${src}/" "${dst}-from-sdelta.tar"
-    ls -lh ./*.tar*
+    # Reconstruct the destination image from the delta into the local
+    # container storage under the '${dst}-from-sdelta' name and list the
+    # delta size.
+    # Note: The command runs under 'sudo' to access the same container
+    # storage as the 'skopeo' commands and to avoid the tool re-executing
+    # itself into a user namespace when started as a non-root user.
+    cp "${BOOTC_STATIC_DELTA}/${delta}" .
+    sudo "${ROOTDIR}/_output/bin/oci-delta" import \
+        --tag "${image}:latest" \
+        "${delta}"
+    ls -lh "${delta}"
 
-    # Copy the patched image into the registry
-    skopeo copy --all --preserve-digests \
+    # Copy the reconstructed image into the registry
+    sudo skopeo copy \
         --authfile "${MIRROR_REGISTRY_DIR}/config/microshift_auth.json" \
-        oci-archive:"${dst}-from-sdelta.tar" \
-        docker://"${MIRROR_REGISTRY_URL}/${dst}-from-sdelta:latest"
+        containers-storage:"${image}:latest" \
+        docker://"${image}:latest"
+
+    # Remove the temporary images from the local container storage
+    sudo skopeo delete containers-storage:"${MIRROR_REGISTRY_URL}/${src}:latest"
+    sudo skopeo delete containers-storage:"${image}:latest"
 
     # shellcheck disable=SC2164
     popd &>/dev/null

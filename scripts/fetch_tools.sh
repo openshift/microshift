@@ -343,12 +343,18 @@ gettool_omg() {
     "${venv}/bin/pip" install "o-must-gather==${ver}"
 }
 
-gettool_tar-diff() {
-    # See https://github.com/containers/tar-diff
-    local ver="v0.1.2"
-    for pkg in tar-diff tar-patch ; do
-        GOBIN=${DEST_DIR} GOFLAGS="" go install -mod=mod github.com/containers/tar-diff/cmd/${pkg}@${ver}
-    done
+gettool_oci-delta() {
+    # See https://github.com/containers/oci-delta
+    #
+    # The tool is built statically (CGO_ENABLED=0) without the ostree support
+    # ('no_ostree' build tag), since it is only used on the hypervisor to
+    # create the deltas and to import them using the local container storage.
+    # The remaining build tags drop the dependencies on the native libraries
+    # (libgpgme, libbtrfs, libdevmapper, libzfs) that are not guaranteed to
+    # be present on the systems running this script.
+    local ver="v0.3.1"
+    local -r tags="no_ostree containers_image_openpgp exclude_graphdriver_aufs exclude_graphdriver_btrfs exclude_graphdriver_zfs exclude_graphdriver_devicemapper"
+    CGO_ENABLED=0 GOBIN=${DEST_DIR} GOFLAGS="" go install -mod=mod -tags "${tags}" github.com/containers/oci-delta@${ver}
 }
 
 tool_getters=$(declare -F | awk '$3 ~ /^gettool_/ {print $3}' | sed 's/^gettool_//g')
