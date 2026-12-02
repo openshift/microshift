@@ -366,7 +366,7 @@ func (s *KubeAPIServer) Run(ctx context.Context, ready chan<- struct{}, stopped 
 	return util.RunWithReadiness(ctx, s.Name(), ready, cmd.ExecuteContext, func(ctx context.Context) error {
 		startupCtx, cancel := context.WithTimeout(ctx, kubeAPIStartupTimeout)
 		defer cancel()
-		err := wait.PollUntilContextCancel(startupCtx, time.Second, true, func(ctx context.Context) (bool, error) {
+		err := wait.PollUntilContextCancel(startupCtx, 200*time.Millisecond, true, func(ctx context.Context) (bool, error) {
 			var status int
 			if err := coreClient.RESTClient().Get().AbsPath("/readyz").Do(ctx).StatusCode(&status).Error(); err != nil {
 				klog.Infof("%q not yet ready: %v", s.Name(), err)
