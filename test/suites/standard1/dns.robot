@@ -8,6 +8,7 @@ Resource            ../../resources/dns.resource
 Resource            ../../resources/microshift-config.resource
 Resource            ../../resources/microshift-process.resource
 Resource            ../../resources/hosts.resource
+Resource            ../../resources/ostree-health.resource
 
 Suite Setup         Run Keywords
 ...                     Setup Suite With Namespace
@@ -101,6 +102,7 @@ Setup With Custom Config
     Add Entry To Hosts    ${FAKE_LISTEN_IP}    ${HOSTNAME}    ${hostsFile}
     Drop In MicroShift Config    ${config_content}    20-dns
     Restart MicroShift
+    Wait For MicroShift Healthcheck Success
 
 Setup With Custom Hosts File
     [Documentation]    Get custom hosts config and setup with it
@@ -130,3 +132,4 @@ Disable CoreDNS Hosts
     [Documentation]    Disable CoreDNS hosts feature
     Drop In MicroShift Config    ${HOSTSFILE_DISABLED}    20-dns
     Restart MicroShift
+    Wait For MicroShift Healthcheck Success
