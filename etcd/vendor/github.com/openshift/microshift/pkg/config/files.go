@@ -49,6 +49,10 @@ func mergeConfigDropins(yamlDropins [][]byte) ([]byte, error) {
 }
 
 func getActiveConfigFromYAMLDropins(yamlDropins [][]byte) (*Config, error) {
+	return loadConfig(yamlDropins, getAllHostnames)
+}
+
+func loadConfig(yamlDropins [][]byte, lookupHostnames func() ([]string, error)) (*Config, error) {
 	mergedUserConfigPatch, err := mergeConfigDropins(yamlDropins)
 	if err != nil {
 		return nil, err
@@ -67,7 +71,7 @@ func getActiveConfigFromYAMLDropins(yamlDropins [][]byte) (*Config, error) {
 		cfg.incorporateUserSettings(userSettings)
 	}
 
-	if err := cfg.updateComputedValues(); err != nil {
+	if err := cfg.updateComputedValues(lookupHostnames); err != nil {
 		return nil, fmt.Errorf("invalid configuration: %w", err)
 	}
 

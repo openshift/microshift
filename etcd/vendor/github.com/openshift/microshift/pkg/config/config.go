@@ -87,7 +87,7 @@ func NewDefault() *Config {
 	if err := c.fillDefaults(); err != nil {
 		klog.Fatalf("Failed to initialize config: %v", err)
 	}
-	if err := c.updateComputedValues(); err != nil {
+	if err := c.updateComputedValues(getAllHostnames); err != nil {
 		klog.Fatalf("Failed to initialize config: %v", err)
 	}
 	return c
@@ -99,11 +99,6 @@ func NewDefault() *Config {
 // probing the environment, the values in the Config instance are not
 // changed.
 func (c *Config) fillDefaults() error {
-	// Look up any values that may generate an error
-	subjectAltNames, err := getAllHostnames()
-	if err != nil {
-		return fmt.Errorf("failed to get all hostnames: %v", err)
-	}
 	var node Node
 	if err := node.setIdentityDefaults(); err != nil {
 		return err
@@ -114,9 +109,8 @@ func (c *Config) fillDefaults() error {
 	}
 	c.Certificates = certificateDefaults()
 	c.ApiServer = ApiServer{
-		SubjectAltNames: subjectAltNames,
-		URL:             "https://localhost:6443",
-		Port:            6443,
+		URL:  "https://localhost:6443",
+		Port: 6443,
 	}
 	c.ApiServer.AuditLog = AuditLog{
 		MaxFileAge:  0,
@@ -507,7 +501,15 @@ func (c *Config) incorporateUserSettings(u *Config) {
 // updateComputedValues examins the existing settings and converts any
 // inputs to more easily consumable units or fills in any defaults
 // computed based on the values of other settings.
-func (c *Config) updateComputedValues() error {
+func (c *Config) updateComputedValues(lookupHostnames func() ([]string, error)) error {
+	if len(c.ApiServer.SubjectAltNames) == 0 {
+		names, err := lookupHostnames()
+		if err != nil {
+			return fmt.Errorf("failed to get all hostnames: %w", err)
+		}
+		c.ApiServer.SubjectAltNames = names
+	}
+
 	if len(c.Network.ClusterNetwork) == 0 {
 		defaultClusterNetwork := "10.42.0.0/16"
 		ip := net.ParseIP(c.Node.NodeIP)
