@@ -9,7 +9,6 @@ import (
 	"math"
 	"net"
 	"net/url"
-	"os"
 	"os/exec"
 	"slices"
 	"strings"
@@ -105,13 +104,9 @@ func (c *Config) fillDefaults() error {
 	if err != nil {
 		return fmt.Errorf("failed to get all hostnames: %v", err)
 	}
-	hostname, err := os.Hostname()
-	if err != nil {
-		return fmt.Errorf("failed to get hostname %v", err)
-	}
-	nodeIP, err := util.GetHostIP("")
-	if err != nil {
-		return fmt.Errorf("failed to get host IP: %v", err)
+	var node Node
+	if err := node.setIdentityDefaults(); err != nil {
+		return err
 	}
 
 	c.Debugging = Debugging{
@@ -139,10 +134,7 @@ func (c *Config) fillDefaults() error {
 			Disabled: []string{},
 		},
 	}
-	c.Node = Node{
-		HostnameOverride: hostname,
-		NodeIP:           nodeIP,
-	}
+	c.Node = node
 
 	c.Network = Network{
 		ServiceNodePortRange: "30000-32767",
@@ -150,13 +142,7 @@ func (c *Config) fillDefaults() error {
 			Status: MultusDisabled,
 		},
 	}
-	c.Etcd = EtcdConfig{
-		MemoryLimitMB:           0,
-		QuotaBackendBytes:       8 * 1024 * 1024 * 1024,
-		MinDefragBytes:          100 * 1024 * 1024,
-		MaxFragmentedPercentage: 45,
-		DefragCheckFreq:         5 * time.Minute,
-	}
+	c.Etcd = defaultEtcdConfig()
 	c.Manifests = Manifests{
 		KustomizePaths: []string{
 			defaultManifestDirLib,
@@ -619,8 +605,8 @@ func (c *Config) validate() error {
 		}
 	}
 
-	if !isValidIPAddress(c.Node.NodeIP) {
-		return fmt.Errorf("error validating node.nodeIP (%q)", c.Node.NodeIP)
+	if err := validateNodeIP(c.Node.NodeIP); err != nil {
+		return err
 	}
 
 	if err := validateNetworkStack(c); err != nil {

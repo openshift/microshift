@@ -20,7 +20,7 @@ const (
 	ConfigDropInDir = "/etc/microshift/config.d"
 )
 
-func getActiveConfigFromYAMLDropins(yamlDropins [][]byte) (*Config, error) {
+func mergeConfigDropins(yamlDropins [][]byte) ([]byte, error) {
 	var mergedUserConfigPatch []byte
 
 	// Convert YAMLs to JSONs and merge them together to get a single configuration from the user.
@@ -44,6 +44,14 @@ func getActiveConfigFromYAMLDropins(yamlDropins [][]byte) (*Config, error) {
 			return nil, fmt.Errorf("failed to merge dropin (%q) into the config patch (%q): %w", string(jsonDropin), string(mergedUserConfigPatch), err)
 		}
 		mergedUserConfigPatch = patched
+	}
+	return mergedUserConfigPatch, nil
+}
+
+func getActiveConfigFromYAMLDropins(yamlDropins [][]byte) (*Config, error) {
+	mergedUserConfigPatch, err := mergeConfigDropins(yamlDropins)
+	if err != nil {
+		return nil, err
 	}
 
 	cfg := &Config{}
@@ -70,23 +78,21 @@ func getActiveConfigFromYAMLDropins(yamlDropins [][]byte) (*Config, error) {
 	return cfg, nil
 }
 
-// collectUserProvidedConfigs loads all the user provided yaml config files:
-// - main MicroShift config (/etc/microshift/config.yaml), and
-// - YAML files from config drop-in directory (/etc/microshift/config.d)
-func collectUserProvidedConfigs() ([][]byte, error) {
+// readConfigFiles loads the main configuration followed by its YAML drop-ins in lexical order.
+func readConfigFiles(configFile, dropInDir string) ([][]byte, error) {
 	dropins := [][]byte{}
 
-	if exists, err := util.PathExists(ConfigFile); err != nil {
+	if exists, err := util.PathExists(configFile); err != nil {
 		return nil, err
 	} else if exists {
-		contents, err := os.ReadFile(ConfigFile)
+		contents, err := os.ReadFile(configFile)
 		if err != nil {
-			return nil, fmt.Errorf("error reading config file %q: %v", ConfigFile, err)
+			return nil, fmt.Errorf("error reading config file %q: %v", configFile, err)
 		}
 		dropins = append(dropins, contents)
 	}
 
-	dropInDirExists, err := util.PathExistsAndIsNotEmpty(ConfigDropInDir)
+	dropInDirExists, err := util.PathExistsAndIsNotEmpty(dropInDir)
 	if err != nil {
 		return nil, err
 	}
@@ -95,7 +101,7 @@ func collectUserProvidedConfigs() ([][]byte, error) {
 		return dropins, nil
 	}
 
-	err = filepath.WalkDir(ConfigDropInDir, func(path string, info fs.DirEntry, err error) error {
+	err = filepath.WalkDir(dropInDir, func(path string, info fs.DirEntry, err error) error {
 		if err != nil {
 			return err
 		}
@@ -109,7 +115,7 @@ func collectUserProvidedConfigs() ([][]byte, error) {
 		return nil
 	})
 	if err != nil {
-		return nil, fmt.Errorf("failed to walk the config drop-in dir %q: %w", ConfigDropInDir, err)
+		return nil, fmt.Errorf("failed to walk the config drop-in dir %q: %w", dropInDir, err)
 	}
 
 	return dropins, nil
@@ -118,7 +124,7 @@ func collectUserProvidedConfigs() ([][]byte, error) {
 // ActiveConfig returns the active configuration which is default config with overrides
 // from user provided config files.
 func ActiveConfig() (*Config, error) {
-	dropins, err := collectUserProvidedConfigs()
+	dropins, err := readConfigFiles(ConfigFile, ConfigDropInDir)
 	if err != nil {
 		return nil, err
 	}
