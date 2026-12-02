@@ -51,8 +51,9 @@ declare -i SKIPPED=0
 TIMESTAMP="$(date --iso-8601=ns)"
 
 full_vm_name() {
-    local -r base="${1}"
-    local -r type="$(get_scenario_type_from_path "${SCENARIO_SCRIPT}")"
+    local base="${1}"
+    local type
+    type="$(get_scenario_type_from_path "${SCENARIO_SCRIPT}")"
     # Add a type suffix to the name to allow running scenarios from different
     # build types on the same hypervisor
     echo "${SCENARIO//@/-}-${type}-${base}"
@@ -85,35 +86,39 @@ validate_vm_hostname() {
 }
 
 vm_property_filename() {
-    local -r vmname="$1"
-    local -r property="$2"
+    local vmname="$1"
+    local property="$2"
 
     echo "${SCENARIO_INFO_DIR}/${SCENARIO}/vms/${vmname}/${property}"
 }
 
 get_vm_property() {
-    local -r vmname="$1"
-    local -r property="$2"
-    local -r property_file="$(vm_property_filename "${vmname}" "${property}")"
+    local vmname="$1"
+    local property="$2"
+    local property_file
+    property_file="$(vm_property_filename "${vmname}" "${property}")"
     cat "${property_file}"
 }
 
 set_vm_property() {
-    local -r vmname="$1"
-    local -r property="$2"
-    local -r value="$3"
-    local -r property_file="$(vm_property_filename "${vmname}" "${property}")"
+    local vmname="$1"
+    local property="$2"
+    local value="$3"
+    local property_file
+    property_file="$(vm_property_filename "${vmname}" "${property}")"
     mkdir -p "$(dirname "${property_file}")"
     echo "${value}" > "${property_file}"
 }
 
 run_command_on_vm() {
-    local -r vmname="$1"
+    local vmname="$1"
     shift
-    local -r command="$*"
+    local command="$*"
 
-    local -r ip=$(get_vm_property "${vmname}" ip)
-    local -r ssh_port=$(get_vm_property "${vmname}" ssh_port)
+    local ip
+    ip=$(get_vm_property "${vmname}" ip)
+    local ssh_port
+    ssh_port=$(get_vm_property "${vmname}" ssh_port)
 
     local term_opt=""
     if [ -t 0 ] ; then
@@ -125,37 +130,39 @@ run_command_on_vm() {
 }
 
 copy_file_to_vm() {
-    local -r vmname="$1"
-    local -r local_filename="$2"
-    local -r remote_filename="$3"
+    local vmname="$1"
+    local local_filename="$2"
+    local remote_filename="$3"
 
     local ip
     ip=$(get_vm_property "${vmname}" ip)
     if [ "${ip}" != "${ip#*:[0-9a-fA-F]}" ]; then
       ip="[${ip}]"
     fi
-    local -r ssh_port=$(get_vm_property "${vmname}" ssh_port)
+    local ssh_port
+    ssh_port=$(get_vm_property "${vmname}" ssh_port)
 
     scp -P "${ssh_port}" "${local_filename}" "redhat@${ip}:${remote_filename}"
 }
 
 copy_file_from_vm() {
-    local -r vmname="$1"
-    local -r remote_filename="$2"
-    local -r local_filename="$3"
+    local vmname="$1"
+    local remote_filename="$2"
+    local local_filename="$3"
 
     local ip
     ip=$(get_vm_property "${vmname}" ip)
     if [ "${ip}" != "${ip#*:[0-9a-fA-F]}" ]; then
       ip="[${ip}]"
     fi
-    local -r ssh_port=$(get_vm_property "${vmname}" ssh_port)
+    local ssh_port
+    ssh_port=$(get_vm_property "${vmname}" ssh_port)
 
     scp -P "${ssh_port}" "redhat@${ip}:${remote_filename}" "${local_filename}"
 }
 
 sos_report() {
-    local -r junit="${1:-false}"
+    local junit="${1:-false}"
 
     if "${SKIP_SOS}"; then
         echo "Skipping sos reports"
@@ -199,8 +206,8 @@ sos_report() {
 }
 
 sos_report_for_vm() {
-    local -r vmdir="${1}"
-    local -r vmname="${2}"
+    local vmdir="${1}"
+    local vmname="${2}"
     # Some scenarios do not start with MicroShift installed, so we
     # can't rely on the wrapper being there or working if it
     # is. Copy the script to the host, just in case, along with a
@@ -240,9 +247,10 @@ invoke_qemu_script() {
 }
 
 sos_report_for_vm_offline() {
-    local -r vmdir="${1}"
-    local -r vmname="${2}"
-    local -r full_vmname="$(full_vm_name "${vmname}")"
+    local vmdir="${1}"
+    local vmname="${2}"
+    local full_vmname
+    full_vmname="$(full_vm_name "${vmname}")"
 
     "${ROOTDIR}/scripts/fetch_tools.sh" "robotframework"
 
@@ -577,11 +585,12 @@ function get_vm_ip {
 
 # Try to login to the host via ssh until the connection is accepted
 wait_for_ssh() {
-    local -r ip="${1}"
+    local ip="${1}"
 
     echo "Waiting ${VM_BOOT_TIMEOUT} for ssh access to ${ip}"
 
-    local -r start_time=$(date +%s)
+    local start_time
+    start_time=$(date +%s)
     while [ $(( $(date +%s) - start_time )) -lt "${VM_BOOT_TIMEOUT}" ] ; do
         if ssh -oConnectTimeout=10 -oBatchMode=yes -oStrictHostKeyChecking=accept-new "redhat@${ip}" "echo host is up" ; then
             return 0
