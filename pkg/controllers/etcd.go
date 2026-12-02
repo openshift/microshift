@@ -17,6 +17,7 @@ package controllers
 
 import (
 	"context"
+	"crypto/tls"
 	"errors"
 	"fmt"
 	"os"
@@ -28,13 +29,18 @@ import (
 	"github.com/openshift/microshift/pkg/util/cryptomaterial"
 	klog "k8s.io/klog/v2"
 
-	"go.etcd.io/etcd/client/pkg/v3/transport"
-	clientv3 "go.etcd.io/etcd/client/v3"
+	etcdpb "go.etcd.io/etcd/api/v3/etcdserverpb"
+	"go.etcd.io/etcd/client/pkg/v3/tlsutil"
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/backoff"
+	"google.golang.org/grpc/credentials"
 )
 
-var (
-	HealthCheckRetries = 10
-	HealthCheckWait    = 3 * time.Second
+const (
+	etcdReadinessEndpoint       = "localhost:2379"
+	etcdReadinessTimeout        = time.Minute
+	etcdReadinessAttemptTimeout = 10 * time.Second
+	etcdReadinessRetryInterval  = 100 * time.Millisecond
 )
 
 type EtcdService struct {
@@ -169,86 +175,93 @@ func stopMicroshiftEtcdScopeIfExists() error {
 }
 
 func checkIfEtcdIsReady(ctx context.Context) error {
-	var client *clientv3.Client
-	defer func() {
-		if client != nil {
-			_ = client.Close()
-		}
-	}()
+	ctx, cancel := context.WithTimeout(ctx, etcdReadinessTimeout)
+	defer cancel()
 
-	for attempt := 0; attempt < HealthCheckRetries; attempt++ {
-		if client == nil {
-			var err error
-			client, err = getEtcdClient(ctx)
-			if err != nil {
-				klog.Infof("failed to obtain etcd client: %v", err)
-				if attempt < HealthCheckRetries-1 {
-					time.Sleep(HealthCheckWait)
-					continue
-				}
-				return fmt.Errorf("failed to obtain etcd client after %d attempts: %v", HealthCheckRetries, err)
-			}
-		}
-
-		s, err := client.Status(ctx, "localhost:2379")
-		if err != nil {
-			_ = client.Close()
-			client = nil
-			klog.Infof("failed to get etcd status: %v", err)
-			if attempt < HealthCheckRetries-1 {
-				time.Sleep(HealthCheckWait)
-				continue
-			}
-			return fmt.Errorf("failed to get etcd status after %d attempts: %v", HealthCheckRetries, err)
-		}
-
-		// If my own instance is a learner I dont need to check readiness because apiserver is going
-		// to connect to other voting members in the cluster.
-		if s.IsLearner {
-			return nil
-		}
-
-		if _, err = client.Get(ctx, "health"); err == nil {
-			return nil
-		} else {
-			_ = client.Close()
-			client = nil
-			klog.Infof("etcd not ready yet: %v", err)
-			if err == context.Canceled {
-				return err
-			}
-		}
-
-		if attempt < HealthCheckRetries-1 {
-			time.Sleep(HealthCheckWait)
-		}
+	certsDir := cryptomaterial.CertsDirectory(config.DataDir)
+	clientCertDir := cryptomaterial.EtcdAPIServerClientCertDir(certsDir)
+	clientCert, err := tls.LoadX509KeyPair(cryptomaterial.ClientCertPath(clientCertDir), cryptomaterial.ClientKeyPath(clientCertDir))
+	if err != nil {
+		return fmt.Errorf("load etcd readiness client certificate: %w", err)
 	}
-	return fmt.Errorf("etcd still not healthy after checking %d times", HealthCheckRetries)
+	roots, err := tlsutil.NewCertPool([]string{cryptomaterial.CACertPath(cryptomaterial.EtcdSignerDir(certsDir))})
+	if err != nil {
+		return fmt.Errorf("load etcd readiness CA: %w", err)
+	}
+
+	return waitForEtcdReady(ctx, etcdReadinessEndpoint, &tls.Config{
+		MinVersion:   tls.VersionTLS12,
+		RootCAs:      roots,
+		Certificates: []tls.Certificate{clientCert},
+	})
 }
 
-func getEtcdClient(ctx context.Context) (*clientv3.Client, error) {
-	certsDir := cryptomaterial.CertsDirectory(config.DataDir)
-	etcdAPIServerClientCertDir := cryptomaterial.EtcdAPIServerClientCertDir(certsDir)
-
-	tlsInfo := transport.TLSInfo{
-		CertFile:      cryptomaterial.ClientCertPath(etcdAPIServerClientCertDir),
-		KeyFile:       cryptomaterial.ClientKeyPath(etcdAPIServerClientCertDir),
-		TrustedCAFile: cryptomaterial.CACertPath(cryptomaterial.EtcdSignerDir(certsDir)),
+func waitForEtcdReady(ctx context.Context, endpoint string, tlsConfig *tls.Config) error {
+	if err := ctx.Err(); err != nil {
+		return err
 	}
-	tlsConfig, err := tlsInfo.ClientConfig()
+
+	// Use the same connection for both RPCs. clientv3.Status dials a separate
+	// connection and its retry interceptor can keep retrying a failed RPC.
+	conn, err := grpc.NewClient("passthrough:///"+endpoint,
+		grpc.WithTransportCredentials(credentials.NewTLS(tlsConfig)),
+		grpc.WithDisableRetry(),
+		grpc.WithConnectParams(grpc.ConnectParams{
+			Backoff: backoff.Config{
+				BaseDelay:  etcdReadinessRetryInterval,
+				Multiplier: 1,
+				MaxDelay:   etcdReadinessRetryInterval,
+			},
+			MinConnectTimeout: etcdReadinessAttemptTimeout,
+		}),
+	)
 	if err != nil {
-		return nil, err
+		return fmt.Errorf("create etcd readiness client for %s: %w", endpoint, err)
 	}
+	defer conn.Close()
 
-	cli, err := clientv3.New(clientv3.Config{
-		Endpoints: []string{"https://localhost:2379"},
-		// Connecting to localhost allows for a really short timeout to bail out quickly and retry again.
-		DialTimeout: 100 * time.Millisecond,
-		TLS:         tlsConfig,
-		Context:     ctx,
+	maintenance := etcdpb.NewMaintenanceClient(conn)
+	kv := etcdpb.NewKVClient(conn)
+	return pollEtcdReadiness(ctx, endpoint, func(ctx context.Context) error {
+		return probeEtcdReadiness(ctx, maintenance, kv)
 	})
-	if err != nil {
-		return nil, err
+}
+
+func pollEtcdReadiness(ctx context.Context, endpoint string, probe func(context.Context) error) error {
+	for {
+		attemptCtx, cancel := context.WithTimeout(ctx, etcdReadinessAttemptTimeout)
+		err := probe(attemptCtx)
+		cancel()
+		if err == nil {
+			return nil
+		}
+
+		klog.V(2).Infof("etcd at %s is not ready yet: %v", endpoint, err)
+		timer := time.NewTimer(etcdReadinessRetryInterval)
+		select {
+		case <-timer.C:
+		case <-ctx.Done():
+			timer.Stop()
+		}
+		if ctx.Err() != nil {
+			return fmt.Errorf("waiting for etcd at %s: %w (last probe: %v)", endpoint, ctx.Err(), err)
+		}
 	}
-	return cli, nil
+}
+
+func probeEtcdReadiness(ctx context.Context, maintenance etcdpb.MaintenanceClient, kv etcdpb.KVClient) error {
+	status, err := maintenance.Status(ctx, &etcdpb.StatusRequest{})
+	if err != nil {
+		return fmt.Errorf("get member status: %w", err)
+	}
+
+	// The API server connects to other voting members when the local member is a learner.
+	if status.IsLearner {
+		return nil
+	}
+
+	if _, err := kv.Range(ctx, &etcdpb.RangeRequest{Key: []byte("health"), Serializable: false}); err != nil {
+		return fmt.Errorf("get linearizable health key: %w", err)
+	}
+	return nil
 }
