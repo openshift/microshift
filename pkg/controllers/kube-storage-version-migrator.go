@@ -53,7 +53,7 @@ func NewKubeStorageVersionMigrator(cfg *config.Config) *KubeStorageVersionMigrat
 
 func (s *KubeStorageVersionMigrator) Name() string { return kubeStorageVersionMigrator }
 func (s *KubeStorageVersionMigrator) Dependencies() []string {
-	return []string{"kube-apiserver", "kubelet"}
+	return []string{"kube-apiserver", "openshift-crd-manager", "kubelet"}
 }
 
 func (s *KubeStorageVersionMigrator) Run(ctx context.Context, ready chan<- struct{}, stopped chan<- struct{}) error {
