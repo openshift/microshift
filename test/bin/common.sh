@@ -379,8 +379,8 @@ apply_static_delta() {
         containers-storage:"${image}:latest" \
         docker://"${image}:latest"
 
-    # Remove the temporary images from the local container storage
-    sudo skopeo delete containers-storage:"${MIRROR_REGISTRY_URL}/${src}:latest"
+    # Keep the source image in local storage for other flows to reuse.
+    # Remove only the reconstructed image after publishing it.
     sudo skopeo delete containers-storage:"${image}:latest"
 
     # shellcheck disable=SC2164
