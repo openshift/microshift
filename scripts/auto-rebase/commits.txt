@@ -1,7 +1,7 @@
 https://github.com/openshift/api embedded-component 889c1f5c276a3d8fd57adad88c8ffcf1b4e3d3f4
 https://github.com/openshift/cluster-csi-snapshot-controller-operator embedded-component 41e9a6ccf361de2b37c0e91c2e03fb7fec31a634
 https://github.com/openshift/cluster-dns-operator embedded-component 09e58b646c01e9ab8a3615dfeefcde6d291b621e
-https://github.com/openshift/cluster-ingress-operator embedded-component 9b76435e54552f5fe947c904112ef5f1ecf79615
+https://github.com/openshift/cluster-ingress-operator embedded-component 392e1a360edd76f3bc828a18c493dedd67140fef
 https://github.com/openshift/cluster-kube-apiserver-operator embedded-component 2338c31f527f7e15e6a90fad4e36d4aed129d7a9
 https://github.com/openshift/cluster-kube-controller-manager-operator embedded-component e141b220495630a4bb91221afb0f52740053acc5
 https://github.com/openshift/cluster-kube-scheduler-operator embedded-component 449df20e3d95bd0f337be913880fab40f131e51f
@@ -33,5 +33,5 @@ https://github.com/openshift/router image-arm64 735b2f012496dbca77426258821aa30f
 https://github.com/openshift/router image-arm64 735b2f012496dbca77426258821aa30f488def52
 https://github.com/openshift/kube-rbac-proxy image-arm64 75554a0355eb0c9b25904102437a529703af89b8
 https://github.com/openshift/ovn-kubernetes image-arm64 ba12bbe7ab910ff3114f5518729fcfc195e20d9d
-https://github.com/openshift/kubernetes image-arm64 f1ea6c6cb65fc66fb6e36e7ff527d46e8c42bcca
+https://github.com/openshift/kubernetes image-arm64 e774afd44574ea66fdd64d52daa89ca9bea6fb5b
 https://github.com/openshift/service-ca-operator image-arm64 65de774e51f5a8e470b5392f1b9b4b17d9e2dd22
