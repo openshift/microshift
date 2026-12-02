@@ -71,6 +71,11 @@ scenario_run_tests() {
         sleep 5
     done
 
+    # Wait for MicroShift to finish its first startup after the tuned reboot.
+    # Restarting it again while it is still starting can leave the service
+    # failing to signal readiness.
+    wait_for_microshift_to_be_ready host1
+
     # Apply TLSv1.3 configuration via drop-in config
     echo "INFO: Configuring TLSv1.3..."
     run_command_on_vm host1 "sudo mkdir -p /etc/microshift/config.d"
