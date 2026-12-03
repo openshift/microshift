@@ -1,7 +1,7 @@
 images:
   - name: quay.io/openshift/sriov-network-operator
     newName: registry.redhat.io/openshift4/ose-sriov-network-rhel9-operator
-    digest: sha256:d92ccb4f1028787d07312e6a6444765098be8c027909b1fb70ea404c3b97019d
+    digest: sha256:d6afb7625450ee5ab73314bb684a93cf6563a6beff6f83b2fc35d0bf7bc7a7f4
 
 patches:
   - patch: |-
@@ -9,47 +9,47 @@ patches:
         path: /spec/template/spec/containers/0/env/-
         value:
           name: SRIOV_CNI_IMAGE
-          value: registry.redhat.io/openshift4/sriov-cni-rhel9@sha256:24888bb213a8e5af7845d0a6319c37e0e6cce65d2e97fc21ad6976f1212209d5
+          value: registry.redhat.io/openshift4/sriov-cni-rhel9@sha256:659774701243ed2d4ed9c589857962fbd601d3d7a4b894917ce1e0ab73a54b1a
       - op: add
         path: /spec/template/spec/containers/0/env/-
         value:
           name: SRIOV_DEVICE_PLUGIN_IMAGE
-          value: registry.redhat.io/openshift4/ose-sriov-network-device-plugin-rhel9@sha256:5ebbe8cdb4050a50102bd1e1fbaed64eca21db440cee68568c8cde9dc2c1d9a1
+          value: registry.redhat.io/openshift4/ose-sriov-network-device-plugin-rhel9@sha256:bce89c9f6ad8046e293d062615619b2f29a295f32a27ee88bf9d3ea1905fa8bc
       - op: add
         path: /spec/template/spec/containers/0/env/-
         value:
           name: NETWORK_RESOURCES_INJECTOR_IMAGE
-          value: registry.redhat.io/openshift4/ose-sriov-dp-admission-controller-rhel9@sha256:ac9a8d07313449874cbafd74b8f87fd4b4d95d9b439133d40bf75a40eb333ddf
+          value: registry.redhat.io/openshift4/ose-sriov-dp-admission-controller-rhel9@sha256:727f53582cd8e92c6bd7842454a139a089769a6039cfb00bde331f7203ae70bb
       - op: add
         path: /spec/template/spec/containers/0/env/-
         value:
           name: SRIOV_NETWORK_CONFIG_DAEMON_IMAGE
-          value: registry.redhat.io/openshift4/ose-sriov-network-config-daemon-rhel9@sha256:9f290686b84d2c47ebbf146b415c66d8ffe95b5e6ca50af263ffa0f83a746440
+          value: registry.redhat.io/openshift4/ose-sriov-network-config-daemon-rhel9@sha256:48b50d618f2f46a287f583883198a7bb0ba9ab58cdfb9911c626ee41d8404dba
       - op: add
         path: /spec/template/spec/containers/0/env/-
         value:
           name: SRIOV_NETWORK_WEBHOOK_IMAGE
-          value: registry.redhat.io/openshift4/ose-sriov-network-webhook-rhel9@sha256:925af65b359ff446ddc7628b8efeb2a67e31a4756693fa7960c9a459ca5427b6
+          value: registry.redhat.io/openshift4/ose-sriov-network-webhook-rhel9@sha256:582319eaaecb926ae7f9e1bb4e8f7a558ead94423e03c02a8a3159ad0056febb
       - op: add
         path: /spec/template/spec/containers/0/env/-
         value:
           name: SRIOV_INFINIBAND_CNI_IMAGE
-          value: registry.redhat.io/openshift4/ose-sriov-infiniband-cni-rhel9@sha256:6bf11750951c6978afc9494c673b68a9ce0b07428bb5a7dc93fe6a714c296ba9
+          value: registry.redhat.io/openshift4/ose-sriov-infiniband-cni-rhel9@sha256:c9241c39b4c6c82d9709810f1c17702485a7422a8ded51b2d4846ef4e6aa2841
       - op: add
         path: /spec/template/spec/containers/0/env/-
         value:
           name: RDMA_CNI_IMAGE
-          value: registry.redhat.io/openshift4/ose-sriov-rdma-cni-rhel9@sha256:ca586858ca844a119db76eb6a9d7e7e87b76c041acd75b7ef41d8a7981fb03e0
+          value: registry.redhat.io/openshift4/ose-sriov-rdma-cni-rhel9@sha256:e2a87b7311846e6df2aab95c1ae3fb7bb5c1b17f1442c5410bf0c70c158a3bea
       - op: add
         path: /spec/template/spec/containers/0/env/-
         value:
           name: METRICS_EXPORTER_IMAGE
-          value: registry.redhat.io/openshift4/ose-sriov-network-metrics-exporter-rhel9@sha256:6b0b8b86f7a4b28c44c1f6ab9fa4c8b39f5c50dc584d5177f80d675434013697
+          value: registry.redhat.io/openshift4/ose-sriov-network-metrics-exporter-rhel9@sha256:79903881c5234c105126a604540567528362fdf11b1cb43233fa65e438e514d4
       - op: add
         path: /spec/template/spec/containers/0/env/-
         value:
           name: METRICS_EXPORTER_KUBE_RBAC_PROXY_IMAGE
-          value: registry.redhat.io/openshift4/ose-kube-rbac-proxy-rhel9@sha256:100267f3f70bef0ded4f7f6aa500f99a1f21ea86f02dbf851d74cd5df9f14c59
+          value: registry.redhat.io/openshift4/ose-kube-rbac-proxy-rhel9@sha256:b69b09a8859ae83a62bf1fdaeefcd8db93e2ede223a3cc1474b197ed41bf9f19
     target:
       kind: Deployment
       name: sriov-network-operator
