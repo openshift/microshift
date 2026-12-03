@@ -22,9 +22,12 @@ Test Simple HTTP Route
     ...    Setup Namespace
     ...    Deploy Hello MicroShift
     Create Gateway    ${GATEWAY_HOSTNAME}    ${GATEWAY_PORT}    ${NS_GATEWAY}
-    Create HTTP Route    ${GATEWAY_HOSTNAME}    ${NS_GATEWAY}
+    ${gateway_ip}    Create HTTP Route    ${GATEWAY_HOSTNAME}    ${NS_GATEWAY}
     Wait Until Keyword Succeeds    20x    6s
-    ...    Access Hello MicroShift Success    ushift_port=${GATEWAY_PORT}    hostname=${GATEWAY_HOSTNAME}
+    ...    Access Hello MicroShift Success
+    ...    ushift_port=${GATEWAY_PORT}
+    ...    hostname=${GATEWAY_HOSTNAME}
+    ...    ushift_ip=${gateway_ip}
     [Teardown]    Run Keywords
     ...    Delete Namespace
 
@@ -62,6 +65,7 @@ Create Gateway
 
 Create HTTP Route
     [Documentation]    Create an HTTP route using the given hostname and namespace. Waits for acceptance in a gateway.
+    ...    Returns the gateway service external IP.
     [Arguments]    ${hostname}    ${namespace}
     VAR    ${tmp}    /tmp/route.yaml
     VAR    ${HOSTNAME}    ${hostname}    scope=TEST
@@ -75,6 +79,9 @@ Create HTTP Route
     ...    Verify HTTPRoute Parent Accepted    ${namespace}
     Wait Until Keyword Succeeds    20x    6s
     ...    Verify HTTPRoute References Resolved    ${namespace}
+    ${gateway_ip}    Wait Until Keyword Succeeds    20x    6s
+    ...    Verify Gateway Service Has External IP    ${namespace}
+    RETURN    ${gateway_ip}
 
 Verify HTTPRoute Parent Accepted
     [Documentation]    Verify that the HTTPRoute is accepted by its parent gateway
@@ -93,6 +100,14 @@ Verify HTTPRoute References Resolved
     Should Not Be Empty    ${result}    HTTPRoute reference conditions not found
     Should Not Contain    ${result}    False    HTTPRoute references not resolved
     Should Not Contain    ${result}    Unknown    HTTPRoute reference resolution status is unknown
+
+Verify Gateway Service Has External IP
+    [Documentation]    Verify that the gateway's LoadBalancer service has an external IP assigned and return it
+    [Arguments]    ${namespace}
+    ${result}    Run With Kubeconfig
+    ...    oc get svc test-gateway-openshift-gateway-api -n ${namespace} -o jsonpath='{.status.loadBalancer.ingress[0].ip}'
+    Should Not Be Empty    ${result}    Gateway service does not have an external IP assigned
+    RETURN    ${result}
 
 Generate File From Template
     [Documentation]    Generate file from template
