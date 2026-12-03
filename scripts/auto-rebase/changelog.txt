@@ -1,19 +1,6 @@
-- cluster-network-operator embedded-component 30e316ec0685d70c02cccbf656c7f44dc8278018 to ae05605cf1e0eeec17be769a7feee6bcb1e1a773
-  - 6b0b537 2026-09-10T13:14:51+05:30 UPSTREAM: <carry>: Fix raised to bump golang.org/x/net to patched version to solve CVE-2026-33814 vulnerability
+- kube-rbac-proxy image-arm64 f72b2ec69dc82611820dff33470c73cc0254415e to e950676418e3ffb6e5bcfef0cede1ceae0a3002b
+  - b3ee8ec 2026-09-29T21:49:15+05:30 Replace golang.org/x/net with github.com/openshift-sustaining/net v0.35.0-sec.4 to resolve CVE-2026-39821
 
-- kubernetes-kube-storage-version-migrator embedded-component 815b43b7f7288da76dd314553e113aefe2a5897d to d24bc4ab1720c439cb3f7b8748b7e2aa9fbfea4f
-  - 48c8cf7 2026-11-04T18:35:14+00:00 UPSTREAM: <carry>: [release-4.18] OCPBUGS-103458: Replace golang.org/x/net with github.com/openshift-sustaining/net@v0.35.0-sec.4 to address CVE-2026-33814
-
-- machine-config-operator embedded-component 066f0e32db4f398994aadd6c7950fa2bc971d0fa to 69d443e3b5014e1bb064586df1e04bc58a5b6fea
-  - 6d9a08f6 2026-11-03T15:46:17+00:00 OCPBUGS-72554: on-prem: redispatch API VIP connections away from unreachable masters
-
-- ovn-kubernetes image-amd64 daeaf96aed0e023c1a3fd1bc4677e8dc6427958c to e6398a6a9233f7617c5f4b2c4d69cc52df28d4fc
-  - e8bec8f0 2026-11-05T07:04:03+00:00 UPSTREAM: <carry>: Bump golang.org/x/net to openshift-sustaining fork to fix CVE-2026-33814
-  - 00d51c11 2026-10-31T18:48:33+00:00 egressip: handle LinkNotFoundError gracefully in isEgressIPOnLink
-  - 1c8c80b7 2026-10-29T16:30:35+00:00 kubevirt: detect completed migration when source pod is gone
-
-- ovn-kubernetes image-arm64 daeaf96aed0e023c1a3fd1bc4677e8dc6427958c to e6398a6a9233f7617c5f4b2c4d69cc52df28d4fc
-  - e8bec8f0 2026-11-05T07:04:03+00:00 UPSTREAM: <carry>: Bump golang.org/x/net to openshift-sustaining fork to fix CVE-2026-33814
-  - 00d51c11 2026-10-31T18:48:33+00:00 egressip: handle LinkNotFoundError gracefully in isEgressIPOnLink
-  - 1c8c80b7 2026-10-29T16:30:35+00:00 kubevirt: detect completed migration when source pod is gone
+- kubernetes image-arm64 b930000f05a24910f41ea92fa881d3ab4f3d966c to e8c57a92da96f1de38e782b630bbb263c9435e43
+  - 5db6824f3 2026-11-17T09:09:22+00:00 UPSTREAM: <carry>: CVE-2026-33814: pin golang.org/x/net to sustaining fork v0.35.0-sec.4
 
