@@ -130,7 +130,53 @@ Scan Release Image For FIPS
     ...    msg=check-payload scan for pod image ${image} failed with non-waived findings (waived=${waived}, others=${others})
 
 Microshift Binary Should Dynamically Link FIPS Ossl Module
-    [Documentation]    Check if Microshift binary is FIPS compliant.
+    [Documentation]    Check if the Microshift binary is FIPS compliant.
+    ...    The host must be in FIPS mode first: otherwise the probe below exits 0
+    ...    for both backends and a native build falls through to the OpenSSL
+    ...    provider check, failing with a misleading error.
+    ...
+    ...    Native Go FIPS builds (no_openssl/GOFIPS140) abort on a FIPS host when
+    ...    GODEBUG=fips140 is disabled, and return early after that check; OpenSSL
+    ...    provider verification applies only to OpenSSL-backed builds.
+    Host FIPS Mode Should Be Enabled
+    ${stdout}    ${stderr}    ${rc}=    Execute Command
+    ...    GODEBUG=fips140=off microshift version
+    ...    sudo=False    return_rc=True    return_stdout=True    return_stderr=True
+    IF    ${rc} == 1
+        Should Contain    ${stderr}
+        ...    Host FIPS mode is enabled, but the required GODEBUG=fips140 module is disabled
+        ${stdout}    ${rc}=    Execute Command    microshift version
+        ...    sudo=False    return_rc=True
+        Should Be Equal As Integers    0    ${rc}
+        RETURN
+    END
+    IF    ${rc} == 2
+        # Go-internal message from crypto/internal/backend/openssl.go, emitted by
+        # the RHEL Go toolchain used to build the RPM (go1.26, golang_version in
+        # packaging/rpm/microshift.spec; builder image rhel-9-golang-1.26-openshift-5.0).
+        # On a FIPS host (GOLANG_FIPS=1) it aborts when GODEBUG=fips140 is also set,
+        # which proves an OpenSSL-backed build; proceed to the provider check.
+        Should Contain    ${stderr}
+        ...    opensslcrypto: GOLANG_FIPS and GODEBUG=fips140 are mutually exclusive
+    ELSE
+        Should Be Equal As Integers    0    ${rc}
+    END
+    Microshift Ossl Provider Should Be Loaded
+
+Host FIPS Mode Should Be Enabled
+    [Documentation]    Require host FIPS mode before probing the binary's FIPS
+    ...    backend; the same bootc/non-bootc check as 'Verify Host Is FIPS Enabled'.
+    ...    Without it, a native build on a non-FIPS host exits the probe with rc 0
+    ...    and fails later in the OpenSSL provider check with a misleading error.
+    ${is_bootc}=    Is System Bootc
+    IF    ${is_bootc}
+        Fips Should Be Enabled Bootc
+    ELSE
+        Fips Should Be Enabled Non-Bootc
+    END
+
+Microshift Ossl Provider Should Be Loaded
+    [Documentation]    Check that the Microshift binary loads the OpenSSL FIPS provider.
     ${stdout}    ${stderr}    ${rc}=    Execute Command
     ...    LD_DEBUG_OUTPUT=${USHIFT_LIBS_DUMP_FILE} LD_DEBUG=libs microshift run
     ...    sudo=False    return_rc=True    return_stdout=True    return_stderr=True
