@@ -130,7 +130,21 @@ Scan Release Image For FIPS
     ...    msg=check-payload scan for pod image ${image} failed with non-waived findings (waived=${waived}, others=${others})
 
 Microshift Binary Should Dynamically Link FIPS Ossl Module
-    [Documentation]    Check if Microshift binary is FIPS compliant.
+    [Documentation]    Check if the Microshift binary is FIPS compliant. Native Go FIPS
+    ...    builds (no_openssl/GOFIPS140) abort on a FIPS host when GODEBUG=fips140 is
+    ...    disabled; OpenSSL-backed builds ignore that setting and load the provider.
+    ${stdout}    ${stderr}    ${rc}=    Execute Command
+    ...    GODEBUG=fips140=off microshift version
+    ...    sudo=False    return_rc=True    return_stdout=True    return_stderr=True
+    IF    ${rc} == 1
+        Should Contain    ${stderr}
+        ...    Host FIPS mode is enabled, but the required GODEBUG=fips140 module is disabled
+        ${stdout}    ${rc}=    Execute Command    microshift version
+        ...    sudo=False    return_rc=True
+        Should Be Equal As Integers    0    ${rc}
+        RETURN
+    END
+    Should Be Equal As Integers    0    ${rc}
     ${stdout}    ${stderr}    ${rc}=    Execute Command
     ...    LD_DEBUG_OUTPUT=${USHIFT_LIBS_DUMP_FILE} LD_DEBUG=libs microshift run
     ...    sudo=False    return_rc=True    return_stdout=True    return_stderr=True
