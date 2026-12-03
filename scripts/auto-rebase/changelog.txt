@@ -1,8 +1,6 @@
-- machine-config-operator embedded-component 5c4da8ee05faad19b411f88da73512fb841db86a to d996a727d8b81dc5d43bc7877c581e15e4fe2eab
-  - 4f9868d5 2026-11-25T13:13:47+00:00 OCPBUGS-128859: Fix mtu-migration sed eating space separator on IPv6 routes
-  - 59baab6f 2026-11-03T15:45:29+00:00 OCPBUGS-72554: on-prem: redispatch API VIP connections away from unreachable masters
-  - 2eb386fd 2026-10-28T19:55:50+00:00 mcs: replace wildcard permissions with explicit verbs
+- oc image-arm64 270921939bb63f95219f865d138f8f0208369097 to 10e3628002ee92d4998fd6cc0481a64c989d81e0
+  - 3ecc1c23 2026-11-30T17:34:59+05:30 Add sustaining fork for CVE-2026-116591 mitigation in release-4.19
 
-- ovn-kubernetes image-amd64 f50842657ce6358847b981330921cd162b9b7405 to 7f4099ab5e0be80f86d828861eeda1da953bcd61
-  - 00d51c11 2026-10-31T18:48:33+00:00 egressip: handle LinkNotFoundError gracefully in isEgressIPOnLink
+- kubernetes image-arm64 63adf010aa20e104c0b7043b47f42f50c9f72b17 to 34a8549f04a68bf86a80f22edcc2abf6b129503c
+  - 829ecd548 2026-11-17T08:08:43+00:00 UPSTREAM: <carry>: CVE-2026-33814: pin golang.org/x/net to openshift-sustaining fork v0.35.0-sec.4
 
