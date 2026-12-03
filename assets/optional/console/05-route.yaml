@@ -1,0 +1,19 @@
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: console
+  namespace: openshift-console
+  labels:
+    app.kubernetes.io/component: console
+    app.kubernetes.io/name: console
+    app.kubernetes.io/part-of: microshift-console
+spec:
+  port:
+    targetPort: https
+  tls:
+    termination: reencrypt
+    insecureEdgeTerminationPolicy: Redirect
+  to:
+    kind: Service
+    name: console
+    weight: 100
