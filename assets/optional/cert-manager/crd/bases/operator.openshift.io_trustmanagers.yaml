@@ -69,21 +69,30 @@ spec:
                   annotations:
                     additionalProperties:
                       type: string
-                    description: annotations to apply to all resources created for
-                      the trust-manager deployment.
+                    description: |-
+                      annotations to apply to all resources created for the trust-manager deployment.
+                      Keys under kubernetes.io/, k8s.io/, openshift.io/, or cert-manager.io/ are reserved and cannot be set.
                     maxProperties: 25
                     minProperties: 0
                     type: object
                     x-kubernetes-map-type: granular
+                    x-kubernetes-validations:
+                    - message: annotation key uses a reserved domain
+                      rule: self.all(k, !k.matches('^([^/]*[.])?(kubernetes[.]io|k8s[.]io|openshift[.]io)/|^cert-manager[.]io/'))
                   labels:
                     additionalProperties:
                       type: string
-                    description: labels to apply to all resources created for the
-                      trust-manager deployment.
+                    description: |-
+                      labels to apply to all resources created for the trust-manager deployment.
+                      Keys under kubernetes.io/, k8s.io/, openshift.io/, or cert-manager.io/, and the key "app", are reserved and cannot be set.
                     maxProperties: 25
                     minProperties: 0
                     type: object
                     x-kubernetes-map-type: granular
+                    x-kubernetes-validations:
+                    - message: label key uses a reserved domain or the reserved key
+                        'app'
+                      rule: self.all(k, !k.matches('^([^/]*[.])?(kubernetes[.]io|k8s[.]io|openshift[.]io)/|^cert-manager[.]io/|^app$'))
                 type: object
               trustManagerConfig:
                 description: trustManagerConfig configures the trust-manager operand's
@@ -1038,6 +1047,18 @@ spec:
                     - Enabled
                     - Disabled
                     type: string
+                  filterNonCACerts:
+                    default: Enabled
+                    description: |-
+                      filterNonCACerts controls whether trust-manager filters out
+                      non-CA certificates from trust bundles before distributing them.
+                      When set to "Enabled", only certificates with the X.509 basicConstraints
+                      CA bit set are included in bundles (default behavior).
+                      When set to "Disabled", non-CA certificates are included.
+                    enum:
+                    - Enabled
+                    - Disabled
+                    type: string
                   logFormat:
                     default: text
                     description: |-
@@ -1163,6 +1184,27 @@ spec:
                         Custom
                       rule: self.policy == 'Custom' || !has(self.authorizedSecrets)
                         || size(self.authorizedSecrets) == 0
+                  targetNamespaces:
+                    description: |-
+                      targetNamespaces limits where trust-manager writes Bundle targets
+                      (ConfigMaps, and Secrets when secretTargets is enabled).
+                      When empty or omitted, trust-manager writes targets in all namespaces
+                      (default behavior).
+                      When set, Bundle targets are written only in the listed namespaces.
+                      Listed namespaces that do not exist yet, or are terminating, are skipped
+                      until they become active; TrustManager can still be Ready while some
+                      entries are pending. Trust sources are still read from trustNamespace.
+                      Removing a namespace from this list does not delete existing target
+                      ConfigMaps or Secrets in that namespace.
+                    items:
+                      maxLength: 63
+                      minLength: 1
+                      pattern: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?$
+                      type: string
+                    maxItems: 50
+                    minItems: 0
+                    type: array
+                    x-kubernetes-list-type: set
                   tolerations:
                     description: |-
                       tolerations allows the trust-manager pod to be scheduled on tainted nodes.
@@ -1222,6 +1264,167 @@ spec:
                     x-kubernetes-validations:
                     - message: trustNamespace is immutable once set
                       rule: oldSelf == '' || self == oldSelf
+                  webhookTLS:
+                    default: {}
+                    description: |-
+                      webhookTLS configures the cert-manager Certificate used for the
+                      trust-manager validating webhook serving certificate.
+                      Default {} lets approverPolicy.managementState default to Managed even when
+                      webhookTLS is omitted.
+                    properties:
+                      approverPolicy:
+                        default: {}
+                        description: |-
+                          approverPolicy configures approval of trust-manager's webhook TLS certificate.
+                          By default, the operator manages the CertificateRequestPolicy and RBAC needed
+                          by approver-policy when CertManager reports autoApproverDisabled=true.
+                          Default {} lets managementState default to Managed when approverPolicy is omitted.
+                        properties:
+                          managementState:
+                            default: Managed
+                            description: |-
+                              managementState controls whether the operator manages the webhook's approval
+                              policy and RBAC. Managed (default) creates these resources when CertManager's
+                              status.autoApproverDisabled is true and removes them when it is false or the
+                              CertManager CR is absent. The binding always uses the cert-manager ServiceAccount
+                              in the cert-manager namespace.
+                              Unmanaged leaves existing resources untouched, ignores CertManager changes,
+                              and performs no approver-policy checks. The administrator manages approval.
+                            enum:
+                            - Managed
+                            - Unmanaged
+                            type: string
+                        type: object
+                      certManager:
+                        description: |-
+                          certManager configures the cert-manager Certificate issued for the webhook.
+                          When unset, the operator uses its self-signed Issuer and cert-manager defaults.
+                        properties:
+                          certificateDuration:
+                            description: |-
+                              certificateDuration is the requested validity period of the webhook TLS certificate.
+                              When unset, cert-manager's default certificate duration is used.
+                              Minimum accepted value is 1h.
+                              Example: "8760h" for one year.
+                            pattern: ^[-+]?(([0-9]+(\.[0-9]*)?|\.[0-9]+)(ns|us|µs|μs|ms|h|m|s))+$|^[-+]?0$
+                            type: string
+                          certificateRenewBefore:
+                            description: |-
+                              certificateRenewBefore is how long before expiry cert-manager renews the webhook certificate.
+                              When unset, cert-manager renews at one third of the certificate lifetime.
+                              Minimum accepted value is 5m. It must be less than certificateDuration, or less
+                              than 2160h (cert-manager's 90-day default) when certificateDuration is unset.
+                            pattern: ^[-+]?(([0-9]+(\.[0-9]*)?|\.[0-9]+)(ns|us|µs|μs|ms|h|m|s))+$|^[-+]?0$
+                            type: string
+                          certificateSignatureAlgorithm:
+                            default: PureEd25519
+                            description: certificateSignatureAlgorithm is the signature
+                              algorithm for the webhook certificate.
+                            enum:
+                            - SHA256WithRSA
+                            - SHA384WithRSA
+                            - SHA512WithRSA
+                            - ECDSAWithSHA256
+                            - ECDSAWithSHA384
+                            - ECDSAWithSHA512
+                            - PureEd25519
+                            type: string
+                          issuerRef:
+                            description: |-
+                              issuerRef overrides the Issuer used for the webhook certificate.
+                              When unset, the operator creates and uses a self-signed Issuer.
+                              When set to a different issuer, the operator does not create that
+                              self-signed Issuer and deletes it if this operator still manages it.
+                              When kind is omitted it defaults to Issuer. When group is omitted it
+                              defaults to cert-manager.io. If set, kind must be Issuer or ClusterIssuer
+                              and group must be cert-manager.io.
+                              When approverPolicy is Managed, its CertificateRequestPolicy selector uses this same issuer.
+                              An ACME or public ClusterIssuer leaves ca.crt empty in the Secret, so
+                              inject-ca-from-secret cannot populate the webhook caBundle.
+                            properties:
+                              group:
+                                description: |-
+                                  Group of the issuer being referred to.
+                                  Defaults to 'cert-manager.io'.
+                                type: string
+                              kind:
+                                description: |-
+                                  Kind of the issuer being referred to.
+                                  Defaults to 'Issuer'.
+                                type: string
+                              name:
+                                description: Name of the issuer being referred to.
+                                type: string
+                            required:
+                            - name
+                            type: object
+                            x-kubernetes-validations:
+                            - message: kind must be either 'Issuer' or 'ClusterIssuer'
+                              rule: '!has(self.kind) || self.kind == ''Issuer'' ||
+                                self.kind == ''ClusterIssuer'''
+                            - message: group must be 'cert-manager.io'
+                              rule: '!has(self.group) || self.group == ''cert-manager.io'''
+                          privateKeyAlgorithm:
+                            default: Ed25519
+                            description: |-
+                              privateKeyAlgorithm is the private key algorithm for the webhook certificate.
+                              Allowed values are RSA, ECDSA, and Ed25519.
+                            enum:
+                            - RSA
+                            - ECDSA
+                            - Ed25519
+                            type: string
+                          privateKeyRotationPolicy:
+                            default: Always
+                            description: |-
+                              privateKeyRotationPolicy controls whether a new private key is generated on re-issuance.
+                              Allowed values are Always and Never.
+                            enum:
+                            - Always
+                            - Never
+                            type: string
+                          privateKeySize:
+                            description: |-
+                              privateKeySize is the private key size for the webhook certificate.
+                              RSA allows 2048, 4096, and 8192. ECDSA allows 256, 384, and 521. Ed25519 ignores this field.
+                            enum:
+                            - 256
+                            - 384
+                            - 521
+                            - 2048
+                            - 4096
+                            - 8192
+                            format: int32
+                            type: integer
+                        type: object
+                        x-kubernetes-validations:
+                        - message: privateKeySize must match privateKeyAlgorithm
+                          rule: '!has(self.privateKeySize) || self.privateKeySize
+                            == 0 || !has(self.privateKeyAlgorithm) || self.privateKeyAlgorithm
+                            == "Ed25519" || (self.privateKeyAlgorithm == "RSA" &&
+                            self.privateKeySize in [2048, 4096, 8192]) || (self.privateKeyAlgorithm
+                            == "ECDSA" && self.privateKeySize in [256, 384, 521])'
+                        - message: certificateSignatureAlgorithm must match privateKeyAlgorithm
+                          rule: '!has(self.certificateSignatureAlgorithm) || self.certificateSignatureAlgorithm
+                            == "" || ((!has(self.privateKeyAlgorithm) || self.privateKeyAlgorithm
+                            == "" || self.privateKeyAlgorithm == "RSA") && self.certificateSignatureAlgorithm
+                            in ["SHA256WithRSA", "SHA384WithRSA", "SHA512WithRSA"])
+                            || (self.privateKeyAlgorithm == "ECDSA" && self.certificateSignatureAlgorithm
+                            in ["ECDSAWithSHA256", "ECDSAWithSHA384", "ECDSAWithSHA512"])
+                            || (self.privateKeyAlgorithm == "Ed25519" && self.certificateSignatureAlgorithm
+                            == "PureEd25519")'
+                        - message: certificateDuration must be at least 1h
+                          rule: '!has(self.certificateDuration) || duration(self.certificateDuration)
+                            >= duration(''1h'')'
+                        - message: certificateRenewBefore must be at least 5m
+                          rule: '!has(self.certificateRenewBefore) || duration(self.certificateRenewBefore)
+                            >= duration(''5m'')'
+                        - message: certificateRenewBefore must be less than certificateDuration,
+                            or less than 2160h when certificateDuration is unset
+                          rule: '!has(self.certificateRenewBefore) || duration(self.certificateRenewBefore)
+                            < (has(self.certificateDuration) ? duration(self.certificateDuration)
+                            : duration(''2160h''))'
+                    type: object
                 type: object
             required:
             - trustManagerConfig
@@ -1290,34 +1493,9 @@ spec:
                 x-kubernetes-list-map-keys:
                 - type
                 x-kubernetes-list-type: map
-              defaultCAPackagePolicy:
-                description: defaultCAPackagePolicy indicates the current default
-                  CA package policy.
-                enum:
-                - Enabled
-                - Disabled
-                type: string
-              filterExpiredCertificatesPolicy:
-                description: filterExpiredCertificatesPolicy indicates the current
-                  policy for filtering expired certificates.
-                enum:
-                - Enabled
-                - Disabled
-                type: string
-              secretTargetsPolicy:
-                description: secretTargetsPolicy indicates the current secret targets
-                  policy.
-                enum:
-                - Disabled
-                - Custom
-                type: string
               trustManagerImage:
                 description: trustManagerImage is the container image (name:tag) used
                   for trust-manager.
-                type: string
-              trustNamespace:
-                description: trustNamespace is the namespace where trust-manager looks
-                  for trust sources.
                 type: string
             type: object
         required:
