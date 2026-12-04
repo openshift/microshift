@@ -37,3 +37,4 @@ run_flake8() {
 }
 
 run_flake8
+"${VENV}/bin/python3" -m unittest discover -s test/bin/pyutils -v

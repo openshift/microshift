@@ -12,9 +12,12 @@ RUN dnf repoinfo --enabled && \
         "{{ . }}-{{ env.Getenv "YMINUS2_RELEASE_VERSION" }}" \
         {{ end -}}
         && \
+    test "$(rpm -q --queryformat '%{version}-%{release}' microshift)" = "{{ env.Getenv "YMINUS2_RELEASE_VERSION" }}" && \
     systemctl enable microshift && \
     rm -vf /etc/yum.repos.d/microshift-*.repo && \
     dnf clean all
+
+LABEL io.openshift.microshift.rpm-version="{{ env.Getenv "YMINUS2_RELEASE_VERSION" }}"
 
 # Configure firewall
 RUN firewall-offline-cmd --zone=public --add-port=22/tcp && \

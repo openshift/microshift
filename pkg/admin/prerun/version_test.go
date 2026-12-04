@@ -80,6 +80,18 @@ func TestCheckVersionDiff(t *testing.T) {
 			dataVer:     versionMetadata{Major: 5, Minor: 0},
 			errExpected: false,
 		},
+		{
+			name:        "upgrade 5.0.3 to 5.2.0 allowed (distance 2)",
+			execVer:     versionMetadata{Major: 5, Minor: 2},
+			dataVer:     versionMetadata{Major: 5, Minor: 0, Patch: 3},
+			errExpected: false,
+		},
+		{
+			name:        "cross-major upgrade 4.22.24 to 5.2.0 blocked (distance 3)",
+			execVer:     versionMetadata{Major: 5, Minor: 2},
+			dataVer:     versionMetadata{Major: 4, Minor: 22, Patch: 24},
+			errExpected: true,
+		},
 	}
 
 	for _, td := range testData {
