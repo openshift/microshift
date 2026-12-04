@@ -17,7 +17,7 @@ scenario_run_tests() {
 
     prepare_static_delta rhel98-bootc-source rhel98-bootc-source-optionals
     apply_static_delta   rhel98-bootc-source rhel98-bootc-source-optionals
-    
+
     for ref in rhel98-bootc-source-from-sdelta rhel98-bootc-source-optionals-from-sdelta ; do
         run_tests host1 \
             --variable "TARGET_REF:${ref}" \
