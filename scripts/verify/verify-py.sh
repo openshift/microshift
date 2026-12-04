@@ -22,7 +22,8 @@ create_venv() {
 run_flake8() {
     local flake8="${VENV}/bin/flake8"
 
-    if ! command -v "${flake8}" &>/dev/null; then
+    # A venv created before unit test discovery may only have the lint dependencies.
+    if ! command -v "${flake8}" &>/dev/null || ! "${VENV}/bin/python3" -c 'import psutil' &>/dev/null; then
         echo "Installing tools..."
         create_venv
     fi
