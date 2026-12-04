@@ -51,6 +51,14 @@ class ContainerfileCacheTest(unittest.TestCase):
         self.assertEqual(push[:3], ["sudo", "podman", "push"])
         self.assertEqual(push[-2:], [FIXTURE, f"{MIRROR}/{FIXTURE}"])
 
+    def test_yminus2_containerfile_checks_and_labels_rpm_version(self):
+        containerfile = (GROUP / f"{FIXTURE}.containerfile").read_text(encoding="utf-8")
+        lines = [line.strip() for line in containerfile.splitlines()]
+        version = '{{ env.Getenv "YMINUS2_RELEASE_VERSION" }}'
+        rpm_query = "rpm -q --queryformat '%{version}-%{release}' microshift"
+        self.assertIn(f'LABEL {self.builder.YMINUS2_RPM_VERSION_LABEL}="{version}"', lines)
+        self.assertIn(f'test "$({rpm_query})" = "{version}" && \\', lines)
+
     def test_stale_image_is_replaced_and_next_build_reuses_it(self):
         self.commands.return_value = "4.22.24-1.el9"
         self.assert_rebuild(self.run_builder())
@@ -59,7 +67,8 @@ class ContainerfileCacheTest(unittest.TestCase):
         self.commands.return_value = EXPECTED_RPM
         inspect, = self.run_builder()
         self.assertIn("--format", inspect)
-        self.assertIn('index .Labels "io.openshift.microshift.rpm-version"', inspect[inspect.index("--format") + 1])
+        label_query = f'index .Labels "{self.builder.YMINUS2_RPM_VERSION_LABEL}"'
+        self.assertIn(label_query, inspect[inspect.index("--format") + 1])
         self.assertEqual(inspect[-1], f"docker://{MIRROR}/{FIXTURE}")
 
     def test_different_rpm_release_for_the_same_version_is_rebuilt(self):

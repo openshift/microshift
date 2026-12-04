@@ -40,6 +40,7 @@ IBC_IMAGE = "ghcr.io/osbuild/image-builder-cli:latest"
 GOMPLATE = common.get_env_var('GOMPLATE')
 MIRROR_REGISTRY = common.get_env_var('MIRROR_REGISTRY_URL')
 FORCE_REBUILD = False
+YMINUS2_RPM_VERSION_LABEL = "io.openshift.microshift.rpm-version"
 
 
 def cleanup_atexit(dry_run):
@@ -298,7 +299,7 @@ def process_containerfile(groupdir, containerfile, dry_run):
             inspect_args = ["sudo", "skopeo", "inspect", "--authfile", PULL_SECRET]
             if expected_rpm_version is not None:
                 inspect_args.extend([
-                    "--no-tags", "--format", shlex.quote('{{ index .Labels "io.openshift.microshift.rpm-version" }}')
+                    "--no-tags", "--format", shlex.quote(f'{{{{ index .Labels "{YMINUS2_RPM_VERSION_LABEL}" }}}}')
                 ])
             inspect_args.append(f"docker://{MIRROR_REGISTRY}/{cf_outname}")
 
