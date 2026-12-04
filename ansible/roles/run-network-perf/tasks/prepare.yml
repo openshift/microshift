@@ -1,0 +1,72 @@
+---
+# Check that this host's kubeconfig exists and belongs to this host's cluster, and
+# record the endpoint the benchmark tasks use.
+
+# The name becomes a directory of the results and of the journal
+- name: Check that this host's name can be a directory name
+  ansible.builtin.assert:
+    that:
+      - inventory_hostname is not search('/')
+      - inventory_hostname not in ['.', '..']
+    fail_msg: "The inventory name {{ inventory_hostname }} cannot be a directory name; rename the host in the inventory."
+    quiet: true
+
+- name: Check that this host's kubeconfig exists
+  ansible.builtin.stat:
+    path: "{{ network_perf_kubeconfig }}"
+  register: _np_kubeconfig
+  delegate_to: localhost
+
+- name: Fail without this host's kubeconfig
+  ansible.builtin.assert:
+    that:
+      - _np_kubeconfig.stat.exists
+    fail_msg: "{{ network_perf_kubeconfig }} is missing; run the kubeconfig play for {{ inventory_hostname }} first."
+    quiet: true
+
+# A kubeconfig for another host would benchmark and clean up the wrong cluster
+- name: Read the node of this host's cluster
+  ansible.builtin.command:
+    argv: [timeout, -k, "10", "{{ network_perf_api_timeout }}", oc, --kubeconfig, "{{ network_perf_kubeconfig }}",
+           "--request-timeout={{ network_perf_api_timeout }}s", get, nodes, -o, json]
+  register: _np_nodes
+  changed_when: false
+  delegate_to: localhost
+
+# IP addresses and names must match exactly; a name without a domain also matches the
+# first label of a name on the other side.
+- name: Check that the kubeconfig belongs to this host
+  vars:
+    _np_items: "{{ (_np_nodes.stdout | from_json)['items'] }}"
+    _np_node_ids: >-
+      {{ (_np_items | map(attribute='status.addresses') | flatten | map(attribute='address') | list)
+         + (_np_items | map(attribute='metadata.name') | list) }}
+    _np_host_ids: "{{ [ansible_host | default(inventory_hostname), inventory_hostname] | unique }}"
+    _np_node_names: "{{ _np_node_ids | reject('match', '^[0-9.]+$') | reject('search', ':') | list }}"
+    _np_host_names: "{{ _np_host_ids | reject('match', '^[0-9.]+$') | reject('search', ':') | list }}"
+    _np_node_first: >-
+      {{ _np_node_names | map('regex_replace', '\..*$', '') | list }}
+    _np_host_first: >-
+      {{ _np_host_names | map('regex_replace', '\..*$', '') | list }}
+    _np_node_bare: >-
+      {{ _np_node_names | reject('search', '\.') | list }}
+    _np_host_bare: >-
+      {{ _np_host_names | reject('search', '\.') | list }}
+  ansible.builtin.assert:
+    that:
+      - _np_items | length == 1
+      - >-
+        (_np_node_ids | intersect(_np_host_ids) | length > 0)
+        or (_np_node_bare | intersect(_np_host_first) | length > 0)
+        or (_np_node_first | intersect(_np_host_bare) | length > 0)
+    fail_msg: >-
+      {{ network_perf_kubeconfig }} points at a cluster whose node ({{ _np_node_ids | join(', ') }})
+      is not {{ inventory_hostname }}.
+    quiet: true
+
+- name: Record this host's endpoint
+  ansible.builtin.set_fact:
+    _np_endpoint:
+      name: "{{ inventory_hostname }}"
+      kubeconfig: "{{ network_perf_kubeconfig }}"
+      work_dir: "{{ network_perf_work_dir }}"
