@@ -1,14 +1,14 @@
 {
   "release": {
-    "base": "1.20.1"
+    "base": "1.21.0"
   },
   "images": {
-    "cert-manager-operator": "registry.redhat.io/cert-manager/cert-manager-operator-rhel9@sha256:4b2dee04264ac684f0d1ad3de948eed070f58031471c3bf26d296fdbfd024fd4",
-    "cert-manager-istiocsr": "registry.redhat.io/cert-manager/cert-manager-istio-csr-rhel9@sha256:b7288e241a54b176c6d247a05c7a0090a4cb3e00e75d1f6f737fb61f2f6bc78a",
-    "cert-manager-trust-manager": "registry.redhat.io/cert-manager/cert-manager-trust-manager-rhel9@sha256:fe8ab3b44c313f20004b145ea7d5584996eb852338bac14a3e5b9cc64480851e",
-    "cert-manager-acmesolver": "registry.redhat.io/cert-manager/jetstack-cert-manager-acmesolver-rhel9@sha256:ee61f7e3e43fa1d3261f011b2b219879fb1678ac05f94fb61a737b8186bd4251",
-    "cert-manager-webhook": "registry.redhat.io/cert-manager/jetstack-cert-manager-rhel9@sha256:88b53c2a27f6538e3a4077653ec604285ff3b119b7b204049d0d46781e884140",
-    "cert-manager-ca-injector": "registry.redhat.io/cert-manager/jetstack-cert-manager-rhel9@sha256:88b53c2a27f6538e3a4077653ec604285ff3b119b7b204049d0d46781e884140",
-    "cert-manager-controller": "registry.redhat.io/cert-manager/jetstack-cert-manager-rhel9@sha256:88b53c2a27f6538e3a4077653ec604285ff3b119b7b204049d0d46781e884140"
+    "cert-manager-operator": "registry.redhat.io/cert-manager/cert-manager-operator-rhel9@sha256:6f9fff8134a1e201be079d2c721de120774af9bd7b17fc3c26991323c7839f7f",
+    "cert-manager-istiocsr": "registry.redhat.io/cert-manager/cert-manager-istio-csr-rhel9@sha256:ee845bce6deb0946f1c4ab40948e4125a03de358dc44c88fb89e6e764e2f0135",
+    "cert-manager-trust-manager": "registry.redhat.io/cert-manager/cert-manager-trust-manager-rhel9@sha256:29b90ac20ff7c033aaf667c7b25b92b7ff4fc14a4cd5eeab8d463682258e7ff9",
+    "cert-manager-acmesolver": "registry.redhat.io/cert-manager/jetstack-cert-manager-acmesolver-rhel9@sha256:76ec778e0bf891c29981457b69df3d0691d1919a92354bf655d3ea5cb8f2f641",
+    "cert-manager-webhook": "registry.redhat.io/cert-manager/jetstack-cert-manager-rhel9@sha256:d661e5c04c3ac0dd1c511b284b6c83c135076b47aaa3184d866e48954886061f",
+    "cert-manager-ca-injector": "registry.redhat.io/cert-manager/jetstack-cert-manager-rhel9@sha256:d661e5c04c3ac0dd1c511b284b6c83c135076b47aaa3184d866e48954886061f",
+    "cert-manager-controller": "registry.redhat.io/cert-manager/jetstack-cert-manager-rhel9@sha256:d661e5c04c3ac0dd1c511b284b6c83c135076b47aaa3184d866e48954886061f"
   }
 }
