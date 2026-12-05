@@ -1,0 +1,7 @@
+images:
+  - name: console
+    newName: quay.io/openshift-release-dev/ocp-v4.0-art-dev
+    digest: sha256:9ed72b6aa5d2c5752e15b303f922fa8b7f0bd789eb86fe67ba657f02e9cc567a
+  - name: haproxy-router-haproxy32
+    newName: quay.io/openshift-release-dev/ocp-v5.0-art-dev
+    digest: sha256:6838f99d7126c0f8bd283214034e53a383322fb0d5af53a83d61fe39f9eacd39
