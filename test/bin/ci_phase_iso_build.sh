@@ -4,6 +4,7 @@
 
 set -xeuo pipefail
 export PS4='+ $(date "+%T.%N") ${BASH_SOURCE#$HOME/}:$LINENO \011'
+build_start="${SECONDS}"
 
 # Cannot use common.sh yet because some dependencies may be missing,
 # but we only need ROOTDIR at this time.
@@ -28,10 +29,32 @@ if [ -v CI_JOB_NAME ] && [[ "${CI_JOB_NAME}" =~ .*bootc.* ]]; then
     COMPOSER_CLI_BUILDS=false
 fi
 
+# Cache updates still build both ostree and bootc artifacts.
+UPDATE_CACHE=false
+if [[ "${1:-}" == "-update_cache" ]]; then
+    UPDATE_CACHE=true
+fi
+
 # Allow for a dry-run option to save on testing time
 BUILD_DRY_RUN=${BUILD_DRY_RUN:-false}
 dry_run() {
     ${BUILD_DRY_RUN} && echo "echo"
+}
+
+configure_bootc_host() {
+    local rhel_major
+    rhel_major=$(source /etc/os-release; echo "${VERSION_ID%%.*}")
+    local -r dnf_retry="${ROOTDIR}/scripts/dnf_retry.sh"
+
+    # GNU Parallel is provided by EPEL. The rest are used by the build
+    # and test phases without needing osbuild-composer.
+    if ! rpm -q epel-release &>/dev/null; then
+        $(dry_run) "${dnf_retry}" install "https://dl.fedoraproject.org/pub/epel/epel-release-latest-${rhel_major}.noarch.rpm"
+    fi
+    $(dry_run) "${dnf_retry}" install \
+        "avahi-tools cpio createrepo expect file gettext git jq nginx parallel podman python3-psutil skopeo unzip wget"
+    $(dry_run) "${dnf_retry}" upgrade "container-selinux"
+    $(dry_run) bash -x ./test/bin/manage_webserver.sh start
 }
 
 # Try downloading the 'last' build cache.
@@ -141,7 +164,8 @@ run_image_build() {
 
 # Run container file verification and bootc image build
 run_bootc_image_build() {
-    make -C "${ROOTDIR}" verify-containers
+    # The Makefile checks for Go even when running this shell-only verifier.
+    (cd "${ROOTDIR}" && ./scripts/verify/verify-containers.sh)
 
     # Build templates first
     $(dry_run) bash -x ./bin/build_bootc_images.sh -g ./image-blueprints-bootc/templates
@@ -202,10 +226,22 @@ $(dry_run) sudo dnf history --reverse
 
 cd "${ROOTDIR}"
 
-# Get firewalld and repos in place. Use scripts to get the right repos
-# for each branch.
-$(dry_run) bash -x ./scripts/devenv-builder/configure-vm.sh --skip-dnf-update --no-build --force-firewall "${PULL_SECRET}"
-$(dry_run) bash -x ./test/bin/manage_composer_config.sh create
+# Set up branch-specific repos and firewalld on both build paths.
+build_deps_flag=--no-build
+if ! ${COMPOSER_CLI_BUILDS} && ! ${UPDATE_CACHE}; then
+    # Prow presubmits skip conformance even when using the periodic test set.
+    # Other periodic jobs can still need host Go to build Sonobuoy.
+    if [[ "${CI_JOB_NAME}" != *conformance* ]] &&
+       [[ "${CI_JOB_NAME}" == pull-ci-* || "${CI_JOB_NAME}" != *periodic* ]]; then
+        build_deps_flag=--no-build-deps
+    fi
+fi
+$(dry_run) bash -x ./scripts/devenv-builder/configure-vm.sh --skip-dnf-update "${build_deps_flag}" --force-firewall "${PULL_SECRET}"
+if ${COMPOSER_CLI_BUILDS} || ${UPDATE_CACHE}; then
+    $(dry_run) bash -x ./test/bin/manage_composer_config.sh create
+else
+    configure_bootc_host
+fi
 
 cd "${ROOTDIR}/test/"
 
@@ -229,7 +265,7 @@ if ./bin/manage_build_cache.sh getlast -b "${SCENARIO_BUILD_BRANCH}" -t "${SCENA
 fi
 
 # Check the build mode: "try using cache" (default) or "update cache"
-if [ $# -gt 0 ] && [ "$1" = "-update_cache" ] ; then
+if ${UPDATE_CACHE} ; then
     if ${HAS_CACHE_ACCESS} ; then
         update_build_cache
     else
@@ -249,7 +285,11 @@ else
 
     # Re-build from source after downloading the cache because
     # the build may depend on some cached artifacts
-    $(dry_run) bash -x ./bin/build_rpms.sh
+    if ${COMPOSER_CLI_BUILDS}; then
+        $(dry_run) bash -x ./bin/build_rpms.sh
+    else
+        PULL_SECRET="${PULL_SECRET}" $(dry_run) bash -x ./bin/build_rpms.sh --container
+    fi
 
     # Optionally run bootc image builds
     if ${COMPOSER_CLI_BUILDS} ; then
@@ -259,5 +299,5 @@ else
     fi
 fi
 
-echo "Build phase complete"
+echo "Build phase complete in $((SECONDS - build_start))s"
 exit 0

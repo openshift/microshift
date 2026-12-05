@@ -10,20 +10,56 @@ SCRIPTDIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 # shellcheck source=test/bin/common.sh
 source "${SCRIPTDIR}/common.sh"
 
+# Build our RPM toolchain once, then share it across the bootc RPM jobs.
+use_rpm_builder_container() {
+    local -n commands=$1
+    # Reading the tag directly avoids invoking make (which requires host Go).
+    local tag
+    tag="$(awk '$1 == "RPM_BUILDER_IMAGE_TAG" && $2 == ":=" {print $3; exit}' "${ROOTDIR}/Makefile")"
+    local -r image="localhost/microshift-builder:${tag:?missing RPM_BUILDER_IMAGE_TAG}"
+    local -a runner=(
+        podman run --rm --pull=never
+        --volume "${ROOTDIR}:${ROOTDIR}:z" --workdir "${ROOTDIR}"
+        --env "GOCACHE=${OUTPUTDIR}/rpm-go-cache"
+        --env TARGET_ARCH --env MICROSHIFT_VARIANT
+    )
+    local git_dir
+    git_dir="$(git rev-parse --path-format=absolute --git-common-dir)"
+    if [[ "${git_dir}" != "${ROOTDIR}/.git" ]]; then
+        # A linked worktree refers to Git metadata outside its own directory.
+        runner+=(--volume "${git_dir}:${git_dir}:ro,z")
+    fi
+    runner+=("${image}" bash -lc)
+
+    local -r image_build_start="${SECONDS}"
+    podman build \
+        --volume /etc/pki/entitlement/:/etc/pki/entitlement:ro \
+        --build-arg "TAG=${tag}" \
+        --build-arg DNF=dnf.real \
+        --authfile "${PULL_SECRET:-${HOME}/.pull-secret.json}" \
+        --tag "${image}" \
+        --file "${ROOTDIR}/packaging/images/Containerfile.rpm-builder" \
+        "${ROOTDIR}/packaging/images"
+    echo "RPM builder image built in $((SECONDS - image_build_start))s"
+
+    # Build static-delta tools in parallel with RPMs so the host needs no Go.
+    commands+=('./scripts/fetch_tools.sh tar-diff')
+
+    local prefix i
+    printf -v prefix '%q ' "${runner[@]}"
+    for i in "${!commands[@]}"; do
+        printf -v "commands[${i}]" '%s%q' "${prefix}" "${commands[i]}"
+    done
+}
+
 build_rpms() {
     cd "${ROOTDIR}"
     echo "Cleaning up any old builds"
     rm -rf _output/rpmbuild*
 
-    # Normal build of current branch from source
-    local build_cmds=("make rpm")
-
-    # In CI, build the current branch from source with the build tools using used by OCP
-    if [ -v CI_JOB_NAME ]; then
-        build_cmds=("make rpm-podman")
-    fi
-
-    build_cmds+=(
+    local build_cmds=(
+        # Normal build of current branch from source
+        'make rpm' \
         # Build RPMs with the version number of the next minor release,
         # but using the same source code as the normal build.
         'make -C test/ fake-next-minor-rpm' \
@@ -34,6 +70,11 @@ build_rpms() {
         # such as: microshift being unable to make a backup or greenboot checks failing
         './test/agent/build.sh' \
     )
+    if [[ "${1:-}" == "--container" ]]; then
+        use_rpm_builder_container build_cmds
+    elif [ -v CI_JOB_NAME ]; then
+        build_cmds[0]='make rpm-podman'
+    fi
     local -r num_build_cmds="${#build_cmds[@]}"
     local -r build_rpms_log="${IMAGEDIR}/build_rpms.json"
     local -r build_rpms_jobs_log="${IMAGEDIR}/build_rpms_jobs.txt"
@@ -149,6 +190,6 @@ create_local_repo() {
 #
 # Main
 #
-build_rpms
+build_rpms "$@"
 download_brew_rpms
 create_local_repo

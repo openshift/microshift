@@ -684,6 +684,18 @@ on the runtime environment:
 > See [Image Caching in AWS S3 Bucket](#image-caching-in-aws-s3-bucket)
 > for more information.
 
+Bootc-only CI jobs build the RPM toolchain image from
+`packaging/images/Containerfile.rpm-builder` once on the hypervisor and
+use it for all source RPMs, the test-agent RPM, and the static-delta
+tools. These jobs skip Composer. Jobs that can run conformance keep host
+build tools for Sonobuoy. The mixed `-update_cache` path is unchanged.
+
+To estimate the build phase with the RPM toolchain image already on disk,
+subtract `RPM builder image built in` from `Build phase complete in` in
+the CI log. Compare that result with the same job and cache state on the
+baseline. This estimate does not include a registry pull for the custom
+image.
+
 ### ci_phase_iso_boot.sh
 
 Runs on the hypervisor. Responsible for launching all of the VMs that
