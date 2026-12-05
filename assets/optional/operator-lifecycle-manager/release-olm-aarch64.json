@@ -1,10 +1,10 @@
 {
   "release": {
-    "base": "4.16.0-0.nightly-arm64-2026-11-29-223043"
+    "base": "4.16.0-0.nightly-arm64-2026-12-05-061123"
   },
   "images": {
-    "operator-lifecycle-manager": "quay.io/openshift-release-dev/ocp-v4.0-art-dev@sha256:93f767f5153c64a999fa42bb0ccc971ea98629500f9288c0ba3f58fba890fcf3",
-    "operator-registry": "quay.io/openshift-release-dev/ocp-v4.0-art-dev@sha256:14ba18972209b35b69b84b22d5822a5c0b2255fea3037a99042c0286ce2f4236",
-    "kube-rbac-proxy": "quay.io/openshift-release-dev/ocp-v4.0-art-dev@sha256:d4939ee6256cfbf43d3c56d824384ba3493bb748da2a5a54595af49d4b22caa0"
+    "operator-lifecycle-manager": "quay.io/openshift-release-dev/ocp-v4.0-art-dev@sha256:dcac91169cc5591b55408c5800358a8b13f193fac4530eaf3d27dc07bb578b41",
+    "operator-registry": "quay.io/openshift-release-dev/ocp-v4.0-art-dev@sha256:62d952f34a325ad574f42ff6a95422c72b7786782189ec8a76b90b5ce2d89bde",
+    "kube-rbac-proxy": "quay.io/openshift-release-dev/ocp-v4.0-art-dev@sha256:30c8a0ec6d774e98e894444645fc9d71027b52e5dc18d7066a439d9d1638ac41"
   }
 }
