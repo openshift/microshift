@@ -43,6 +43,7 @@ Install Source Version
     Install MicroShift RPM Packages From Repo    ${SOURCE_REPO_URL}    ${TARGET_VERSION}
     Start MicroShift
     Wait For MicroShift
+    Wait For MicroShift Healthcheck Success
 
 
 *** Keywords ***
