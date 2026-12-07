@@ -1,6 +1,30 @@
-- kube-rbac-proxy image-arm64 f72b2ec69dc82611820dff33470c73cc0254415e to e950676418e3ffb6e5bcfef0cede1ceae0a3002b
+- kubernetes embedded-component b930000f05a24910f41ea92fa881d3ab4f3d966c to e8c57a92da96f1de38e782b630bbb263c9435e43
+  - 5db6824f3 2026-11-17T09:09:22+00:00 UPSTREAM: <carry>: CVE-2026-33814: pin golang.org/x/net to sustaining fork v0.35.0-sec.4
+
+- machine-config-operator embedded-component 69d443e3b5014e1bb064586df1e04bc58a5b6fea to 1094a86e676eebb3e01c692e8355a344c820d030
+  - c3502896 2026-11-30T13:46:39+00:00 OCPBUGS-128859: Fix mtu-migration sed eating space separator on IPv6 routes
+
+- service-ca-operator embedded-component 30efb529a5b7db5d6f352f6ac0470d8385268539 to f0df4796e1d80df7008c6a1bd71e0c5a40358495
+  - 8dc33b5 2026-08-24T17:53:49+02:00 UPSTREAM: <carry>: OCPBUGS-103521: Bump golang.org/x/net to v0.35.0-sec.3
+  - 87a3039 2026-08-24T17:53:49+02:00 UPSTREAM: <drop>: OCPBUGS-103521: Bump golang.org/x/net to v0.35.0-sec.3
+
+- oc image-amd64 ccb0ad5375f159d7039b291ac2351bcb56daebe1 to 9d5726122f1f0b8713ccc2f2856e5743dd5657a3
+  - 65dead2e 2026-11-30T18:31:13+05:30 Add sustaining fork for CVE-2026-116591 mitigation in release-4.18
+
+- kube-rbac-proxy image-amd64 f72b2ec69dc82611820dff33470c73cc0254415e to e950676418e3ffb6e5bcfef0cede1ceae0a3002b
   - b3ee8ec 2026-09-29T21:49:15+05:30 Replace golang.org/x/net with github.com/openshift-sustaining/net v0.35.0-sec.4 to resolve CVE-2026-39821
 
-- kubernetes image-arm64 b930000f05a24910f41ea92fa881d3ab4f3d966c to e8c57a92da96f1de38e782b630bbb263c9435e43
+- kubernetes image-amd64 b930000f05a24910f41ea92fa881d3ab4f3d966c to e8c57a92da96f1de38e782b630bbb263c9435e43
   - 5db6824f3 2026-11-17T09:09:22+00:00 UPSTREAM: <carry>: CVE-2026-33814: pin golang.org/x/net to sustaining fork v0.35.0-sec.4
+
+- service-ca-operator image-amd64 30efb529a5b7db5d6f352f6ac0470d8385268539 to f0df4796e1d80df7008c6a1bd71e0c5a40358495
+  - 8dc33b5 2026-08-24T17:53:49+02:00 UPSTREAM: <carry>: OCPBUGS-103521: Bump golang.org/x/net to v0.35.0-sec.3
+  - 87a3039 2026-08-24T17:53:49+02:00 UPSTREAM: <drop>: OCPBUGS-103521: Bump golang.org/x/net to v0.35.0-sec.3
+
+- oc image-arm64 ccb0ad5375f159d7039b291ac2351bcb56daebe1 to 9d5726122f1f0b8713ccc2f2856e5743dd5657a3
+  - 65dead2e 2026-11-30T18:31:13+05:30 Add sustaining fork for CVE-2026-116591 mitigation in release-4.18
+
+- service-ca-operator image-arm64 30efb529a5b7db5d6f352f6ac0470d8385268539 to f0df4796e1d80df7008c6a1bd71e0c5a40358495
+  - 8dc33b5 2026-08-24T17:53:49+02:00 UPSTREAM: <carry>: OCPBUGS-103521: Bump golang.org/x/net to v0.35.0-sec.3
+  - 87a3039 2026-08-24T17:53:49+02:00 UPSTREAM: <drop>: OCPBUGS-103521: Bump golang.org/x/net to v0.35.0-sec.3
 
