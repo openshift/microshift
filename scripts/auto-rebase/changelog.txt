@@ -1,51 +1,368 @@
-- api embedded-component 49a0300ac4ed66a89e1d82553bc880944c0898fe to 9ac77f18ba5d75d066f98058eadb2f6702d4f896
+- api embedded-component 9ac77f18ba5d75d066f98058eadb2f6702d4f896 to 25a1772553f7122cea5fc55dbb177bf5148d8155
+  - 77e05438 2026-12-03T16:42:03-05:00 OPRUN-4893: ship the OLM CRD in the payload
+  - 575b557b 2026-12-03T09:20:05-05:00 OPRUN-4894: ship the OperatorHub CRD in the payload
+  - bde1e717 2026-12-03T11:18:07Z OCPBUGS-57275: Remove ClusterAPIInstallIBMCloud feature gate
+  - 37ab34e2 2026-12-01T10:08:32-05:00 features: drop DRADeviceTaintRules awareness
+  - 71025f45 2026-11-26T17:21:04Z NE-2977: Ship the DNSRecord CRD in the payload
+  - 6fb69b63 2026-11-26T14:07:51+01:00 feat: promote ClusterAPIOperator to Default (OCPCLOUD-3747)
+  - 74a5871c 2026-11-24T22:29:48Z NE-2389: Revert #3162 to promote AWS NLB security groups to default
+  - fc86867c 2026-11-24T11:47:36+01:00 STOR-3266: Promote StoragePathAlert to GA
+  - 33b5f100 2026-11-24T10:12:37+01:00 feat(insights): add InsightsOperator CRD to payload
+  - 16ef75fe 2026-11-19T09:56:58+01:00 MON-4651: raise bodySizeEnforcement custom minimum to 1MiB
+  - 9e23bdfd 2026-11-19T09:56:57+01:00 MON-4651: move body size enforcement tests into ClusterMonitoringConfig.yaml
+  - e5c45962 2026-11-19T09:56:28+01:00 MON-4651: use a discriminated union for body size enforcement
+  - 71921290 2026-11-19T09:56:28+01:00 config: add scrape body size limit modes
+  - 2c386c19 2026-11-19T09:30:12+01:00 NE-2928: Add canary node placement tolerations to the Ingress API
+  - 5ee8714e 2026-11-18T13:14:12+01:00 Remove the ClusterAPI v1 CRD override
+  - 91e5cd21 2026-11-11T15:08:53-05:00 chore: OCPBUGS-105402: Remove EVPN feature gate
 
+- cluster-ingress-operator embedded-component 5f6c087b107f1305c1be959780cd752b3b8ca7dc to 25aa150f59cd1c12c214752c84108b8454ddf80b
+  - 20f4e37e 2026-12-01T22:23:39+05:30 test/qe: migrate router TLS cases to OTE
+  - 3589a94b 2026-11-30T21:49:07-05:00 OCPBUGS-148547: Gate GatewayClass list on OLM
+  - 5815629f 2026-11-27T21:38:11+05:30 Migrate router QE tests to OTE
+  - 35f7cedd 2026-11-26T20:11:51-05:00 Enable TCPRoute conformance testing for new CRD introduced in GatewayAPI 1.6.3
+  - 8c496779 2026-11-26T18:40:31-05:00 Add iamin to owners for approval access
+  - 0fd0cfe1 2026-11-26T19:32:25Z Update ListenerSet tests
+  - 3fa0caa3 2026-11-26T18:29:02Z Revert ListenerSet stopguard
+  - 8bcc593c 2026-11-24T18:29:35-03:00 Add QAT unsupported config override
+  - 99e42107 2026-11-12T14:00:50-05:00 NE-2389: Stop shipping the ingresscontrollers CRD from manifests
 
-- cluster-ingress-operator embedded-component 6d39e13705e9d6b43e05f4bbfdf31e3fb6a55287 to 5f6c087b107f1305c1be959780cd752b3b8ca7dc
+- cluster-kube-apiserver-operator embedded-component 4f7e0eda2f5c4d42274e14f485062f7d2c3ce941 to 2338c31f527f7e15e6a90fad4e36d4aed129d7a9
+  - 14b6fe3 2026-11-20T11:52:33+01:00 fix(tls groups): use library-go's group name to ID and back conversion
+  - 750b7c2 2026-11-20T11:52:25+01:00 sync(o/library-go): pull ObserveTLSSecurityProfileWithGroupsConversion
 
+- cluster-kube-controller-manager-operator embedded-component 1cc5c68ea40fe8579db1807b565770274d51c09b to e141b220495630a4bb91221afb0f52740053acc5
+  - ba6bace 2026-11-20T11:58:12+01:00 fix(tls groups): use library-go's group name to ID and back conversion
+  - f9eead4 2026-11-20T11:58:04+01:00 sync(o/library-go): pull ObserveTLSSecurityProfileWithGroupsConversion
+  - ec13bd3 2026-11-13T20:16:29Z OCPBUGS-133760: manifests: raise operator memory request to 120Mi
 
-- cluster-kube-controller-manager-operator embedded-component 968efa26fb416528e54d02f9d482bd96a378e0b8 to 1cc5c68ea40fe8579db1807b565770274d51c09b
+- cluster-network-operator embedded-component fabe61aba68857f57a0bb585e8b5cc37b7453150 to 85f6218f9af2a4e48aa35f40d8488266bc5955f1
+  - a7cafd2 2026-11-26T14:59:23Z TRT-3128: Revert #3218 "OCPBUGS-138768: proxy: Add trailing-dot FQDN forms to default noProxy"
+  - bc4353d 2026-11-26T13:30:51+01:00 frr-k8s: master-monitor uses the default metrics bind address
+  - 293d4bd 2026-11-25T14:39:18+01:00 OPNET-823: Continue independent updates after a BGP Secret collision
+  - 05b3b0e 2026-11-25T14:05:33+01:00 OPNET-823: Retain BGP credentials used by the applied configuration
+  - b49e5a0 2026-11-25T11:03:04Z ovn-kubernetes: Use enums for EgressFirewall rule type and protocol
+  - 6ce7882 2026-11-25T11:35:25+01:00 OPNET-823: Reject BGP peer password Secret name collisions
+  - bdea716 2026-11-25T10:51:23+01:00 OPNET-823: Render BGP VIP peer passwords as Secret references
+  - d91aaa6 2026-11-24T09:30:12-05:00 CORENET-6320: Set iptables-alerter read-only root filesystem
+  - b296b12 2026-11-23T12:39:09-05:00 test: Add TLS profile compliance e2e tests for CNO components
+  - 34dc44b 2026-11-23T23:08:58+05:30 Add RBAC permissions for frrconfigurations to ovnkube-node
+  - 4e6c6f2 2026-11-23T11:40:49Z OCPBUGS-87818: ovn-kubernetes: Default MaxLogFiles to avoid DS rollout
+  - affeee1 2026-11-23T11:27:58+01:00 ovn-kubernetes: Gate EgressIP node selector schema for Tech Preview
+  - 0dfc593 2026-11-18T09:59:36Z OCPBUGS-58146: networking-console-plugin: Serve rotated certificates
+  - a18cae6 2026-11-16T15:09:13+01:00 proxy: Add trailing-dot FQDN forms to default noProxy
 
+- cluster-openshift-controller-manager-operator embedded-component 50ad92368399813928f4b3213ffa20b26f76e423 to 298cb2209ffb11bed387f40e2ae851f508026d42
+  - 8377d79 2026-12-03T17:51:09Z OCPBUGS-74509: Remove graduated BuildCSIVolumes feature gate observer
+  - 13b2d97 2026-11-20T12:34:16+01:00 fix(tls groups): use library-go's group name to ID and back conversion
+  - 6c41758 2026-11-20T12:34:13+01:00 bump(o/library-go): pull the group name to id and back conversion
 
-- cluster-network-operator embedded-component 11b38175d39e2deb22627c1ade0cf7f13b8ce9cf to fabe61aba68857f57a0bb585e8b5cc37b7453150
+- kubernetes embedded-component 90b87c7dec8046734eea9392ae39b9bbf3b5b29b to a6212876fd00faba259c46686236112eba12ee63
+  - 6ce793311 2026-12-03T15:55:44-05:00 UPSTREAM: <carry>: Remove StoragePerformantSecurityPolicy featuregate
+  - 39031d500 2026-11-25T18:29:06Z UPSTREAM: <drop>: hack/update-vendor.sh, make update and update image
+  - f81a9c5f9 2026-11-25T10:39:40Z Release commit for Kubernetes v1.37.3
+  - 1d56cefc9 2026-11-19T13:33:01-07:00 [release-1.37] Update build images to Go 1.26.11
+  - 864be1224 2026-11-19T13:32:58-07:00 [release-1.37] upgrade .go-version to 1.26.11
+  - 703413af1 2026-11-19T22:21:05+08:00 Fix TestEventSeries flaky only focus on testPod namespace
+  - cf535c9eb 2026-11-18T14:19:12-05:00 Fix code that can cause crash for KCM and kubelet for vsphere volumes
+  - 539c19ba1 2026-11-17T13:24:31+01:00 apiserver: let net/http pool the HTTP/2 test connections
+  - 4cf973151 2026-11-17T13:14:53+01:00 certificates: build the empty DNSName test certificate by hand
+  - c6333bdf2 2026-11-16T12:01:10-05:00 Improve webhook client config IP matching, encoded handling
+  - c7d682c6a 2026-11-16T14:04:31Z scheduler: split Pod update with a changed UID into delete and add
+  - 5b874df11 2026-11-14T15:36:01Z component-base/metrics: populate DefBuckets when Buckets is empty and NativeHistograms is enabled
+  - 77d99993c 2026-11-04T22:41:47Z Update cmd/kube-proxy/app/server.go
+  - 19080b084 2026-11-04T22:41:47Z kube-proxy: avoid missing initial topology update
+  - 568cf5ee4 2026-11-03T20:47:16Z Refresh cached Node UID when creating or verifying CSINode ownership
+  - 3e4a355d6 2026-11-03T01:26:33+05:30 kubeadm: i observe before, `upgrade plan` crashed. Now it shows an error.
+  - eb8a5274b 2026-10-30T20:39:45+05:30 kubeadm: the missing CA hint shows again
+  - 25954195c 2026-10-29T20:06:32+08:00 apiserver: deflake TestTimeTravelHealthcheck
+  - 09b2c50fb 2026-10-28T22:27:28-04:00 Dereference pointer args passed to %d in Errorf/Fatalf calls
+  - af58c5a43 2026-10-28T22:20:49-04:00 gen: avoid empty trailing comment lines in applyconfiguration (Go 1.27 prep)
+  - b40db7438 2026-10-28T22:20:49-04:00 lint: drop ineffective canonical import comments (Go 1.27 prep)
+  - e7bcde40e 2026-10-28T22:20:49-04:00 gofmt: fix to pass with go1.27 (Go 1.27 prep)
+  - a9deac344 2026-10-28T22:20:49-04:00 vet: go fix -inline (Go 1.27 prep)
+  - a702ef231 2026-10-28T22:20:48-04:00 vet: Fix BackoffError wrapping (Go 1.27 prep)
+  - 04babd340 2026-10-27T12:15:33Z Update CHANGELOG/CHANGELOG-1.37.md for v1.37.2
+  - 9d1b8f4c5 2026-10-26T22:34:42+05:30 kubeadm: fix etcd data rollback and retry the etcd backup
+  - 048e4419c 2026-10-26T22:19:09+05:30 kubeadm: retry etcd member listing on transient errors
+  - 757dab581 2026-10-26T08:37:49+01:00 UPSTREAM: <carry>: integrate strict cpu reservation and workload partitioning
+  - 8e3647b6e 2026-10-22T10:02:34-04:00 Validate labels and annotations in pods/binding
+  - a51e900bc 2026-10-20T10:10:58+02:00 kubelet: Reject subordinate ID ranges ending at or past 2^32-1
+  - 323c4587c 2026-10-20T10:10:58+02:00 kubelet: Don't allocate the 2^32-1 user to a pod
+  - d4650832b 2026-10-20T10:10:58+02:00 kubelet: Properly handle missing getsubids executable
+  - 89c59a4cf 2026-10-19T10:41:38-07:00 fix: extend csrf filter for kubectl proxy
 
+- machine-config-operator embedded-component 4cda875afc1492b907149e53905a39dee717cad4 to b995189b23e29ddfe6919c5bdd6972b01fd4f9e6
+  - c940cca9 2026-12-03T10:41:37-05:00 test: extend ign 3.6 special mode bits e2e
+  - 03330bcf 2026-12-03T13:49:12Z MCO-2714: improve OrFail function
+  - 3c5ee779 2026-12-03T10:11:21+01:00 NO-ISSUE: Remove early oc calls that break OTE's json
+  - 3ea96b28 2026-12-02T13:49:47-05:00 test: add ign 3.6 unit test coverage gaps
+  - 7e4a0572 2026-12-02T12:48:46Z Fix templates cleanup
+  - fa07170b 2026-12-02T12:48:32Z MCO-2522: create CAPI bootimages update test cases for GA
+  - b070ba77 2026-12-01T17:29:19+01:00 Applied new markdown lint rules
+  - 05b32a20 2026-12-01T17:23:44+01:00 OCPBUGS-148084: fix md linter errors
+  - 6a5a7abb 2026-12-01T11:38:54+01:00 Applied review suggestions
+  - 1d7dbf73 2026-12-01T10:38:58+01:00 reverted fallback return to original behavior. Now if an nft error appears, the function succeed to avoid blocking cluster legitimate iptables rules
+  - f100d8ea 2026-12-01T00:12:46Z chore: update AMIs
+  - 9e1fea8c 2026-11-30T13:30:20-05:00 OCPBUGS-143026: Don't clean initramfs state of device-bound or network-root NICs
+  - c7b479d3 2026-11-30T15:51:37+01:00 OCPBUGS-148027: follow MCS-blocking nftables rules to new table
+  - d4621f6d 2026-11-30T09:36:03-05:00 doc: add ign 3.6.0 test plan
+  - 2b051b77 2026-11-27T13:50:15Z OCPBUGS-148084: fix md linter errors
+  - d18734f9 2026-11-26T18:16:38+01:00 MCO-2694: Enhance AI e2e skill
+  - 4aabfbbe 2026-11-26T16:36:17+01:00 Refactored IC scale-up test encapsulating its huge logic
+  - dac5d975 2026-11-26T15:37:06+01:00 Revert ExistsReliably in order of the existing Exists function
+  - c14987aa 2026-11-26T15:37:06+01:00 Address review: preflight placement, 20m waits, extracted teardown, fail-fast rechecks
+  - 26935afb 2026-11-26T15:37:06+01:00  Add BareMetalHost resource with MAPI and CAPI host selection
+  - 92e32bc8 2026-11-26T15:37:06+01:00 Check bare-metal host health
+  - 0e40a500 2026-11-26T15:37:06+01:00 Avoid deleting an existing MC when creation fails
+  - 5bff5405 2026-11-26T15:37:05+01:00 Applied linter
+  - 2419b925 2026-11-26T15:37:05+01:00 Resolved PR conflicts
+  - 2c57abba 2026-11-26T15:37:05+01:00 DRAFT - Addeusable bare-metal host selection and MachineSet pinning for MCO-2473 - Extend test 84219 to run on a verified free dev-scripts host, with disk safety checks and cleanup - Temporary preserve cloud behaviour and `Lifecycle:informing`
+  - 1024c0b7 2026-11-24T14:32:01-05:00 Revert "Add IRI credentials to the internal registry pull secret"
+  - 08ba4cdd 2026-11-24T17:20:01Z bootimage: resync on ControllerConfig creation
+  - 92db154e 2026-11-24T17:19:47Z bootimage: resync when CA bundle changes
+  - 31b65f85 2026-11-24T17:19:28Z bootimage: trust cluster CA bundle for OVAs
+  - b8263b7e 2026-11-24T15:24:09Z OCPBUGS-145225: bump golang.org/x/net to v0.62.0
+  - 307ca70b 2026-11-09T13:41:55-05:00 OCPBUGS-128502: order chrony-wait after ovs-configuration
 
-- cluster-openshift-controller-manager-operator embedded-component 8da2f1fcb1e76e8b1b97b16ca7bbfa7116287eb8 to 50ad92368399813928f4b3213ffa20b26f76e423
-  - 6f4e0dbe 2026-10-13T13:57:56+02:00 feat: inject tls groups
-  - 9ebcab88 2026-10-06T13:30:13+02:00 bump(k8s.io): 1.37.1
+- operator-framework-olm embedded-component e47256e6292247b3d59c4a384340cca3e2bb4840 to 1b7464348866b2156213b2ae90d06205ffca7c16
+  - 2d4244a4 2026-12-02T19:43:55Z Revert back to controler-tools@v0.22.0 (#3982)
+  - 7407af15 2026-12-02T19:42:57Z Continue to retry InstallPlan on ephemeral errors from kube-apiserver (#3981)
+  - 2e24dcb4 2026-12-02T19:42:30Z :seedling: bump github.com/spf13/pflag from 1.0.10 to 1.1.0 (#3980)
+  - 327773b4 2026-12-02T19:42:01Z :seedling: bump the k8s-dependencies group with 8 updates (#3979)
+  - e45f046e 2026-12-02T19:41:21Z :seedling: bump helm.sh/helm/v3 from 3.18.3 to 3.20.2 (#3978)
+  - 3e107500 2026-12-02T19:40:45Z :seedling: bump golang.org/x/net from 0.62.0 to 0.63.0 (#3977)
+  - 7b5ac57a 2026-12-02T13:40:07-06:00 [CARRY]: Fix informer stop channel handling in csv ns labeler plugin test
+  - aec2816a 2026-12-02T19:40:07Z :seedling: bump the k8s-dependencies group across 1 directory with 3 updates (#3976)
+  - 3d8feca9 2026-12-02T10:28:07-05:00 NO-ISSUE: Exclude controller-tools v0.23.0 from downstream OLM
+  - 4553ff86 2026-11-25T00:03:50Z build: run pinned tools with go tool (#3962)
+  - 905a5b14 2026-11-23T21:58:09-05:00 switch to map list for CEL enforcement (#542)
+  - 0320d5cd 2026-11-23T21:57:32-05:00 ci: add go-apidiff override label (#539)
+  - 36dc8754 2026-11-23T21:57:19-05:00 chore: fine-grained role aggregation controls (#538)
+  - b8674ff8 2026-11-23T21:57:05-05:00 Bump go.opentelemetry.io/otel/sdk from 1.46.0 to 1.47.0 (#535)
+  - 890ce5a0 2026-11-23T21:56:51-05:00 build: migrate bingo tools to go tool (#534)
+  - bb51546b 2026-11-23T21:56:36-05:00 Bump the k8s-dependencies group with 4 updates (#533)
+  - f6fac245 2026-11-23T21:56:24-05:00 build: pin controller-gen v0.22.0 in go.mod (#532)
+  - b9b92188 2026-11-23T21:56:13-05:00 chore: bump bingo kind to v0.33.0 (#531)
+  - ade9d0ba 2026-11-23T21:56:01-05:00 fix: regenerate CRDs for Kubernetes 1.37 (#530)
+  - f85665c1 2026-11-23T21:55:49-05:00 Bump go.podman.io/image/v5 from 5.41.2 to 5.42.0 (#529)
+  - b56b7495 2026-11-23T21:55:38-05:00 Bump go.podman.io/image/v5 from 5.41.1 to 5.41.2 (#528)
+  - 226d9c46 2026-11-23T21:55:27-05:00 Bump go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc (#525)
+  - 94f27dc8 2026-11-23T21:55:16-05:00 Bump google.golang.org/grpc from 1.83.1 to 1.83.2 (#523)
+  - d8d505f2 2026-11-23T21:55:05-05:00 Bump google.golang.org/grpc from 1.82.1 to 1.83.1 (#521)
+  - 80300967 2026-11-23T21:54:54-05:00 Bump github.com/sirupsen/logrus from 1.10.1 to 1.10.2 (#520)
+  - 14cc5851 2026-11-23T21:54:43-05:00 Bump github.com/stretchr/testify from 1.12.0 to 1.12.1 (#518)
+  - f797d91c 2026-11-23T21:54:33-05:00 Bump github.com/sirupsen/logrus from 1.10.0 to 1.10.1 (#517)
+  - 3467ef31 2026-11-23T21:54:21-05:00 Bump the k8s-dependencies group with 4 updates (#516)
+  - 13522e5a 2026-11-23T21:54:09-05:00 Bump github.com/stretchr/testify from 1.11.1 to 1.12.0 (#515)
+  - 02cba8d6 2026-11-23T21:53:58-05:00 Bump github.com/sirupsen/logrus from 1.9.4 to 1.10.0 (#514)
+  - f0cce015 2026-11-23T21:53:47-05:00 Bump go.podman.io/image/v5 from 5.41.0 to 5.41.1 (#513)
+  - 679d07df 2026-11-23T21:53:36-05:00 Bump go.podman.io/image/v5 from 5.40.0 to 5.41.0 (#511)
+  - 5320f04e 2026-11-23T21:53:25-05:00 Bump actions/stale from 10 to 11 (#510)
+  - f92ac461 2026-11-23T21:53:13-05:00 Bump github.com/google/cel-go from 0.30.0 to 0.31.0 (#512)
+  - 092bbb47 2026-11-23T21:53:02-05:00 Bump the k8s-dependencies group across 1 directory with 4 updates (#508)
+  - d09fa143 2026-11-23T21:52:50-05:00 Bump github.com/google/cel-go from 0.29.2 to 0.30.0 (#509)
+  - 328e89f1 2026-11-23T21:52:39-05:00 Bump google.golang.org/grpc from 1.80.0 to 1.82.1 (#507)
+  - 17e905ef 2026-11-23T21:52:12-05:00 cluster-scoped governing cluster role aggregation (#3974)
+  - 0b7722d4 2026-11-23T21:51:37-05:00 certs: add unit tests and guard empty hosts in CreateSignedServingPair (#3944)
+  - 88319ee2 2026-11-23T21:51:21-05:00 resolver/cache: validate APIKey before GVK string serialization (#3933)
 
-- kubernetes embedded-component f1ea6c6cb65fc66fb6e36e7ff527d46e8c42bcca to 90b87c7dec8046734eea9392ae39b9bbf3b5b29b
+- route-controller-manager embedded-component c367dd41ffd8ce0e4f09b5add24bf255b5bcf7e0 to 84dbde5a58d94f9f9831d41b1aeecba661cf5da7
+  - 6fbe347 2026-11-10T22:53:59-05:00 OCPBUGS-84872: fix O(n²) metrics collection in Collect()
 
+- service-ca-operator embedded-component 2d3ddea30758a63800f2774fa879e2a5e8304d90 to 65de774e51f5a8e470b5392f1b9b4b17d9e2dd22
+  - 581dbe9 2026-11-24T13:38:42Z feat: inject tls groups
 
-- operator-framework-olm embedded-component ffec6b4af344c1907c016fc420d7a12aaa79c73c to e47256e6292247b3d59c4a384340cca3e2bb4840
-
-
-- route-controller-manager embedded-component 84dbde5a58d94f9f9831d41b1aeecba661cf5da7 to c367dd41ffd8ce0e4f09b5add24bf255b5bcf7e0
-
-
-- oc image-amd64 f4c5fb03a5e36feb510d4c2bfe385525ca3d6040 to 27297a2b066828d552d311299922a6128bfe3fc1
-
-
-- ovn-kubernetes image-amd64 d7ee8852075b0ffd10dda955f19738ceb413f753 to 447ae4084180fdc640f3432823b84ef7311f6b13
-
-
-- kubernetes image-amd64 f1ea6c6cb65fc66fb6e36e7ff527d46e8c42bcca to 90b87c7dec8046734eea9392ae39b9bbf3b5b29b
-
-
-- oc image-arm64 f4c5fb03a5e36feb510d4c2bfe385525ca3d6040 to 665b6d9b5b1cc64491488adda847d5c570d52b8d
+- oc image-amd64 27297a2b066828d552d311299922a6128bfe3fc1 to 665b6d9b5b1cc64491488adda847d5c570d52b8d
   - 32757772 2026-11-25T13:40:53Z [main] OCPBUGS-143788: update x/net to v0.62.0 to fix CVE-2026-78660
   - 83a9bf95 2026-11-19T21:22:58+05:30 OCPBUGS-141848: fix make+append bug in notRecommendedCondition producing empty risk names
+  - 61710287 2026-11-19T00:20:33+05:30 OCPBUGS-141847: Fix fmt.Println with unused %w format verb in upgrade status
 
-- router image-arm64 735b2f012496dbca77426258821aa30f488def52 to 45790495c49ab420a2c950bebff90c608a541060
+- router image-amd64 735b2f012496dbca77426258821aa30f488def52 to e80c7e8bee61dcd8edd0f4fcf2163634af48c2e9
+  - 08e14c78 2026-12-03T21:46:00+05:30 test/qe: migrate router TLS cases to OTE
   - 474847e6 2026-11-27T23:13:31+05:30 test/qe: migrate the remaining router QE suites to OTE
   - a5469d39 2026-11-25T10:08:20-03:00 Add QAT offload support to the router
   - 426955f9 2026-11-11T10:27:17-03:00 NE-2964: install qatengine in haproxy34 image
 
-- router image-arm64 735b2f012496dbca77426258821aa30f488def52 to 45790495c49ab420a2c950bebff90c608a541060
+- router image-amd64 735b2f012496dbca77426258821aa30f488def52 to e80c7e8bee61dcd8edd0f4fcf2163634af48c2e9
+  - 08e14c78 2026-12-03T21:46:00+05:30 test/qe: migrate router TLS cases to OTE
   - 474847e6 2026-11-27T23:13:31+05:30 test/qe: migrate the remaining router QE suites to OTE
   - a5469d39 2026-11-25T10:08:20-03:00 Add QAT offload support to the router
   - 426955f9 2026-11-11T10:27:17-03:00 NE-2964: install qatengine in haproxy34 image
 
-- ovn-kubernetes image-arm64 ba12bbe7ab910ff3114f5518729fcfc195e20d9d to 606f36a7c46d1c280d0c7b299bb1966481bfd640
+- ovn-kubernetes image-amd64 447ae4084180fdc640f3432823b84ef7311f6b13 to 75d3d9d10acf9b609d342e768e6bade02ad52a9e
+  - c6039c4c 2026-12-03T10:03:22+01:00 openshift/testplans: add EgressIP node selector (OKEP-6800) test plan
+  - d433cc54 2026-11-26T15:38:12+01:00 OTE: add missing SPDX license identifier to cnooverrides
   - 8bc366c8 2026-11-26T09:23:19-03:00 OTE: Enable NetworkPolicy tests
+  - fd5686fe 2026-11-26T11:51:54+01:00 e2e: send a small response in the VM needs frag test
+  - 62b44ad2 2026-11-25T19:15:31Z libovsdb: scope router policy lookups to a router
+  - 154c66e8 2026-11-25T17:07:56Z services: restrict service route lookups to their router
+  - 417f438c 2026-11-25T18:03:08+01:00 perf job: reject unsafe artifact names in download-artifacts.py
+  - 1542a30a 2026-11-25T17:01:09+01:00 area-merge: add unit tests for CI waiting and retries
+  - 6e226966 2026-11-25T17:00:54+01:00 area-merge: do not wait for commit statuses that do not exist
+  - b17010ff 2026-11-25T14:47:45+01:00 openshift/ote: exclude EIP SNAT spec on no-flood clusters
+  - 6f0cef4a 2026-11-25T14:32:56+01:00 kubevirt: fix typo in e2e address retrieval error
+  - 0beacdab 2026-11-25T14:26:32+01:00 OCPHACK: e2e: give no-flood test namespaces the framework PSA labels
+  - 02a6d421 2026-11-25T14:03:25+01:00 area-merge: recheck CI after posting the waiting comment
+  - 75a81058 2026-11-25T13:52:28+01:00 Disable order dependent tests, they will be fixed upstream first.
+  - 4d44e2f3 2026-11-25T13:51:59+01:00 openshift/ote: adapt tests to deploymentconfig.New error return
+  - 13745d4c 2026-11-25T13:51:59+01:00 Disabled flaky test that will be fixed in  https://github.com/ovn-kubernetes/ovn-kubernetes/pull/7300/
+  - 2aac0bf7 2026-11-25T13:51:59+01:00 Make tests blockers instead of informing
+  - 48549f5f 2026-11-25T13:51:27+01:00 OTE: refuse network attach/detach on isolated containers
+  - 408e1a65 2026-11-25T13:51:27+01:00 OTE: address review of the baremetal isolated containers
+  - 7859dc6b 2026-11-25T12:51:26Z routeadvertisements: stop rendering into the informer cache
+  - 63c570d0 2026-11-25T13:51:26+01:00 OTE: run the ARP/NDP no-flood MAC binding mirroring specs
+  - e276fe39 2026-11-25T13:11:51+01:00 OTE: assign Ginkgo Serial specs to the serial suite
+  - f59c1308 2026-11-25T13:09:47+01:00 area-merge: retry when ovn-ci completes
+  - 47d163c6 2026-11-25T11:24:39Z routeadvertisements: reconcile with four workers
+  - 406bef05 2026-11-25T11:52:07+01:00 node: read current UDN subnets when programming gateways
+  - adfdd16b 2026-11-25T09:47:44Z sync test annotations with upstream changes
+  - 4e609434 2026-11-24T17:42:17+01:00 multinet: fix SubnetOverlapCheck to ensure no panic
+  - 1c0929f2 2026-11-24T17:42:14+01:00 node-identity: make skip-ovnkube-identity-self-pods stronger
+  - d43b67b7 2026-11-24T15:46:47+01:00 util: remove unused GetNodeEgressLabel helper and egress-assignable const
+  - 21cb7105 2026-11-24T15:46:47+01:00 clustermanager: emit event on invalid egressNodeSelector
+  - ec11e669 2026-11-24T15:46:46+01:00 networkmanager: return live default network from GetActiveNetworkForNamespace
+  - 883771c0 2026-11-24T15:46:46+01:00 test(egressip): verify no-EIP fallback via BGP server when default network is advertised
+  - 20f1cdcd 2026-11-24T15:46:46+01:00 docs(egressip): add egressNodeSelector guide with examples
+  - 4d14123e 2026-11-24T15:46:46+01:00 test(egressip): add E2E tests for egressNodeSelector
+  - 366a1b1e 2026-11-24T15:46:46+01:00 test: rename nodeSwitch helper to assignedEgressNode
+  - 731166e0 2026-11-24T15:46:46+01:00 test: add unit tests for egressNodeSelector
+  - 89a283b3 2026-11-24T15:46:46+01:00 clustermanager: use three-state reachability; defer NoMatchingNodeFound while unprobed
+  - 8f442ad7 2026-11-23T23:53:07+01:00 clustermanager: consolidate host-cidrs parsing into initEgressIPAllocator
+  - 7d71d867 2026-11-23T23:53:07+01:00 clustermanager: decouple node health flags from EIP selector in node event handlers
+  - 8e0636ed 2026-11-23T23:53:07+01:00 clustermanager: make event handler, health-check, and assignment selector-aware
+  - e91c9615 2026-11-23T23:53:07+01:00 clustermanager: cache compiled egressNodeSelectors on the controller
+  - 80f200c1 2026-11-23T23:53:06+01:00 clustermanager: Use egressNodeSelector for node filtering in assignment
+  - 21fe0893 2026-11-23T14:34:08+01:00 coderabbit: flag stale requirements.md on dependency bumps
+  - a2eed465 2026-11-23T13:51:21+01:00 docs: update external requirements for 1.3, 1.4 and master
+  - 1e5b0b5c 2026-11-23T12:02:14Z ote: sync test annotations with upstream changes
+  - 19b79ed1 2026-11-23T11:45:21Z ote: allocate host ports through the shared ConfigMap allocator
+  - 6dd1afe7 2026-11-23T11:45:21Z openshift: bump go.mod to k8s 1.37.1
+  - 77921594 2026-11-23T12:50:51+05:30 ovnkube: set cluster-manager leader metric in leader-election callbacks
+  - 50f1aac6 2026-11-22T10:29:16-08:00 ovn,cni,util: fix typos in log messages and shell scripts
+  - 16ec91c0 2026-11-20T12:51:11-08:00 crd: tighten EgressFirewall value validation
+  - 736fe674 2026-11-20T11:56:34-05:00 coderabbit: avoid requiring redundant error wrapping
+  - bb079515 2026-11-20T11:56:34-05:00 docs: guide agents toward focused test reuse
+  - 62231652 2026-11-20T11:56:34-05:00 docs: define explanatory code comment style for agents
+  - 2064756d 2026-11-20T11:56:34-05:00 networkmanager: retain advertisement updates during network startup
+  - 0b65cc2f 2026-11-20T11:56:34-05:00 e2e: cover route advertisement partial failure recovery
+  - dabaa8b9 2026-11-20T11:56:34-05:00 routeadvertisements: separate acceptance from node programming
+  - a7946e27 2026-11-20T10:56:50-05:00 routeadvertisements: isolate node configuration failures
+  - abd6e391 2026-11-20T15:59:18+01:00 kind: add AWS domain name to the coredns patch
+  - a9898d99 2026-11-20T08:42:24+02:00 e2e,virt,mac-sec: Cover conn. check from source node
+  - e24f4971 2026-11-20T03:24:34Z networkmanager: scope RA update reconciliation
+  - bdb0a217 2026-11-19T13:42:46+01:00 layer2: remove legacy gateway and routing paths
+  - 3a95a787 2026-11-19T12:42:17+05:30 Use base-branch binaries for upgrade tests
+  - 8390193a 2026-11-19T12:42:17+05:30 Skip feature tests due to changes in 1.37 test suite
+  - d9ff70a8 2026-11-19T12:42:17+05:30 codegen: pin code-generator to v0.37.1 and regenerate clients
+  - c8d0530b 2026-11-19T12:42:17+05:30 licenses: regenerate third-party license tree for k8s 1.37
+  - 01f0ff3e 2026-11-19T12:42:17+05:30 deps: replace FieldsV1.Raw with NewFieldsV1
+  - ce2bde61 2026-11-19T12:42:17+05:30 deps: migrate x/exp/maps to stdlib and drop golang.org/x/exp
+  - b061ac56 2026-11-19T12:42:16+05:30 ci/docs: pin K8S_VERSION to v1.37.0
+  - 3864a7de 2026-11-19T12:42:16+05:30 deps: rebase test/e2e to k8s 1.37 and migrate Exec API
+  - 5433579e 2026-11-19T12:42:16+05:30 deps: rebase go-controller to k8s 1.37
+  - 164dad44 2026-11-19T12:42:16+05:30 deps: rebase test/crd-integration to k8s 1.37
+  - 0e98151a 2026-11-19T12:42:15+05:30 deps: rebase test/conformance to k8s 1.37
+  - e78feffa 2026-11-18T10:02:59-08:00 e2e: allocate host ports via ConfigMap
+  - eb8f39b1 2026-11-18T14:31:25+01:00 ovn: bump Fedora 44 image to ovn-26.09.0-61.fc44
+  - 0a251de8 2026-11-17T18:58:11+02:00 kind: rewrite kubeconfig before first kubectl use in -ric mode
+  - ac5bc65c 2026-11-17T09:55:59Z networkmanager: initialise node NAD informer when route advertisements are enabled
+  - 28ac39c1 2026-11-16T18:06:35Z routeadvertisements: filter generated FRRConfigs before sort
+  - fde55d2f 2026-11-13T09:36:58+01:00 node: reconcile the local node first and on its own queue
+  - 27a0ba43 2026-11-10T16:31:12-03:00 docs: refresh the control-plane command trace
+  - 81e9644b 2026-11-10T16:08:48-03:00 test: count cluster nodes for the framework in e2e-cp.sh
+  - 3145b0ad 2026-11-09T13:57:12-03:00 test: name the e2e-cp.sh worker node count after what it is
+  - ed43f5f9 2026-11-09T13:57:12-03:00 test: guard the WHAT argument drop in e2e-cp.sh
+  - 7dbd29c8 2026-11-09T13:57:12-03:00 test: quote focus and skip expressions in e2e-cp.sh
+  - f28a6925 2026-11-09T13:57:11-03:00 ci: run dual-stack shard specs on the converted cluster
+  - 375bedf1 2026-11-09T13:57:11-03:00 test: fail shard runs that select zero specs
+  - 89faa7d7 2026-11-09T13:57:11-03:00 ci: fix the dual-stack conversion shard focus
+
+- kubernetes image-amd64 90b87c7dec8046734eea9392ae39b9bbf3b5b29b to a6212876fd00faba259c46686236112eba12ee63
+  - 6ce793311 2026-12-03T15:55:44-05:00 UPSTREAM: <carry>: Remove StoragePerformantSecurityPolicy featuregate
+  - 39031d500 2026-11-25T18:29:06Z UPSTREAM: <drop>: hack/update-vendor.sh, make update and update image
+  - f81a9c5f9 2026-11-25T10:39:40Z Release commit for Kubernetes v1.37.3
+  - 1d56cefc9 2026-11-19T13:33:01-07:00 [release-1.37] Update build images to Go 1.26.11
+  - 864be1224 2026-11-19T13:32:58-07:00 [release-1.37] upgrade .go-version to 1.26.11
+  - 703413af1 2026-11-19T22:21:05+08:00 Fix TestEventSeries flaky only focus on testPod namespace
+  - cf535c9eb 2026-11-18T14:19:12-05:00 Fix code that can cause crash for KCM and kubelet for vsphere volumes
+  - 539c19ba1 2026-11-17T13:24:31+01:00 apiserver: let net/http pool the HTTP/2 test connections
+  - 4cf973151 2026-11-17T13:14:53+01:00 certificates: build the empty DNSName test certificate by hand
+  - c6333bdf2 2026-11-16T12:01:10-05:00 Improve webhook client config IP matching, encoded handling
+  - c7d682c6a 2026-11-16T14:04:31Z scheduler: split Pod update with a changed UID into delete and add
+  - 5b874df11 2026-11-14T15:36:01Z component-base/metrics: populate DefBuckets when Buckets is empty and NativeHistograms is enabled
+  - 77d99993c 2026-11-04T22:41:47Z Update cmd/kube-proxy/app/server.go
+  - 19080b084 2026-11-04T22:41:47Z kube-proxy: avoid missing initial topology update
+  - 568cf5ee4 2026-11-03T20:47:16Z Refresh cached Node UID when creating or verifying CSINode ownership
+  - 3e4a355d6 2026-11-03T01:26:33+05:30 kubeadm: i observe before, `upgrade plan` crashed. Now it shows an error.
+  - eb8a5274b 2026-10-30T20:39:45+05:30 kubeadm: the missing CA hint shows again
+  - 25954195c 2026-10-29T20:06:32+08:00 apiserver: deflake TestTimeTravelHealthcheck
+  - 09b2c50fb 2026-10-28T22:27:28-04:00 Dereference pointer args passed to %d in Errorf/Fatalf calls
+  - af58c5a43 2026-10-28T22:20:49-04:00 gen: avoid empty trailing comment lines in applyconfiguration (Go 1.27 prep)
+  - b40db7438 2026-10-28T22:20:49-04:00 lint: drop ineffective canonical import comments (Go 1.27 prep)
+  - e7bcde40e 2026-10-28T22:20:49-04:00 gofmt: fix to pass with go1.27 (Go 1.27 prep)
+  - a9deac344 2026-10-28T22:20:49-04:00 vet: go fix -inline (Go 1.27 prep)
+  - a702ef231 2026-10-28T22:20:48-04:00 vet: Fix BackoffError wrapping (Go 1.27 prep)
+  - 04babd340 2026-10-27T12:15:33Z Update CHANGELOG/CHANGELOG-1.37.md for v1.37.2
+  - 9d1b8f4c5 2026-10-26T22:34:42+05:30 kubeadm: fix etcd data rollback and retry the etcd backup
+  - 048e4419c 2026-10-26T22:19:09+05:30 kubeadm: retry etcd member listing on transient errors
+  - 757dab581 2026-10-26T08:37:49+01:00 UPSTREAM: <carry>: integrate strict cpu reservation and workload partitioning
+  - 8e3647b6e 2026-10-22T10:02:34-04:00 Validate labels and annotations in pods/binding
+  - a51e900bc 2026-10-20T10:10:58+02:00 kubelet: Reject subordinate ID ranges ending at or past 2^32-1
+  - 323c4587c 2026-10-20T10:10:58+02:00 kubelet: Don't allocate the 2^32-1 user to a pod
+  - d4650832b 2026-10-20T10:10:58+02:00 kubelet: Properly handle missing getsubids executable
+  - 89c59a4cf 2026-10-19T10:41:38-07:00 fix: extend csrf filter for kubectl proxy
+
+- service-ca-operator image-amd64 2d3ddea30758a63800f2774fa879e2a5e8304d90 to 65de774e51f5a8e470b5392f1b9b4b17d9e2dd22
+  - 581dbe9 2026-11-24T13:38:42Z feat: inject tls groups
+
+- router image-arm64 45790495c49ab420a2c950bebff90c608a541060 to e80c7e8bee61dcd8edd0f4fcf2163634af48c2e9
+  - 08e14c78 2026-12-03T21:46:00+05:30 test/qe: migrate router TLS cases to OTE
+
+- router image-arm64 45790495c49ab420a2c950bebff90c608a541060 to e80c7e8bee61dcd8edd0f4fcf2163634af48c2e9
+  - 08e14c78 2026-12-03T21:46:00+05:30 test/qe: migrate router TLS cases to OTE
+
+- ovn-kubernetes image-arm64 606f36a7c46d1c280d0c7b299bb1966481bfd640 to 75d3d9d10acf9b609d342e768e6bade02ad52a9e
+  - c6039c4c 2026-12-03T10:03:22+01:00 openshift/testplans: add EgressIP node selector (OKEP-6800) test plan
+  - fd5686fe 2026-11-26T11:51:54+01:00 e2e: send a small response in the VM needs frag test
+  - 62b44ad2 2026-11-25T19:15:31Z libovsdb: scope router policy lookups to a router
+  - 154c66e8 2026-11-25T17:07:56Z services: restrict service route lookups to their router
+  - 417f438c 2026-11-25T18:03:08+01:00 perf job: reject unsafe artifact names in download-artifacts.py
+  - 1542a30a 2026-11-25T17:01:09+01:00 area-merge: add unit tests for CI waiting and retries
+  - 6e226966 2026-11-25T17:00:54+01:00 area-merge: do not wait for commit statuses that do not exist
+  - 6f0cef4a 2026-11-25T14:32:56+01:00 kubevirt: fix typo in e2e address retrieval error
+
+- kubernetes image-arm64 f1ea6c6cb65fc66fb6e36e7ff527d46e8c42bcca to a6212876fd00faba259c46686236112eba12ee63
+  - 6ce793311 2026-12-03T15:55:44-05:00 UPSTREAM: <carry>: Remove StoragePerformantSecurityPolicy featuregate
+  - 39031d500 2026-11-25T18:29:06Z UPSTREAM: <drop>: hack/update-vendor.sh, make update and update image
+  - f81a9c5f9 2026-11-25T10:39:40Z Release commit for Kubernetes v1.37.3
+  - 1d56cefc9 2026-11-19T13:33:01-07:00 [release-1.37] Update build images to Go 1.26.11
+  - 864be1224 2026-11-19T13:32:58-07:00 [release-1.37] upgrade .go-version to 1.26.11
+  - 703413af1 2026-11-19T22:21:05+08:00 Fix TestEventSeries flaky only focus on testPod namespace
+  - cf535c9eb 2026-11-18T14:19:12-05:00 Fix code that can cause crash for KCM and kubelet for vsphere volumes
+  - 539c19ba1 2026-11-17T13:24:31+01:00 apiserver: let net/http pool the HTTP/2 test connections
+  - 4cf973151 2026-11-17T13:14:53+01:00 certificates: build the empty DNSName test certificate by hand
+  - c6333bdf2 2026-11-16T12:01:10-05:00 Improve webhook client config IP matching, encoded handling
+  - c7d682c6a 2026-11-16T14:04:31Z scheduler: split Pod update with a changed UID into delete and add
+  - 5b874df11 2026-11-14T15:36:01Z component-base/metrics: populate DefBuckets when Buckets is empty and NativeHistograms is enabled
+  - 77d99993c 2026-11-04T22:41:47Z Update cmd/kube-proxy/app/server.go
+  - 19080b084 2026-11-04T22:41:47Z kube-proxy: avoid missing initial topology update
+  - 568cf5ee4 2026-11-03T20:47:16Z Refresh cached Node UID when creating or verifying CSINode ownership
+  - 3e4a355d6 2026-11-03T01:26:33+05:30 kubeadm: i observe before, `upgrade plan` crashed. Now it shows an error.
+  - eb8a5274b 2026-10-30T20:39:45+05:30 kubeadm: the missing CA hint shows again
+  - 25954195c 2026-10-29T20:06:32+08:00 apiserver: deflake TestTimeTravelHealthcheck
+  - 09b2c50fb 2026-10-28T22:27:28-04:00 Dereference pointer args passed to %d in Errorf/Fatalf calls
+  - af58c5a43 2026-10-28T22:20:49-04:00 gen: avoid empty trailing comment lines in applyconfiguration (Go 1.27 prep)
+  - b40db7438 2026-10-28T22:20:49-04:00 lint: drop ineffective canonical import comments (Go 1.27 prep)
+  - e7bcde40e 2026-10-28T22:20:49-04:00 gofmt: fix to pass with go1.27 (Go 1.27 prep)
+  - a9deac344 2026-10-28T22:20:49-04:00 vet: go fix -inline (Go 1.27 prep)
+  - a702ef231 2026-10-28T22:20:48-04:00 vet: Fix BackoffError wrapping (Go 1.27 prep)
+  - 04babd340 2026-10-27T12:15:33Z Update CHANGELOG/CHANGELOG-1.37.md for v1.37.2
+  - 9d1b8f4c5 2026-10-26T22:34:42+05:30 kubeadm: fix etcd data rollback and retry the etcd backup
+  - 048e4419c 2026-10-26T22:19:09+05:30 kubeadm: retry etcd member listing on transient errors
+  - 8e3647b6e 2026-10-22T10:02:34-04:00 Validate labels and annotations in pods/binding
+  - a51e900bc 2026-10-20T10:10:58+02:00 kubelet: Reject subordinate ID ranges ending at or past 2^32-1
+  - 323c4587c 2026-10-20T10:10:58+02:00 kubelet: Don't allocate the 2^32-1 user to a pod
+  - d4650832b 2026-10-20T10:10:58+02:00 kubelet: Properly handle missing getsubids executable
+  - 89c59a4cf 2026-10-19T10:41:38-07:00 fix: extend csrf filter for kubectl proxy
 
