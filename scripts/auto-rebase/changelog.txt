@@ -1,6 +1,49 @@
-- oc image-arm64 270921939bb63f95219f865d138f8f0208369097 to 10e3628002ee92d4998fd6cc0481a64c989d81e0
+- kubernetes embedded-component 63adf010aa20e104c0b7043b47f42f50c9f72b17 to 34a8549f04a68bf86a80f22edcc2abf6b129503c
+  - 829ecd548 2026-11-17T08:08:43+00:00 UPSTREAM: <carry>: CVE-2026-33814: pin golang.org/x/net to openshift-sustaining fork v0.35.0-sec.4
+
+- machine-config-operator embedded-component d996a727d8b81dc5d43bc7877c581e15e4fe2eab to 97a3e3b560fdd2f297f84efa4474a9ad1d0d97dc
+  - 56377fdc 2026-12-01T17:23:32+00:00 chore: update AMIs
+
+- operator-framework-olm embedded-component 5c4cab050165732424ee97d163fa2cc190f6eddc to 31bd89cb23af316cdf0e7a42abea8d16096ae6ae
+  - 6176e8e6 2026-12-04T10:47:57-06:00 [CARRY]: regenerate vendor and manifests
+  - a5b1d096 2026-12-04T09:48:28-06:00 [CARRY]: staging/*/go.mod: replace github.com/operator-framework/* => ./staging/*
+  - bfc9e63d 2026-12-04T09:39:42-06:00 cluster-scoped governing cluster role aggregation (#3974)
+  - ff3a05ff 2026-12-04T09:39:27-06:00 switch to map list for CEL enforcement (#542)
+  - f0de9cdc 2026-12-04T09:38:18-06:00 chore: fine-grained role aggregation controls (#538)
+
+- service-ca-operator embedded-component 4dfa6916f984d0fd7188380edc88b250738f07f7 to c18729a5dd4c7264b07a55e2f6233649834b6f8f
+  - 2bd47c5 2026-08-24T17:53:41+02:00 UPSTREAM: <carry>: OCPBUGS-103743: Bump golang.org/x/net to v0.43.0-sec.3
+  - 6e8c368 2026-08-24T17:53:41+02:00 UPSTREAM: <drop>: OCPBUGS-103743: Bump golang.org/x/net to v0.43.0-sec.3
+
+- oc image-amd64 270921939bb63f95219f865d138f8f0208369097 to 10e3628002ee92d4998fd6cc0481a64c989d81e0
   - 3ecc1c23 2026-11-30T17:34:59+05:30 Add sustaining fork for CVE-2026-116591 mitigation in release-4.19
 
-- kubernetes image-arm64 63adf010aa20e104c0b7043b47f42f50c9f72b17 to 34a8549f04a68bf86a80f22edcc2abf6b129503c
+- ovn-kubernetes image-amd64 7f4099ab5e0be80f86d828861eeda1da953bcd61 to 3118c87e074f5e74f11adc726b14ae63679340c6
+  - e8bec8f0 2026-11-05T07:04:03+00:00 UPSTREAM: <carry>: Bump golang.org/x/net to openshift-sustaining fork to fix CVE-2026-33814
+  - 1c8c80b7 2026-10-29T16:30:35+00:00 kubevirt: detect completed migration when source pod is gone
+  - 84cfe480 2026-10-23T04:12:01-04:00 Downstream only: unicast gateway GARPs after VM migration
+  - a4a688cd 2026-10-09T12:44:46-07:00 Hand-copied fixes to get unit tests passing
+  - 1194cbec 2026-10-09T12:44:38-07:00 Improve nodenft.MatchNFTRules behavior
+  - fdc6fc7e 2026-10-09T12:44:38-07:00 Fix MarkIPsCache replaceAll
+  - 31e96731 2026-10-09T12:44:38-07:00 node: fix DeleteEndpointSlice namespace deletion race condition
+
+- kubernetes image-amd64 63adf010aa20e104c0b7043b47f42f50c9f72b17 to 34a8549f04a68bf86a80f22edcc2abf6b129503c
   - 829ecd548 2026-11-17T08:08:43+00:00 UPSTREAM: <carry>: CVE-2026-33814: pin golang.org/x/net to openshift-sustaining fork v0.35.0-sec.4
+
+- service-ca-operator image-amd64 4dfa6916f984d0fd7188380edc88b250738f07f7 to c18729a5dd4c7264b07a55e2f6233649834b6f8f
+  - 2bd47c5 2026-08-24T17:53:41+02:00 UPSTREAM: <carry>: OCPBUGS-103743: Bump golang.org/x/net to v0.43.0-sec.3
+  - 6e8c368 2026-08-24T17:53:41+02:00 UPSTREAM: <drop>: OCPBUGS-103743: Bump golang.org/x/net to v0.43.0-sec.3
+
+- ovn-kubernetes image-arm64 7f4099ab5e0be80f86d828861eeda1da953bcd61 to 3118c87e074f5e74f11adc726b14ae63679340c6
+  - e8bec8f0 2026-11-05T07:04:03+00:00 UPSTREAM: <carry>: Bump golang.org/x/net to openshift-sustaining fork to fix CVE-2026-33814
+  - 1c8c80b7 2026-10-29T16:30:35+00:00 kubevirt: detect completed migration when source pod is gone
+  - 84cfe480 2026-10-23T04:12:01-04:00 Downstream only: unicast gateway GARPs after VM migration
+  - a4a688cd 2026-10-09T12:44:46-07:00 Hand-copied fixes to get unit tests passing
+  - 1194cbec 2026-10-09T12:44:38-07:00 Improve nodenft.MatchNFTRules behavior
+  - fdc6fc7e 2026-10-09T12:44:38-07:00 Fix MarkIPsCache replaceAll
+  - 31e96731 2026-10-09T12:44:38-07:00 node: fix DeleteEndpointSlice namespace deletion race condition
+
+- service-ca-operator image-arm64 4dfa6916f984d0fd7188380edc88b250738f07f7 to c18729a5dd4c7264b07a55e2f6233649834b6f8f
+  - 2bd47c5 2026-08-24T17:53:41+02:00 UPSTREAM: <carry>: OCPBUGS-103743: Bump golang.org/x/net to v0.43.0-sec.3
+  - 6e8c368 2026-08-24T17:53:41+02:00 UPSTREAM: <drop>: OCPBUGS-103743: Bump golang.org/x/net to v0.43.0-sec.3
 
