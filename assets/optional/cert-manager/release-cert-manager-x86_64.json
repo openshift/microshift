@@ -3,7 +3,7 @@
     "base": "1.21.0"
   },
   "images": {
-    "cert-manager-operator": "registry.redhat.io/cert-manager/cert-manager-operator-rhel9@sha256:0d2757b3b24fa227727d55491e531551a2d597c15af6a28835131747faa8adef",
+    "cert-manager-operator": "quay.io/rh-ee-amaurya/cert-manager-operator:ocpbugs-152198",
     "cert-manager-istiocsr": "registry.redhat.io/cert-manager/cert-manager-istio-csr-rhel9@sha256:4ac6c5cd9207b4bd09c6fd302e2860eda7b6c34be4e8418baa23dbdb8cbbf2ca",
     "cert-manager-acmesolver": "registry.redhat.io/cert-manager/jetstack-cert-manager-acmesolver-rhel9@sha256:2aeac248e7d3b27c2ba4c0cdc8c790e69ad4bbf3ab399c7a97600b0fbf423d9f",
     "cert-manager-webhook": "registry.redhat.io/cert-manager/jetstack-cert-manager-rhel9@sha256:6e5f762ebfef63444c0161c0226fa180f8f36ab7218ac3189b856ef52e5f5b6b",
