@@ -50,6 +50,22 @@ Dry Run Validates Both Modes Without Changing Material
     Should Be Equal    ${before}    ${after}
     MicroShift Service Is Active
 
+CA Renewal Rejects An Empty Serial Counter
+    [Documentation]    Dry-run and apply reject an empty intermediate CA counter before publishing a renewal.
+    VAR    ${counter}=    ${KUBELET_SIGNER_DIR}/csr-signer/serial.txt
+    Command Should Work    cp -a ${counter} ${counter}.saved
+    TRY
+        Command Should Work    truncate -s 0 ${counter}
+        FOR    ${flags}    IN    --ca --dry-run    --ca
+            Renewal Error Should Be Reported    microshift certs renew ${flags} -o json    json    RenewalFailed
+            ${size}=    Command Should Work    stat -c %s ${counter}
+            Should Be Equal As Integers    ${size}    0
+        END
+        Command Should Work    test ! -e /var/lib/microshift/.cert-renewal/pending.json
+    FINALLY
+        Command Should Work    mv ${counter}.saved ${counter}
+    END
+
 Startup Waits For An Existing Certificate Operation
     [Documentation]    A busy operation lock delays startup without causing a process restart.
     Stop MicroShift

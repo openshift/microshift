@@ -52,6 +52,15 @@ func TestPlanRenewal(t *testing.T) {
 	_, err = builder.PlanRenewal(true, expiredTime)
 	require.NoError(t, err, "CA renewal must support recovery from expired certificates")
 
+	counter := cryptomaterial.CASerialsPath(dir)
+	require.NoError(t, os.Truncate(counter, 0))
+	_, err = builder.PlanRenewal(true, now)
+	require.ErrorContains(t, err, `serial counter for CA "root"`)
+	require.NoError(t, os.Remove(counter))
+	_, err = builder.PlanRenewal(true, now)
+	require.NoError(t, err)
+	require.NoFileExists(t, counter, "planning must not initialize a missing counter")
+
 	keyPath := cryptomaterial.ClientKeyPath(filepath.Join(dir, "client"))
 	require.NoError(t, os.WriteFile(keyPath, []byte("invalid test key"), 0600))
 	_, err = builder.PlanRenewal(false, now)

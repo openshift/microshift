@@ -148,6 +148,9 @@ func (s *certificateSigner) planRenewal(entries map[string]CertificateInventoryE
 	}
 	expiry := entry.Certificate.NotAfter
 	if renewCAs {
+		if _, err := readSerialCounter(cryptomaterial.CASerialsPath(s.signerDir)); err != nil && !os.IsNotExist(err) {
+			return fmt.Errorf("cannot read a valid serial counter for CA %q", entry.Name)
+		}
 		expiry = renewalExpiry(now, s.signerValidity, parentExpiry)
 		if !now.Before(expiry) {
 			return fmt.Errorf("CA %q has no valid renewal interval", entry.Name)
