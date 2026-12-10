@@ -1,71 +1,59 @@
-- cluster-network-operator embedded-component 1e59ac1595adb71e5408a97bcde100e131ec1a3f to bb6edd62abe3a51144e21cd45e0fa08fed7cfae0
-  - f3c89ee 2026-11-18T11:38:20Z ovn-kubernetes: Add disable-udn-arp-ndp-flood config override
-  - eb72dd1 2026-11-18T11:37:08Z ovn-kubernetes: Validate and sanitize config overrides
+- api embedded-component 7a9ff1ebb38fe6f6ff2d244b81b4c428a7949dc0 to 00bddc3654c23a33000bf897e9ad7d3f801abd9e
+  - 08436a80 2026-12-02T19:57:10-05:00 NE-2922: remove override switch for ingress.operator on v1alpha1
+  - 40a876ac 2026-12-02T19:56:50-05:00 OCPBUGS-137008: Promote Ingress API to v1
 
-- ovn-kubernetes image-amd64 7973f4cd384b9c80ac9679f4df7fb66b0991ba04 to e9ef33e9f237f84fb91bfbb967d1677aa5d37cb7
-  - d2f82748 2026-11-26T18:09:24-03:00 e2e: create EgressFirewall via RunKubectlInput
-  - 58be4a36 2026-11-26T18:09:24-03:00 e2e: get ovn-controller log path from DeploymentConfig
-  - fd40a417 2026-11-26T18:09:24-03:00 e2e: skip kubelet restart if node is already Ready
-  - 88c6e407 2026-11-26T18:09:24-03:00 e2e: use exact IP matching for SNAT and source IP checks
-  - bc39e1f3 2026-11-26T18:09:23-03:00 e2e: sanitize node name in EgressIP host-net-pod test
-  - 91e013a4 2026-11-26T18:09:23-03:00 e2e: write EgressIP yaml files to /tmp
-  - 90ed6039 2026-11-26T18:09:23-03:00 e2e: fix updateNamespaceLabels race with exponential backoff on conflict
-  - d47ce2f8 2026-11-26T18:09:23-03:00 test(openshift): keep only release-5.0 blocking OTE tests as blocking
-  - c771fa3f 2026-11-26T18:09:23-03:00 chore(openshift): regenerate OTE annotations and go.mod for release-5.0
-  - aef314d8 2026-11-26T18:09:23-03:00 openshift: mirror netshoot from the community e2e images
-  - 9c20c1b4 2026-11-26T18:09:23-03:00 openshift: configure the Fedora container disk mirror
-  - 610e63fa 2026-11-26T18:09:23-03:00 openshift: separate source and runtime test image configuration
-  - 03a99565 2026-11-26T18:09:23-03:00 ote: configure localnet underlay with br-ex
-  - e059e75b 2026-11-26T18:09:23-03:00 sync test annotations with upstream changes
-  - c4e7c3d6 2026-11-26T18:09:23-03:00 OTE: Enable EgressFirewall tests
-  - 9ddb4789 2026-11-26T18:09:23-03:00 sync test annotations with upstream changes
-  - 55c4a4b6 2026-11-26T18:09:23-03:00 OCPBUGS-113964: skip tests when external container is unavailable
-  - 6359c0de 2026-11-26T18:09:23-03:00 sync test annotations with upstream changes
-  - 1457df15 2026-11-26T18:09:23-03:00 OTE: implement OVNControllerLogPath for OpenShift DeploymentConfig
-  - 33bc78c6 2026-11-26T18:09:23-03:00 OTE: bump docker/docker to v28 for e2e NetworkInspect API
-  - 99ea052b 2026-11-26T18:09:22-03:00 OTE: promote CI-validated E2Es to blocking, defer untested ones
-  - 20bdb869 2026-11-26T18:09:22-03:00 OTE: Add license headers and license-check tooling
-  - 79e03c37 2026-11-26T18:09:22-03:00 OTE: Add unit tests for infraprovider package
-  - 873fe9be 2026-11-26T18:09:22-03:00 OTE: add AGENT.md README.md files
-  - 91822721 2026-11-26T18:09:22-03:00 OTE: skip EgressIP E2Es affected by GCP /32 node address
-  - 8d2a0231 2026-11-26T18:09:22-03:00 OTE: skip EgressIP GRPC health check E2Es
-  - 66ee4a1b 2026-11-26T18:09:22-03:00 OTE: skip EgressIP legacy health check E2Es
-  - e57528e3 2026-11-26T18:09:22-03:00 OTE: skip EgressIP host-net-pod E2Es on bastion platforms
-  - 0a53e0d1 2026-11-26T18:09:22-03:00 OTE: Skip Egress firewall E2Es
-  - dbb71076 2026-11-26T18:09:22-03:00 OTE: skip EgressIP node readiness E2Es
-  - b68045bc 2026-11-26T18:09:22-03:00 OTE: run podman with sudo on bastion hosts
-  - de1fb90c 2026-11-26T18:09:22-03:00 OTE: enable network segmentation env for EgressIP E2Es
-  - 6a6766ec 2026-11-26T18:09:22-03:00 OTE: skip EgressIP MTU fragmentation E2Es
-  - 470808cf 2026-11-26T18:09:21-03:00 OTE: enable IP forwarding on node secondary interfaces
-  - 92e46fdf 2026-11-26T18:09:21-03:00 OTE baremetal: enable secondary-host-eip tests
-  - 96bc90cf 2026-11-26T18:09:21-03:00 OTE: add cloud platform support with shared baseInfra
-  - 634e12ae 2026-11-26T18:09:21-03:00 OTE baremetal: open external container port range at init
-  - 827c0e4f 2026-11-26T18:09:21-03:00 OTE: Initialize node primary IP allocator
-  - 597983a0 2026-11-26T18:09:21-03:00 OTE: enable EgressIP E2E tests as serial, disable secondary-host-eip
-  - d07711c8 2026-11-26T18:09:21-03:00 baremetal: cache host-networked external containers for EgressIP E2Es
-  - a2dea331 2026-11-26T18:09:21-03:00 sync test annotations with upstream changes
-  - 7124e56e 2026-11-26T18:09:15-03:00 e2e: register openshift extension images from DeploymentConfig
-  - 0b7490a3 2026-11-26T18:08:35-03:00 sync test annotations with upstream changes
-  - b1b7a026 2026-11-26T18:08:35-03:00 sync openshift/go.mod with upstream dependencies
-  - 272fef2a 2026-11-26T18:08:35-03:00 sync test annotations with upstream changes
-  - 0f0764a6 2026-11-26T18:08:35-03:00 sync test annotations with upstream changes
-  - 0112f86d 2026-11-26T18:08:35-03:00 OTE: Adapt to new NBDBContainerName deploymentconfig API
-  - 19d446a7 2026-11-26T18:05:44-03:00 sync test annotations with upstream changes
-  - 9e763cc8 2026-11-26T18:05:44-03:00 sync test annotations with upstream changes
-  - 1c1b380d 2026-11-26T18:05:44-03:00 tests-ext: run OTE tests only in ovn-kubernetes conformance suites
-  - 196b485a 2026-11-26T18:05:44-03:00 Register test images using tests extension
-  - 8c1e0051 2026-11-26T18:05:44-03:00 sync test annotations with upstream changes
-  - cb771ded 2026-11-26T18:05:43-03:00 test/e2e: switch to docker/docker network.InspectOptions
-  - 93894cfe 2026-11-26T18:05:43-03:00 e2e: register Fedora disk in the image registry
-  - 99ac87ff 2026-11-26T18:05:31-03:00 e2e: centralize test image IDs in DeploymentConfig
-  - a2ead279 2026-11-26T18:04:15-03:00 e2e: abstract NBDB container name via DeploymentConfig interface
-  - 14a44541 2026-11-23T06:31:27Z fix(egressip): fix node capacity pointer aliasing and recover failed CPICs
-  - 06538ccf 2026-11-10T10:42:32+01:00 OTE: Adapt to InfrastructureNetworkExclusions API
-  - 6a983fa9 2026-11-10T10:42:32+01:00 e2e: Implement InfrastructureNetworkExclusions API
-  - 8dd4f343 2026-11-10T10:42:20+01:00 OTE: Adapt to new GetProviderNodeSubnets deploymentconfig API
-  - 0bb46b1e 2026-11-10T10:39:28+01:00 e2e: use provider-aware subnets for primary IP allocation
+- kubernetes embedded-component 4608138db381874dacf91e8262cedd33df913b26 to 570dda235432314c18c601592523cadcc9d9b6b6
+  - 7ad71414e 2026-11-25T18:02:05Z UPSTREAM: <drop>: hack/update-vendor.sh, make update and update image
+  - 496e42aee 2026-11-25T10:40:27Z Release commit for Kubernetes v1.36.7
+  - ddb426879 2026-11-19T13:32:59-07:00 [release-1.36] upgrade .go-version to 1.26.11
+  - d91d00eef 2026-11-19T13:32:57-07:00 [release-1.36] Update build images to Go 1.26.11
+  - 89d1070a0 2026-11-19T22:22:11+08:00 Fix TestEventSeries flaky only focus on testPod namespace
+  - 3b566d181 2026-11-18T14:19:36-05:00 Fix code that can cause crash for KCM and kubelet for vsphere volumes
+  - 71b391bb0 2026-11-17T13:24:09+01:00 apiserver: let net/http pool the HTTP/2 test connections
+  - cf251c3b3 2026-11-17T13:15:18+01:00 certificates: build the empty DNSName test certificate by hand
+  - 8a8456ed2 2026-11-16T12:01:34-05:00 Improve webhook client config IP matching, encoded handling
+  - 4feaaa752 2026-11-16T14:06:48Z scheduler: split Pod update with a changed UID into delete and add
+  - a131bddd3 2026-11-04T22:42:07Z Update cmd/kube-proxy/app/server.go
+  - 9d7f7b48b 2026-11-04T22:42:07Z kube-proxy: avoid missing initial topology update
+  - c93ff3f45 2026-11-03T21:50:42Z Refresh cached Node UID when creating or verifying CSINode ownership
+  - ac6f493a7 2026-11-03T01:26:33+05:30 kubeadm: i observe before, `upgrade plan` crashed. Now it shows an error.
+  - d374fda33 2026-10-30T20:39:42+05:30 kubeadm: the missing CA hint shows again
+  - 3ba5a2b01 2026-10-29T15:17:52+01:00 kubelet: Handle corrupted subpath mount points during container restart
+  - c5e2e4588 2026-10-29T15:17:52+01:00 kubelet: Do not use deprecated function for checking mount point
+  - 126fb6d06 2026-10-29T20:07:17+08:00 apiserver: deflake TestTimeTravelHealthcheck
+  - 09b313e7f 2026-10-28T22:27:44-04:00 Dereference pointer args passed to %d in Errorf/Fatalf calls
+  - 59d94033d 2026-10-28T16:30:29-04:00 Tolerate json/v2 output in YAML tests
+  - 169d49645 2026-10-28T16:30:29-04:00 Tolerate json/v2 invalid UTF-8 munging in unstructured serialization tests
+  - 442e63b4d 2026-10-27T12:15:28Z Update CHANGELOG/CHANGELOG-1.36.md for v1.36.6
+  - eb809e2b3 2026-10-26T23:11:46+05:30 kubeadm: fix etcd data rollback and retry the etcd backup
+  - 922045dda 2026-10-26T22:22:22+05:30 kubeadm: retry etcd member listing on transient errors
+  - 388ac1269 2026-10-22T11:31:34-04:00 Validate labels and annotations in pods/binding
+  - 8021e4e8d 2026-10-20T10:11:35+02:00 kubelet: Reject subordinate ID ranges ending at or past 2^32-1
+  - 36612d1c6 2026-10-20T10:11:35+02:00 kubelet: Don't allocate the 2^32-1 user to a pod
+  - a4c6a9b36 2026-10-20T10:11:35+02:00 kubelet: Properly handle missing getsubids executable
+  - 3cb4946e3 2026-10-19T10:41:01-07:00 fix: extend csrf filter for kubectl proxy
+  - 3b98b5c5f 2026-10-13T12:54:24+05:30 cluster/gce: use newest family image
+  - 9a6b5b3c2 2026-07-28T13:08:13-07:00 kubelet: adapt probe worker regression test to release-1.36
+  - 6ae64a506 2026-07-28T13:08:12-07:00 kubelet: detach probe workers from the pod sync context
 
-- ovn-kubernetes image-arm64 7973f4cd384b9c80ac9679f4df7fb66b0991ba04 to 8c978ec35f998bb77441fd1e8b14646312f8f72d
+- machine-config-operator embedded-component aa5d2b3b4a7c359c49b701a271b2acca44a1edf7 to 219beca07ce47711da2752944d46106d7ecbed09
+  - d9daebdb 2026-12-01T17:24:19Z chore: update AMIs
+  - ad4e2bc9 2026-11-30T11:10:57-05:00 bootimage: resync on ControllerConfig creation
+  - c27bb8dd 2026-11-30T11:10:56-05:00 bootimage: resync when CA bundle changes
+  - 467583b9 2026-11-30T11:10:56-05:00 bootimage: trust cluster CA bundle for OVAs
+
+- operator-framework-olm embedded-component 328883231cb8b1314647443e0b613b3cdd323edc to bff086263f7a3ac29fc06141e58f4a272d88ec39
+  - 9db1f1d8 2026-11-25T15:10:19-05:00 regenerate vendor and manifests
+  - f1212fe1 2026-11-25T15:10:19-05:00 [CARRY]: staging/*/go.mod: replace github.com/operator-framework/* => ./staging/*
+  - 46d39491 2026-11-25T09:41:54-05:00 cluster-scoped governing cluster role aggregation (#3974)
+  - af9a013c 2026-11-25T09:41:54-05:00 switch to map list for CEL enforcement (#542)
+  - 49e24ca1 2026-11-25T09:41:54-05:00 chore: fine-grained role aggregation controls (#538)
+
+- oc image-amd64 5f5d12605c98ef982ce50dd9f008aa31f20b9952 to 4cf66c9b8237608099e8a758b4193a4b65d8f556
+  - 19af983c 2026-11-24T17:59:41Z [release-5.0] OCPBUGS-143724: update x/net to v0.62.0 to fix CVE-2026-78660
+  - 8955a92a 2026-11-20T16:49:50Z [release-5.0] OCPBUGS-143724: update x/net to v0.60.0 to fix CVE-2026-78660
+
+- ovn-kubernetes image-amd64 e9ef33e9f237f84fb91bfbb967d1677aa5d37cb7 to 8c978ec35f998bb77441fd1e8b14646312f8f72d
   - 8557ad26 2026-11-27T15:29:14+01:00 OTE: add missing SPDX license identifier to cnooverrides
   - da60ae59 2026-11-27T15:29:14+01:00 OTE: match release-5.0 test names for the no-flood specs
   - 3ce831c6 2026-11-27T15:29:14+01:00 openshift/ote: exclude EIP SNAT spec on no-flood clusters
@@ -85,65 +73,79 @@
   - e4df891b 2026-11-27T15:29:10+01:00 Add MACBindingController
   - 5d65b58a 2026-11-27T15:29:10+01:00 Add configuration flag to disable ARP/NDP flooding to UDNs
   - e19548cc 2026-11-27T15:29:09+01:00 node: limit localnet NORMAL flows to localnet bridges
-  - d2f82748 2026-11-26T18:09:24-03:00 e2e: create EgressFirewall via RunKubectlInput
-  - 58be4a36 2026-11-26T18:09:24-03:00 e2e: get ovn-controller log path from DeploymentConfig
-  - fd40a417 2026-11-26T18:09:24-03:00 e2e: skip kubelet restart if node is already Ready
-  - 88c6e407 2026-11-26T18:09:24-03:00 e2e: use exact IP matching for SNAT and source IP checks
-  - bc39e1f3 2026-11-26T18:09:23-03:00 e2e: sanitize node name in EgressIP host-net-pod test
-  - 91e013a4 2026-11-26T18:09:23-03:00 e2e: write EgressIP yaml files to /tmp
-  - 90ed6039 2026-11-26T18:09:23-03:00 e2e: fix updateNamespaceLabels race with exponential backoff on conflict
-  - d47ce2f8 2026-11-26T18:09:23-03:00 test(openshift): keep only release-5.0 blocking OTE tests as blocking
-  - c771fa3f 2026-11-26T18:09:23-03:00 chore(openshift): regenerate OTE annotations and go.mod for release-5.0
-  - aef314d8 2026-11-26T18:09:23-03:00 openshift: mirror netshoot from the community e2e images
-  - 9c20c1b4 2026-11-26T18:09:23-03:00 openshift: configure the Fedora container disk mirror
-  - 610e63fa 2026-11-26T18:09:23-03:00 openshift: separate source and runtime test image configuration
-  - 03a99565 2026-11-26T18:09:23-03:00 ote: configure localnet underlay with br-ex
-  - e059e75b 2026-11-26T18:09:23-03:00 sync test annotations with upstream changes
-  - c4e7c3d6 2026-11-26T18:09:23-03:00 OTE: Enable EgressFirewall tests
-  - 9ddb4789 2026-11-26T18:09:23-03:00 sync test annotations with upstream changes
-  - 55c4a4b6 2026-11-26T18:09:23-03:00 OCPBUGS-113964: skip tests when external container is unavailable
-  - 6359c0de 2026-11-26T18:09:23-03:00 sync test annotations with upstream changes
-  - 1457df15 2026-11-26T18:09:23-03:00 OTE: implement OVNControllerLogPath for OpenShift DeploymentConfig
-  - 33bc78c6 2026-11-26T18:09:23-03:00 OTE: bump docker/docker to v28 for e2e NetworkInspect API
-  - 99ea052b 2026-11-26T18:09:22-03:00 OTE: promote CI-validated E2Es to blocking, defer untested ones
-  - 20bdb869 2026-11-26T18:09:22-03:00 OTE: Add license headers and license-check tooling
-  - 79e03c37 2026-11-26T18:09:22-03:00 OTE: Add unit tests for infraprovider package
-  - 873fe9be 2026-11-26T18:09:22-03:00 OTE: add AGENT.md README.md files
-  - 91822721 2026-11-26T18:09:22-03:00 OTE: skip EgressIP E2Es affected by GCP /32 node address
-  - 8d2a0231 2026-11-26T18:09:22-03:00 OTE: skip EgressIP GRPC health check E2Es
-  - 66ee4a1b 2026-11-26T18:09:22-03:00 OTE: skip EgressIP legacy health check E2Es
-  - e57528e3 2026-11-26T18:09:22-03:00 OTE: skip EgressIP host-net-pod E2Es on bastion platforms
-  - 0a53e0d1 2026-11-26T18:09:22-03:00 OTE: Skip Egress firewall E2Es
-  - dbb71076 2026-11-26T18:09:22-03:00 OTE: skip EgressIP node readiness E2Es
-  - b68045bc 2026-11-26T18:09:22-03:00 OTE: run podman with sudo on bastion hosts
-  - de1fb90c 2026-11-26T18:09:22-03:00 OTE: enable network segmentation env for EgressIP E2Es
-  - 6a6766ec 2026-11-26T18:09:22-03:00 OTE: skip EgressIP MTU fragmentation E2Es
-  - 470808cf 2026-11-26T18:09:21-03:00 OTE: enable IP forwarding on node secondary interfaces
-  - 92e46fdf 2026-11-26T18:09:21-03:00 OTE baremetal: enable secondary-host-eip tests
-  - 96bc90cf 2026-11-26T18:09:21-03:00 OTE: add cloud platform support with shared baseInfra
-  - 634e12ae 2026-11-26T18:09:21-03:00 OTE baremetal: open external container port range at init
-  - 827c0e4f 2026-11-26T18:09:21-03:00 OTE: Initialize node primary IP allocator
-  - 597983a0 2026-11-26T18:09:21-03:00 OTE: enable EgressIP E2E tests as serial, disable secondary-host-eip
-  - d07711c8 2026-11-26T18:09:21-03:00 baremetal: cache host-networked external containers for EgressIP E2Es
-  - a2dea331 2026-11-26T18:09:21-03:00 sync test annotations with upstream changes
-  - 7124e56e 2026-11-26T18:09:15-03:00 e2e: register openshift extension images from DeploymentConfig
-  - 0b7490a3 2026-11-26T18:08:35-03:00 sync test annotations with upstream changes
-  - b1b7a026 2026-11-26T18:08:35-03:00 sync openshift/go.mod with upstream dependencies
-  - 272fef2a 2026-11-26T18:08:35-03:00 sync test annotations with upstream changes
-  - 0f0764a6 2026-11-26T18:08:35-03:00 sync test annotations with upstream changes
-  - 0112f86d 2026-11-26T18:08:35-03:00 OTE: Adapt to new NBDBContainerName deploymentconfig API
-  - 19d446a7 2026-11-26T18:05:44-03:00 sync test annotations with upstream changes
-  - 9e763cc8 2026-11-26T18:05:44-03:00 sync test annotations with upstream changes
-  - 1c1b380d 2026-11-26T18:05:44-03:00 tests-ext: run OTE tests only in ovn-kubernetes conformance suites
-  - 196b485a 2026-11-26T18:05:44-03:00 Register test images using tests extension
-  - 8c1e0051 2026-11-26T18:05:44-03:00 sync test annotations with upstream changes
-  - cb771ded 2026-11-26T18:05:43-03:00 test/e2e: switch to docker/docker network.InspectOptions
-  - 93894cfe 2026-11-26T18:05:43-03:00 e2e: register Fedora disk in the image registry
-  - 99ac87ff 2026-11-26T18:05:31-03:00 e2e: centralize test image IDs in DeploymentConfig
-  - a2ead279 2026-11-26T18:04:15-03:00 e2e: abstract NBDB container name via DeploymentConfig interface
-  - 14a44541 2026-11-23T06:31:27Z fix(egressip): fix node capacity pointer aliasing and recover failed CPICs
-  - 06538ccf 2026-11-10T10:42:32+01:00 OTE: Adapt to InfrastructureNetworkExclusions API
-  - 6a983fa9 2026-11-10T10:42:32+01:00 e2e: Implement InfrastructureNetworkExclusions API
-  - 8dd4f343 2026-11-10T10:42:20+01:00 OTE: Adapt to new GetProviderNodeSubnets deploymentconfig API
-  - 0bb46b1e 2026-11-10T10:39:28+01:00 e2e: use provider-aware subnets for primary IP allocation
+
+- kubernetes image-amd64 4608138db381874dacf91e8262cedd33df913b26 to 570dda235432314c18c601592523cadcc9d9b6b6
+  - 7ad71414e 2026-11-25T18:02:05Z UPSTREAM: <drop>: hack/update-vendor.sh, make update and update image
+  - 496e42aee 2026-11-25T10:40:27Z Release commit for Kubernetes v1.36.7
+  - ddb426879 2026-11-19T13:32:59-07:00 [release-1.36] upgrade .go-version to 1.26.11
+  - d91d00eef 2026-11-19T13:32:57-07:00 [release-1.36] Update build images to Go 1.26.11
+  - 89d1070a0 2026-11-19T22:22:11+08:00 Fix TestEventSeries flaky only focus on testPod namespace
+  - 3b566d181 2026-11-18T14:19:36-05:00 Fix code that can cause crash for KCM and kubelet for vsphere volumes
+  - 71b391bb0 2026-11-17T13:24:09+01:00 apiserver: let net/http pool the HTTP/2 test connections
+  - cf251c3b3 2026-11-17T13:15:18+01:00 certificates: build the empty DNSName test certificate by hand
+  - 8a8456ed2 2026-11-16T12:01:34-05:00 Improve webhook client config IP matching, encoded handling
+  - 4feaaa752 2026-11-16T14:06:48Z scheduler: split Pod update with a changed UID into delete and add
+  - a131bddd3 2026-11-04T22:42:07Z Update cmd/kube-proxy/app/server.go
+  - 9d7f7b48b 2026-11-04T22:42:07Z kube-proxy: avoid missing initial topology update
+  - c93ff3f45 2026-11-03T21:50:42Z Refresh cached Node UID when creating or verifying CSINode ownership
+  - ac6f493a7 2026-11-03T01:26:33+05:30 kubeadm: i observe before, `upgrade plan` crashed. Now it shows an error.
+  - d374fda33 2026-10-30T20:39:42+05:30 kubeadm: the missing CA hint shows again
+  - 3ba5a2b01 2026-10-29T15:17:52+01:00 kubelet: Handle corrupted subpath mount points during container restart
+  - c5e2e4588 2026-10-29T15:17:52+01:00 kubelet: Do not use deprecated function for checking mount point
+  - 126fb6d06 2026-10-29T20:07:17+08:00 apiserver: deflake TestTimeTravelHealthcheck
+  - 09b313e7f 2026-10-28T22:27:44-04:00 Dereference pointer args passed to %d in Errorf/Fatalf calls
+  - 59d94033d 2026-10-28T16:30:29-04:00 Tolerate json/v2 output in YAML tests
+  - 169d49645 2026-10-28T16:30:29-04:00 Tolerate json/v2 invalid UTF-8 munging in unstructured serialization tests
+  - 442e63b4d 2026-10-27T12:15:28Z Update CHANGELOG/CHANGELOG-1.36.md for v1.36.6
+  - eb809e2b3 2026-10-26T23:11:46+05:30 kubeadm: fix etcd data rollback and retry the etcd backup
+  - 922045dda 2026-10-26T22:22:22+05:30 kubeadm: retry etcd member listing on transient errors
+  - 388ac1269 2026-10-22T11:31:34-04:00 Validate labels and annotations in pods/binding
+  - 8021e4e8d 2026-10-20T10:11:35+02:00 kubelet: Reject subordinate ID ranges ending at or past 2^32-1
+  - 36612d1c6 2026-10-20T10:11:35+02:00 kubelet: Don't allocate the 2^32-1 user to a pod
+  - a4c6a9b36 2026-10-20T10:11:35+02:00 kubelet: Properly handle missing getsubids executable
+  - 3cb4946e3 2026-10-19T10:41:01-07:00 fix: extend csrf filter for kubectl proxy
+  - 3b98b5c5f 2026-10-13T12:54:24+05:30 cluster/gce: use newest family image
+  - 9a6b5b3c2 2026-07-28T13:08:13-07:00 kubelet: adapt probe worker regression test to release-1.36
+  - 6ae64a506 2026-07-28T13:08:12-07:00 kubelet: detach probe workers from the pod sync context
+
+- oc image-arm64 5f5d12605c98ef982ce50dd9f008aa31f20b9952 to 4cf66c9b8237608099e8a758b4193a4b65d8f556
+  - 19af983c 2026-11-24T17:59:41Z [release-5.0] OCPBUGS-143724: update x/net to v0.62.0 to fix CVE-2026-78660
+  - 8955a92a 2026-11-20T16:49:50Z [release-5.0] OCPBUGS-143724: update x/net to v0.60.0 to fix CVE-2026-78660
+
+- ovn-kubernetes image-arm64 8c978ec35f998bb77441fd1e8b14646312f8f72d to e5c0cec27a0869e0f531a634e99233ae767ad500
+  - 8678d031 2026-11-23T15:41:22+05:30 evpn: fix nil dereference in shouldDeleteNeighbors
+
+- kubernetes image-arm64 4608138db381874dacf91e8262cedd33df913b26 to 570dda235432314c18c601592523cadcc9d9b6b6
+  - 7ad71414e 2026-11-25T18:02:05Z UPSTREAM: <drop>: hack/update-vendor.sh, make update and update image
+  - 496e42aee 2026-11-25T10:40:27Z Release commit for Kubernetes v1.36.7
+  - ddb426879 2026-11-19T13:32:59-07:00 [release-1.36] upgrade .go-version to 1.26.11
+  - d91d00eef 2026-11-19T13:32:57-07:00 [release-1.36] Update build images to Go 1.26.11
+  - 89d1070a0 2026-11-19T22:22:11+08:00 Fix TestEventSeries flaky only focus on testPod namespace
+  - 3b566d181 2026-11-18T14:19:36-05:00 Fix code that can cause crash for KCM and kubelet for vsphere volumes
+  - 71b391bb0 2026-11-17T13:24:09+01:00 apiserver: let net/http pool the HTTP/2 test connections
+  - cf251c3b3 2026-11-17T13:15:18+01:00 certificates: build the empty DNSName test certificate by hand
+  - 8a8456ed2 2026-11-16T12:01:34-05:00 Improve webhook client config IP matching, encoded handling
+  - 4feaaa752 2026-11-16T14:06:48Z scheduler: split Pod update with a changed UID into delete and add
+  - a131bddd3 2026-11-04T22:42:07Z Update cmd/kube-proxy/app/server.go
+  - 9d7f7b48b 2026-11-04T22:42:07Z kube-proxy: avoid missing initial topology update
+  - c93ff3f45 2026-11-03T21:50:42Z Refresh cached Node UID when creating or verifying CSINode ownership
+  - ac6f493a7 2026-11-03T01:26:33+05:30 kubeadm: i observe before, `upgrade plan` crashed. Now it shows an error.
+  - d374fda33 2026-10-30T20:39:42+05:30 kubeadm: the missing CA hint shows again
+  - 3ba5a2b01 2026-10-29T15:17:52+01:00 kubelet: Handle corrupted subpath mount points during container restart
+  - c5e2e4588 2026-10-29T15:17:52+01:00 kubelet: Do not use deprecated function for checking mount point
+  - 126fb6d06 2026-10-29T20:07:17+08:00 apiserver: deflake TestTimeTravelHealthcheck
+  - 09b313e7f 2026-10-28T22:27:44-04:00 Dereference pointer args passed to %d in Errorf/Fatalf calls
+  - 59d94033d 2026-10-28T16:30:29-04:00 Tolerate json/v2 output in YAML tests
+  - 169d49645 2026-10-28T16:30:29-04:00 Tolerate json/v2 invalid UTF-8 munging in unstructured serialization tests
+  - 442e63b4d 2026-10-27T12:15:28Z Update CHANGELOG/CHANGELOG-1.36.md for v1.36.6
+  - eb809e2b3 2026-10-26T23:11:46+05:30 kubeadm: fix etcd data rollback and retry the etcd backup
+  - 922045dda 2026-10-26T22:22:22+05:30 kubeadm: retry etcd member listing on transient errors
+  - 388ac1269 2026-10-22T11:31:34-04:00 Validate labels and annotations in pods/binding
+  - 8021e4e8d 2026-10-20T10:11:35+02:00 kubelet: Reject subordinate ID ranges ending at or past 2^32-1
+  - 36612d1c6 2026-10-20T10:11:35+02:00 kubelet: Don't allocate the 2^32-1 user to a pod
+  - a4c6a9b36 2026-10-20T10:11:35+02:00 kubelet: Properly handle missing getsubids executable
+  - 3cb4946e3 2026-10-19T10:41:01-07:00 fix: extend csrf filter for kubectl proxy
+  - 3b98b5c5f 2026-10-13T12:54:24+05:30 cluster/gce: use newest family image
+  - 9a6b5b3c2 2026-07-28T13:08:13-07:00 kubelet: adapt probe worker regression test to release-1.36
+  - 6ae64a506 2026-07-28T13:08:12-07:00 kubelet: detach probe workers from the pod sync context
 
