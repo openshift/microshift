@@ -1,12 +1,41 @@
-- kubernetes embedded-component 1684819c7d9e1ac63ecee8563a6f5d5d08c7e652 to a78de5ffec67341307d621b04d7674af87258aca
-  - 395a96969 2026-11-17T05:15:57Z UPSTREAM: <carry>: OCPBUGS-103900: CVE-2026-33814: pin golang.org/x/net to sustaining fork v0.50.0-sec.4
+- machine-config-operator embedded-component 052c8d7c7aa05f32c40f25e4b2b5dcaab2db44bf to 8b4ea0fcbfce81d2589ae255c57ab32573a659a9
+  - 12f0f929 2026-12-03T11:56:44Z Strip irreconcilable storage sections from OCL revert MC
+  - 916ba690 2026-12-01T17:22:42Z chore: update AMIs
 
-- machine-config-operator embedded-component 54c09119331aee1d76b1a3ef2fa3244f081d85fe to 052c8d7c7aa05f32c40f25e4b2b5dcaab2db44bf
-  - 17d04701 2026-11-03T15:44:41Z OCPBUGS-72554: on-prem: redispatch API VIP connections away from unreachable masters
+- operator-framework-olm embedded-component fe6fa07eeec7fd97d8294b2d28ac8b2eb4e9df37 to 49b027b90645cf6c4090f69dad35f780211c72d3
+  - 591480d4 2026-12-03T11:01:14-06:00 [CARRY]: regenerate vendor and manifests
+  - c2a81c6d 2026-12-03T09:06:50-06:00 [CARRY]: staging/*/go.mod: replace github.com/operator-framework/* => ./staging/*
+  - df2e989a 2026-12-03T09:03:35-06:00 cluster-scoped governing cluster role aggregation (#3974)
+  - f99f163d 2026-12-03T09:03:25-06:00 switch to map list for CEL enforcement (#542)
+  - 7895beb2 2026-12-03T09:03:00-06:00 chore: fine-grained role aggregation controls (#538)
 
-- kubernetes image-amd64 1684819c7d9e1ac63ecee8563a6f5d5d08c7e652 to a78de5ffec67341307d621b04d7674af87258aca
-  - 395a96969 2026-11-17T05:15:57Z UPSTREAM: <carry>: OCPBUGS-103900: CVE-2026-33814: pin golang.org/x/net to sustaining fork v0.50.0-sec.4
+- service-ca-operator embedded-component 37e0c31790b6a954214817974a56c9a699d0cf78 to d6888a68a727c1dd8a475d1e8fbd946f14016f29
+  - 47b1da2 2026-08-24T17:53:35+02:00 UPSTREAM: <carry>: OCPBUGS-103954: Bump golang.org/x/net to v0.50.0-sec.3
+  - 3830858 2026-08-24T17:53:35+02:00 UPSTREAM: <drop>: OCPBUGS-103954: Bump golang.org/x/net to v0.50.0-sec.3
 
-- kubernetes image-arm64 1684819c7d9e1ac63ecee8563a6f5d5d08c7e652 to a78de5ffec67341307d621b04d7674af87258aca
-  - 395a96969 2026-11-17T05:15:57Z UPSTREAM: <carry>: OCPBUGS-103900: CVE-2026-33814: pin golang.org/x/net to sustaining fork v0.50.0-sec.4
+- oc image-amd64 ef515cfbef680d4040becc4a180afb7a195270a4 to 40353603e8e879ab0112586ed7ee335a667f12af
+  - f146b93f 2026-11-30T17:26:59+05:30 Add sustaining fork for CVE-2026-116591 mitigation in release-4.20
+
+- ovn-kubernetes image-amd64 a2289adba7a0d2abd707ddc62b3d474b61827be9 to 9cc5746afe159c014056d66275b0bc869ff756e1
+  - 3244367d 2026-12-02T16:42:28Z fix(egressip): recover failed CloudPrivateIPConfigs on reassignment
+  - a26145e8 2026-11-25T10:44:58+01:00 kubevirt: refresh IPv4 gateways after default network migration
+  - 41816c47 2026-11-25T10:44:57+01:00 kubevirt: isolate layer2 gateway reconciliation
+  - 761b63b7 2026-11-25T10:44:57+01:00 kubevirt: introduce default-network reconciliation entry point
+
+- service-ca-operator image-amd64 37e0c31790b6a954214817974a56c9a699d0cf78 to d6888a68a727c1dd8a475d1e8fbd946f14016f29
+  - 47b1da2 2026-08-24T17:53:35+02:00 UPSTREAM: <carry>: OCPBUGS-103954: Bump golang.org/x/net to v0.50.0-sec.3
+  - 3830858 2026-08-24T17:53:35+02:00 UPSTREAM: <drop>: OCPBUGS-103954: Bump golang.org/x/net to v0.50.0-sec.3
+
+- oc image-arm64 ef515cfbef680d4040becc4a180afb7a195270a4 to 40353603e8e879ab0112586ed7ee335a667f12af
+  - f146b93f 2026-11-30T17:26:59+05:30 Add sustaining fork for CVE-2026-116591 mitigation in release-4.20
+
+- ovn-kubernetes image-arm64 a2289adba7a0d2abd707ddc62b3d474b61827be9 to 9cc5746afe159c014056d66275b0bc869ff756e1
+  - 3244367d 2026-12-02T16:42:28Z fix(egressip): recover failed CloudPrivateIPConfigs on reassignment
+  - a26145e8 2026-11-25T10:44:58+01:00 kubevirt: refresh IPv4 gateways after default network migration
+  - 41816c47 2026-11-25T10:44:57+01:00 kubevirt: isolate layer2 gateway reconciliation
+  - 761b63b7 2026-11-25T10:44:57+01:00 kubevirt: introduce default-network reconciliation entry point
+
+- service-ca-operator image-arm64 37e0c31790b6a954214817974a56c9a699d0cf78 to d6888a68a727c1dd8a475d1e8fbd946f14016f29
+  - 47b1da2 2026-08-24T17:53:35+02:00 UPSTREAM: <carry>: OCPBUGS-103954: Bump golang.org/x/net to v0.50.0-sec.3
+  - 3830858 2026-08-24T17:53:35+02:00 UPSTREAM: <drop>: OCPBUGS-103954: Bump golang.org/x/net to v0.50.0-sec.3
 
