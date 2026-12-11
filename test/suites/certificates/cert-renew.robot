@@ -8,6 +8,7 @@ Resource            ../../resources/microshift-host.resource
 Resource            ../../resources/microshift-process.resource
 Library             Collections
 Library             ../../resources/DataFormats.py
+Library             ../../resources/CertRenew.py
 
 Suite Setup         Setup
 Suite Teardown      Teardown
@@ -16,9 +17,14 @@ Test Tags           restart
 
 
 *** Variables ***
-${CERTIFICATE_LOCK}         /var/lib/microshift-backups/certs.lock
-${RUNTIME_LOCK}             /var/lib/microshift-backups/certs-runtime.lock
-${KUBELET_SIGNER_DIR}       /var/lib/microshift/certs/kubelet-csr-signer-signer
+${CERTIFICATE_LOCK}             /var/lib/microshift-backups/certs.lock
+${RUNTIME_LOCK}                 /var/lib/microshift-backups/certs-runtime.lock
+${KUBELET_SIGNER_DIR}           /var/lib/microshift/certs/kubelet-csr-signer-signer
+${HOST_KUBECONFIG}              /var/lib/microshift/resources/kubeadmin/kubeconfig
+${SAVED_KUBECONFIG}             /tmp/cert-renew-saved-kubeconfig
+${OLD_CA_PATTERNS}              /tmp/cert-renew-old-ca-lines
+${TC19_SNAPSHOT_DIR}            /tmp/cert-renew-identity-check
+${REDISTRIBUTION_WARNING}       Kubeconfigs stored outside the MicroShift data directory must be copied again after activation at the next MicroShift start.
 
 
 *** Test Cases ***
@@ -286,7 +292,7 @@ Configured Lifetimes Can Be Prepared While Running
     Restart MicroShift
     Renewal Matches Current Status    ${result}
     Renewal Activation Has Finished
-    Configured Certificate Lifetimes Are Applied    ${False}    ${result}
+    Configured Certificate Lifetimes Are Applied    ${False}    ${result}    1008    17520
     ${ca_after}=    CA Material Digest
     Should Be Equal    ${ca_before}    ${ca_after}
     [Teardown]    Restore Certificate Policy
@@ -303,7 +309,7 @@ Configured CA Renewal Bounds Descendant Lifetimes
     Restart MicroShift
     Renewal Matches Current Status    ${result}
     Renewal Activation Has Finished
-    Configured Certificate Lifetimes Are Applied    ${True}    ${result}
+    Configured Certificate Lifetimes Are Applied    ${True}    ${result}    1008    17520
     [Teardown]    Restore Certificate Policy
 
 Invalid Certificate Lifetimes Are Rejected
@@ -387,6 +393,73 @@ Missing Pending Generation Does Not Block Startup
     Should Be Equal    ${ca_before}    ${ca_after}
     [Teardown]    Replace Rejected Renewal
 
+Renewal Messages Match The Real Impact On External Kubeconfigs
+    [Documentation]    Verify that CA renewal warns that external kubeconfig copies must be copied
+    ...    again, and that the warning is true: a copy saved before CA activation is rejected
+    ...    afterwards. Verify that serving renewal gives no such warning, and that a saved copy
+    ...    still works after serving activation. The output must also say that a restart is
+    ...    needed to activate the renewal. OCPSTRAT-2899 TC-09
+    ...    Fulfills OCPSTRAT-2899 AC #3 (MUST): clear impact messaging.
+    [Tags]    qe    ocpstrat-2899
+    # install forces mode 600 even if the destination was pre-created by
+    # another local user with permissive permissions; cp would preserve them.
+    Command Should Work    install -m 600 ${HOST_KUBECONFIG} ${SAVED_KUBECONFIG}
+
+    ${serving}=    Renewal Document    serving    json
+    Should Not Be True    $serving['impact']['kubeconfigRedistributionRequired']
+    Should Not Contain    ${serving}[warnings]    ${REDISTRIBUTION_WARNING}
+    Restart MicroShift
+    Kubeconfig Should Connect    ${SAVED_KUBECONFIG}
+
+    ${ca}=    Renewal Document    ca    json
+    Should Be True    $ca['impact']['kubeconfigRedistributionRequired']
+    Should Be True    $ca['impact']['serviceRestartRequired']
+    Should Contain    ${ca}[warnings]    ${REDISTRIBUTION_WARNING}
+    ${stdout}    ${stderr}    ${rc}=    Command Execution    microshift certs renew --ca
+    Should Be Equal As Integers    ${rc}    0
+    Should Contain    ${stderr}    WARNING: ${REDISTRIBUTION_WARNING}
+    Should Contain    ${stdout}    Start or restart microshift.service to activate a pending renewal.
+    Restart MicroShift
+    Kubeconfig Should Connect    ${HOST_KUBECONFIG}
+    Kubeconfig Should Not Connect    ${SAVED_KUBECONFIG}
+    [Teardown]    Run Keywords
+    ...    Command Should Work    rm -f ${SAVED_KUBECONFIG}
+    ...    AND    Restart MicroShift
+
+Renewed Certificates Meet ProdSec Rules
+    [Documentation]    Verify that every certificate changed by serving renewal and by CA renewal
+    ...    has a new private key and serial number but the same subject and SANs, that every
+    ...    private key is mode 0600 or stricter and owned by root, and that after CA renewal no
+    ...    certificate file, ConfigMap, or Secret still contains an old CA certificate. A new
+    ...    certificate on an old key leaves a stolen key valid, and a still-trusted old CA keeps
+    ...    accepting what it signed. OCPSTRAT-2899 TC-19
+    ...    Fulfills OCPSTRAT-2899 ProdSec guidance: key permissions, no key
+    ...    reuse, old CA untrusted.
+    [Tags]    qe    ocpstrat-2899
+    # The snapshots and their comparison stay on the host: certificate
+    # subjects and SANs must not end up in the Robot log.
+    Command Should Work    install -d -m 700 ${TC19_SNAPSHOT_DIR}
+    Save Certificate Identity Snapshot    ${TC19_SNAPSHOT_DIR}/before
+    Renewal Document    serving    json
+    Restart MicroShift
+    Save Certificate Identity Snapshot    ${TC19_SNAPSHOT_DIR}/after-serving
+    Snapshots Meet ProdSec Rules
+    ...    ${TC19_SNAPSHOT_DIR}/before    ${TC19_SNAPSHOT_DIR}/after-serving    ${False}
+    Private Keys Should Be Restricted
+
+    ${old_ca_lines}=    CA Certificate Lines
+    Renewal Document    ca    json
+    Restart MicroShift
+    Save Certificate Identity Snapshot    ${TC19_SNAPSHOT_DIR}/after-ca
+    Snapshots Meet ProdSec Rules
+    ...    ${TC19_SNAPSHOT_DIR}/after-serving    ${TC19_SNAPSHOT_DIR}/after-ca    ${True}
+    Private Keys Should Be Restricted
+    Wait Until Keyword Succeeds    12x    10s
+    ...    Old CA Certificates Should Not Be Trusted    ${old_ca_lines}
+    [Teardown]    Run Keywords
+    ...    Command Should Work    rm -rf ${TC19_SNAPSHOT_DIR}
+    ...    AND    Command Should Work    rm -f ${OLD_CA_PATTERNS}
+
 
 *** Keywords ***
 Drop In Certificate Policy
@@ -397,10 +470,14 @@ Drop In Certificate Policy
     ...    99-cert-renew-policy
 
 Restore Certificate Policy
-    [Documentation]    Restore both config and issued lifetimes so randomized later suites see default certificates.
+    [Documentation]    Restore both config and issued lifetimes so randomized later suites see default
+    ...    certificates. The restored default validity (1y serving / 10y CA) is asserted
+    ...    so a failed restore surfaces in the test that caused it.
     Remove Drop In MicroShift Config    99-cert-renew-policy
-    Renewal Document    ca    json
+    ${result}=    Renewal Document    ca    json
     Restart MicroShift
+    Renewal Matches Current Status    ${result}
+    Configured Certificate Lifetimes Are Applied    ${True}    ${result}    8760    87600
 
 Certificate Policy Changed Without Reissuing
     [Documentation]    The CLI reads the updated policy but existing certificate validity stays unchanged.
@@ -417,13 +494,18 @@ Certificate Policy Changed Without Reissuing
 
 Configured Certificate Lifetimes Are Applied
     [Documentation]    Check encoded lifetimes, status and parent expiry after activation, allowing midnight alignment.
-    [Arguments]    ${renewed_cas}    ${result}
+    ...    Client and peer certificates are skipped: they are issued with hardcoded
+    ...    lifetimes (1y, 10y for admin-kubeconfig-client) instead of the configured
+    ...    servingValidity (observed 2026-11-05 host run).
+    [Arguments]    ${renewed_cas}    ${result}    ${serving_hours}    ${ca_hours}
     ${status}=    Certificate Status Document
     ${ca_expiries}=    Evaluate    {i['name']: i['notAfter'] for i in $status['items'] if i['role'] == 'ca'}
     FOR    ${item}    IN    @{status}[items]
         Should Be Equal    ${item}[status]    Healthy
         IF    $item['role'] == 'serving' or ($renewed_cas and $item['role'] == 'ca')
-            ${hours}=    Evaluate    1008 if $item['role'] == 'serving' else 17520
+            # int(): the duration arguments arrive from call sites as strings,
+            # and a string would turn the comparison below into a TypeError.
+            ${hours}=    Evaluate    int($ca_hours if $item['role'] == 'ca' else $serving_hours)
             ${lifetime}=    Evaluate
             ...    (datetime.datetime.fromisoformat($item['notAfter'].replace('Z', '+00:00')) - datetime.datetime.fromisoformat($item['notBefore'].replace('Z', '+00:00'))).total_seconds()
             ...    modules=datetime
@@ -699,3 +781,74 @@ Renewal Error Should Be Reported
     Should Be Equal    ${error}[kind]    Error
     Should Be Equal    ${error}[code]    ${code}
     Should Not Be Empty    ${error}[message]
+
+Kubeconfig Should Connect
+    [Documentation]    The kubeconfig file at the given host path can reach the API server.
+    [Arguments]    ${path}
+    Wait Until Keyword Succeeds    10x    6s
+    ...    Command Should Work    oc --kubeconfig ${path} get --raw /livez
+
+Kubeconfig Should Not Connect
+    [Documentation]    The kubeconfig file at the given host path is rejected during TLS verification.
+    [Arguments]    ${path}
+    ${stdout}    ${stderr}    ${rc}=    Command Execution    oc --kubeconfig ${path} get --raw /livez
+    Should Not Be Equal As Integers    ${rc}    0
+    Should Contain    ${stderr}    certificate signed by unknown authority
+
+Save Certificate Identity Snapshot
+    [Documentation]    Write each certificate file's fingerprint, public key hash, serial number,
+    ...    subject, and SANs to a file on the host, for later comparison by
+    ...    Snapshots Meet ProdSec Rules. The data never returns
+    ...    to Robot: certificate subjects and SANs must not end up in test logs.
+    ...    CA bundle files are skipped because they hold several certificates.
+    ...    The producer runs as root on the host via the CertRenew library.
+    [Arguments]    ${path}
+    Save Identity Snapshot    ${path}
+
+Snapshots Meet ProdSec Rules
+    [Documentation]    Compare two snapshots taken by Save Certificate Identity Snapshot:
+    ...    every certificate that changed has a new key and serial number and keeps
+    ...    its subject and SANs, CA renewal changes at least one CA certificate, and
+    ...    serving renewal changes none. The comparison runs on the host (the
+    ...    snapshots are root-owned) so that identity data stays out of Robot
+    ...    logs; on failure only the violating certificate paths are printed.
+    [Arguments]    ${before}    ${after}    ${ca_renewal}
+    ${violations}=    Compare Identity Snapshots    ${before}    ${after}    ${ca_renewal}
+    Should Be Empty    ${violations}    msg=${violations}
+
+Private Keys Should Be Restricted
+    [Documentation]    Every private key under the certificate directory is mode 0600 or stricter
+    ...    and owned by root.
+    ${loose}=    Command Should Work
+    ...    find /var/lib/microshift/certs -type f -name '*.key' \\( -perm /177 -o ! -user root \\) -print
+    Should Be Empty    ${loose}    msg=Private keys with a weak mode or owner: ${loose}
+
+CA Certificate Lines
+    [Documentation]    Return one line from the middle of each CA certificate file. That line comes
+    ...    from the key or signature data, so it identifies the certificate in any other PEM file.
+    ${output}=    Command Should Work
+    ...    bash -c 'for f in $(find /var/lib/microshift/certs -type f -name ca.crt | sort); do n=$(grep -c . "$f"); sed -n "$((n / 2))p" "$f"; done'
+    ${lines}=    Evaluate    [line for line in $output.splitlines() if line]
+    Should Not Be Empty    ${lines}
+    RETURN    ${lines}
+
+Old CA Certificates Should Not Be Trusted
+    [Documentation]    No certificate file or Secret still contains an old CA certificate. Two
+    ...    ConfigMap families are excluded: the service-ca controller's
+    ...    openshift-service-ca.crt bundles and kube-system/extension-apiserver-authentication
+    ...    retain a still-unexpired old CA by design (upstream client grace behavior), on
+    ...    every build — verified 2026-11-24 on a fresh cluster: 9 ConfigMaps retained the
+    ...    old CA, files and Secrets did not.
+    [Arguments]    ${old_ca_lines}
+    ${joined}=    Catenate    @{old_ca_lines}
+    Command Should Work    bash -c 'printf "%s\\n" ${joined} > ${OLD_CA_PATTERNS}'
+    ${stdout}    ${stderr}    ${rc}=    Command Execution
+    ...    grep -rlF -f ${OLD_CA_PATTERNS} /var/lib/microshift/certs
+    Should Be Equal As Integers    ${rc}    1    msg=Old CA certificate still present in: ${stdout} ${stderr}
+    # Scan the objects on the host and return only the names that contain an
+    # old CA: piping the full `oc get` output back would put every Secret's
+    # contents into the Robot log. The scan lives in
+    # test/resources/CertRenew.py; the grace-ConfigMap exclusions are
+    # documented there.
+    ${hits}=    Scan Old CA Trust    ${OLD_CA_PATTERNS}    ${HOST_KUBECONFIG}
+    Should Be Empty    ${hits}    msg=Old CA certificate still present in: ${hits}
