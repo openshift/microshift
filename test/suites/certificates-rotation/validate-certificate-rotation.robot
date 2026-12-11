@@ -142,7 +142,7 @@ Restore System Date
     ...    sudo=True    return_rc=True
     IF    '${synced.strip()}' == 'yes'    RETURN
     Start Chronyd Without Wall Clock Sleep
-    Wait Until Keyword Succeeds    30x    5s    System Date Should Be Synchronized
+    Wait For Synchronization Monotonically
     ${ushift_pid}=    MicroShift Process ID
     IF    '${ushift_pid.strip()}' == ''    RETURN
     # Suite teardown's job is the clock; wait for readiness only when the
@@ -310,6 +310,24 @@ System Date Should Be Synchronized
     [Documentation]    Fail unless NTP reports the system clock as synchronized.
     ${output}=    Command Should Work    timedatectl show -p NTPSynchronized --value
     Should Be Equal As Strings    ${output.strip()}    yes
+
+Wait For Synchronization Monotonically
+    [Documentation]    Poll for NTP synchronization with monotonic 5s pauses.
+    ...    Wait Until Keyword Succeeds cannot be used here: it sleeps against
+    ...    the wall clock, and chronyd's backward step lands inside the wait
+    ...    window (within seconds of startup), turning "sleep 5s" into "sleep
+    ...    until the past-future date" — the same wall-clock hazard documented
+    ...    for Wait Out Chronyd Clock Step (observed 2026-11-11, and again
+    ...    2026-12-11 on an on-host run: the teardown hung for 25+ minutes
+    ...    inside the retry sleep). time.sleep keeps the pause real regardless
+    ...    of any step landing mid-wait; the SSH poll survives the sub-year
+    ...    step this keyword waits out.
+    FOR    ${i}    IN RANGE    30
+        ${synced}=    Command Should Work    timedatectl show -p NTPSynchronized --value
+        IF    '${synced.strip()}' == 'yes'    RETURN
+        Evaluate    time.sleep(5)    modules=time
+    END
+    Fail    NTP did not synchronize within 150s of chronyd start
 
 Wait Out Chronyd Clock Step
     [Documentation]    Wait out chronyd's clock step with nothing connected. This must be a
