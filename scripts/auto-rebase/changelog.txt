@@ -1,21 +1,50 @@
-- machine-config-operator embedded-component 209ecca79f4638f7265b4f283bf9eb197f53fb43 to 5466567f7df66ca2c1fabe51daeed83b2671897b
-  - ab75efc4 2026-11-03T15:43:51Z OCPBUGS-72554: on-prem: redispatch API VIP connections away from unreachable masters
+- api embedded-component 083e9bba89e2578d3f4ad20a0dc19f090f3a6592 to aacf1d5a2320130508d041b09471684702c36745
+  - c86383ab 2026-12-02T07:47:04-05:00 Update Infrastructure ungated tests for VSphereMultiVCenterDay2 GA
+  - a71e6e86 2026-11-30T18:01:37Z OCPBUGS-137032: Adapt ConsoleSpec.Ingress lint exclusions for release-4.21
+  - cfc4eb9d 2026-11-30T17:46:40Z OCPBUGS-137031: Rename ingress struct to consoleingress
+  - 33d3e6cd 2026-11-30T17:38:57Z OCPBUGS-137031: Rename ingress file to ingresscontroller
+  - bf9d7279 2026-10-21T09:45:38-04:00 Promote FeatureGateVSphereMultiVCenterDay2 to GA
 
-- ovn-kubernetes image-amd64 491202d25a680a2efc9a0fcd9b70465dca5ed4c1 to 78e64be90a5cec078105705fbddd28cc5b22d9c4
-  - 3cc23ea5 2026-11-13T13:33:37Z ovn: use a single advertisement snapshot per node sync
-  - ee4400f7 2026-11-13T10:38:59Z ovn: mark nodes for resync under the node handler lock on reconcile
-  - be923a5a 2026-11-12T13:47:22Z controller: test onDelete enqueues work for delete tombstones
-  - 1750075e 2026-11-06T08:48:17Z controller: handle delete tombstones in onDelete
-  - 9799a9a7 2026-11-04T12:38:12+01:00 kubevirt: refresh IPv4 gateways after default network migration
-  - d4fb8787 2026-11-04T12:38:12+01:00 kubevirt: isolate layer2 gateway reconciliation
-  - 77b4452f 2026-11-04T12:38:12+01:00 kubevirt: introduce default-network reconciliation entry point
+- machine-config-operator embedded-component 5466567f7df66ca2c1fabe51daeed83b2671897b to c0e76f2a7211bb58a4503e40fab57ac46cf6c097
+  - 5b60a51a 2026-12-01T17:25:59Z chore: update AMIs
+  - 2382028d 2026-11-30T12:03:29-05:00 Strip irreconcilable storage sections from OCL revert MC
 
-- ovn-kubernetes image-arm64 491202d25a680a2efc9a0fcd9b70465dca5ed4c1 to 78e64be90a5cec078105705fbddd28cc5b22d9c4
-  - 3cc23ea5 2026-11-13T13:33:37Z ovn: use a single advertisement snapshot per node sync
-  - ee4400f7 2026-11-13T10:38:59Z ovn: mark nodes for resync under the node handler lock on reconcile
-  - be923a5a 2026-11-12T13:47:22Z controller: test onDelete enqueues work for delete tombstones
-  - 1750075e 2026-11-06T08:48:17Z controller: handle delete tombstones in onDelete
-  - 9799a9a7 2026-11-04T12:38:12+01:00 kubevirt: refresh IPv4 gateways after default network migration
-  - d4fb8787 2026-11-04T12:38:12+01:00 kubevirt: isolate layer2 gateway reconciliation
-  - 77b4452f 2026-11-04T12:38:12+01:00 kubevirt: introduce default-network reconciliation entry point
+- operator-framework-olm embedded-component eb89a4bd91a1a10fe34a911f85afad98929f4805 to cf1d2a288ca3c3a2aa115f791092fab790d2fb37
+  - 3236e011 2026-12-02T10:00:37-06:00 regenerate vendor and manifests
+  - dccdf323 2026-12-02T09:58:52-06:00 [CARRY]: staging/*/go.mod: replace github.com/operator-framework/* => ./staging/*
+  - 2b149c9d 2026-12-02T09:55:02-06:00 cluster-scoped governing cluster role aggregation (#3974)
+  - 6ab6e1b8 2026-12-02T09:54:37-06:00 switch to map list for CEL enforcement (#542)
+  - 7e85bf1a 2026-12-02T09:53:10-06:00 chore: fine-grained role aggregation controls (#538)
+
+- service-ca-operator embedded-component e9622ba18c86bf24aceab0c19fdcb87339c14f44 to 6422f3784687093f3b31d8d31b58f0770fcd02d5
+  - 002c596 2026-08-24T17:53:30+02:00 UPSTREAM: <carry>: OCPBUGS-104175: Bump golang.org/x/net to v0.50.0-sec.3
+  - 9939b6a 2026-08-24T17:53:30+02:00 UPSTREAM: <drop>: OCPBUGS-104175: Bump golang.org/x/net to v0.50.0-sec.3
+
+- oc image-amd64 d0bf7cc5959bf8408912e5276f2ea9e269ede24d to 0f52fe2ca6e8d74f9070366ce79d52f547afc98c
+  - adcbad85 2026-11-30T17:11:47+05:30 Add sustaining fork for CVE-2026-116591 mitigation in release-4.21
+
+- ovn-kubernetes image-amd64 78e64be90a5cec078105705fbddd28cc5b22d9c4 to 91c4e30679e3ccfe78686bb7c21ae362ea65614a
+  - 14a44541 2026-11-23T06:31:27Z fix(egressip): fix node capacity pointer aliasing and recover failed CPICs
+  - 06538ccf 2026-11-10T10:42:32+01:00 OTE: Adapt to InfrastructureNetworkExclusions API
+  - 6a983fa9 2026-11-10T10:42:32+01:00 e2e: Implement InfrastructureNetworkExclusions API
+  - 8dd4f343 2026-11-10T10:42:20+01:00 OTE: Adapt to new GetProviderNodeSubnets deploymentconfig API
+  - 0bb46b1e 2026-11-10T10:39:28+01:00 e2e: use provider-aware subnets for primary IP allocation
+
+- service-ca-operator image-amd64 e9622ba18c86bf24aceab0c19fdcb87339c14f44 to 6422f3784687093f3b31d8d31b58f0770fcd02d5
+  - 002c596 2026-08-24T17:53:30+02:00 UPSTREAM: <carry>: OCPBUGS-104175: Bump golang.org/x/net to v0.50.0-sec.3
+  - 9939b6a 2026-08-24T17:53:30+02:00 UPSTREAM: <drop>: OCPBUGS-104175: Bump golang.org/x/net to v0.50.0-sec.3
+
+- oc image-arm64 d0bf7cc5959bf8408912e5276f2ea9e269ede24d to 0f52fe2ca6e8d74f9070366ce79d52f547afc98c
+  - adcbad85 2026-11-30T17:11:47+05:30 Add sustaining fork for CVE-2026-116591 mitigation in release-4.21
+
+- ovn-kubernetes image-arm64 78e64be90a5cec078105705fbddd28cc5b22d9c4 to 91c4e30679e3ccfe78686bb7c21ae362ea65614a
+  - 14a44541 2026-11-23T06:31:27Z fix(egressip): fix node capacity pointer aliasing and recover failed CPICs
+  - 06538ccf 2026-11-10T10:42:32+01:00 OTE: Adapt to InfrastructureNetworkExclusions API
+  - 6a983fa9 2026-11-10T10:42:32+01:00 e2e: Implement InfrastructureNetworkExclusions API
+  - 8dd4f343 2026-11-10T10:42:20+01:00 OTE: Adapt to new GetProviderNodeSubnets deploymentconfig API
+  - 0bb46b1e 2026-11-10T10:39:28+01:00 e2e: use provider-aware subnets for primary IP allocation
+
+- service-ca-operator image-arm64 e9622ba18c86bf24aceab0c19fdcb87339c14f44 to 6422f3784687093f3b31d8d31b58f0770fcd02d5
+  - 002c596 2026-08-24T17:53:30+02:00 UPSTREAM: <carry>: OCPBUGS-104175: Bump golang.org/x/net to v0.50.0-sec.3
+  - 9939b6a 2026-08-24T17:53:30+02:00 UPSTREAM: <drop>: OCPBUGS-104175: Bump golang.org/x/net to v0.50.0-sec.3
 
