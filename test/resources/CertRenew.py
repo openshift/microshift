@@ -32,6 +32,20 @@ GRACE_CONFIGMAPS = ("openshift-service-ca.crt", "extension-apiserver-authenticat
 
 _SCRIPT = os.path.abspath(__file__)
 
+# Remote path for the CLI copy on the target host. Robot runs on the CI
+# controller and drives the target over SSHLibrary, so a controller-side
+# path (observed as rc 2, file-not-found) cannot execute there. The
+# keywords upload the script before each invocation; `python3` needs no
+# exec bit, so a plain put_file is enough.
+_REMOTE_SCRIPT = "/tmp/cert_renew_checks.py"
+
+
+def _upload_script():
+    from robot.libraries.BuiltIn import BuiltIn
+
+    ssh = BuiltIn().get_library_instance("SSHLibrary")
+    ssh.put_file(_SCRIPT, _REMOTE_SCRIPT)
+
 
 def load_snapshot(path):
     """Load an identity snapshot written by Save Certificate Identity Snapshot.
@@ -208,7 +222,8 @@ def save_identity_snapshot(path):
     from libostree import remote_sudo_rc
     from robot.libraries.BuiltIn import BuiltIn
 
-    stdout, rc = remote_sudo_rc(f"python3 {_SCRIPT} snapshot {path}")
+    _upload_script()
+    stdout, rc = remote_sudo_rc(f"python3 {_REMOTE_SCRIPT} snapshot {path}")
     if rc != 0:
         BuiltIn().fail(
             f"Identity snapshot could not be written (rc {rc}): {stdout.strip()}"
@@ -227,8 +242,9 @@ def compare_identity_snapshots(before, after, ca_renewal="False"):
     from libostree import remote_sudo_rc
     from robot.libraries.BuiltIn import BuiltIn
 
+    _upload_script()
     stdout, rc = remote_sudo_rc(
-        f"python3 {_SCRIPT} compare {before} {after} {ca_renewal}"
+        f"python3 {_REMOTE_SCRIPT} compare {before} {after} {ca_renewal}"
     )
     if rc not in (0, 1):
         BuiltIn().fail(
@@ -256,9 +272,10 @@ def scan_old_ca_trust(old_ca_patterns, kubeconfig):
     from libostree import remote_sudo_rc
     from robot.libraries.BuiltIn import BuiltIn
 
+    _upload_script()
     stdout, rc = remote_sudo_rc(
         f"oc --kubeconfig {kubeconfig} get configmaps,secrets -A -o json"
-        f" | python3 {_SCRIPT} scan-old-ca {old_ca_patterns}"
+        f" | python3 {_REMOTE_SCRIPT} scan-old-ca {old_ca_patterns}"
     )
     if rc != 0:
         BuiltIn().fail(
