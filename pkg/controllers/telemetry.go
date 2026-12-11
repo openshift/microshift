@@ -141,8 +141,12 @@ func readPullSecret() (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("failed to read file: %v", err)
 	}
+	return parsePullSecret(data)
+}
+
+func parsePullSecret(data []byte) (string, error) {
 	var jsonData map[string]interface{}
-	err = json.Unmarshal(data, &jsonData)
+	err := json.Unmarshal(data, &jsonData)
 	if err != nil {
 		return "", fmt.Errorf("failed to unmarshal JSON: %v", err)
 	}

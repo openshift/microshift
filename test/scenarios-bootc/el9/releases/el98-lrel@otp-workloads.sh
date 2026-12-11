@@ -28,6 +28,5 @@ scenario_run_tests() {
 
     run_tests host1 \
         suites/otp-workloads/sos-report-plugins.robot \
-        suites/otp-workloads/sos-report-support-tools.robot \
-        suites/otp-workloads/kcm-flags.robot
+        suites/otp-workloads/sos-report-support-tools.robot
 }

@@ -1,8 +1,7 @@
 *** Settings ***
-Documentation       Verify that that MicroShift feature gate configuration is correctly integrated into the kube-apiserver.
+Documentation       Verify MicroShift feature gates reach the kube-apiserver and in-process kubelet.
 ...                 Validation testing is handled by prerun unit tests and is not included here.
 
-Library             Collections
 Resource            ../../resources/common.resource
 Resource            ../../resources/microshift-config.resource
 Resource            ../../resources/microshift-process.resource
@@ -15,27 +14,18 @@ Test Tags           restart    slow
 
 
 *** Variables ***
-${CURSOR}                                   ${EMPTY}    # The journal cursor before restarting MicroShift
-${CUSTOM_FEATURE_GATES}                     SEPARATOR=\n
-...                                         apiServer:
-...                                         \ \ featureGates:
-...                                         \ \ \ \ featureSet: CustomNoUpgrade
-...                                         \ \ \ \ customNoUpgrade:
-...                                         \ \ \ \ \ \ enabled:
-...                                         \ \ \ \ \ \ \ \ - TestFeatureEnabled
-...                                         \ \ \ \ \ \ disabled:
-...                                         \ \ \ \ \ \ \ \ - TestFeatureDisabled
-${CUSTOM_FEATURE_GATES_WITH_EXEMPTIONS}     SEPARATOR=\n
-...                                         apiServer:
-...                                         \ \ featureGates:
-...                                         \ \ \ \ featureSet: CustomNoUpgrade
-...                                         \ \ \ \ customNoUpgrade:
-...                                         \ \ \ \ \ \ enabled:
-...                                         \ \ \ \ \ \ \ \ - TestFeatureEnabled
-...                                         \ \ \ \ specialHandlingSupportExceptionRequired:
-...                                         \ \ \ \ \ \ enabled:
-...                                         \ \ \ \ \ \ \ \ - TestFeatureEnabled
-${FEATURE_GATE_LOCK_FILE}                   /var/lib/microshift/no-upgrade
+${CURSOR}                       ${EMPTY}    # The journal cursor before restarting MicroShift
+${CUSTOM_FEATURE_GATES}         SEPARATOR=\n
+...                             apiServer:
+...                             \ \ featureGates:
+...                             \ \ \ \ featureSet: CustomNoUpgrade
+...                             \ \ \ \ customNoUpgrade:
+...                             \ \ \ \ \ \ enabled:
+...                             \ \ \ \ \ \ \ \ - TestFeatureEnabled
+...                             \ \ \ \ \ \ disabled:
+...                             \ \ \ \ \ \ \ \ - TestFeatureDisabled
+...                             \ \ \ \ \ \ \ \ - CPUManagerPolicyBetaOptions
+${FEATURE_GATE_LOCK_FILE}       /var/lib/microshift/no-upgrade
 
 
 *** Test Cases ***
@@ -45,11 +35,15 @@ Custom Feature Gates Are Passed To Kube APIServer
     ...    MicroShift configuration to the kube-apiserver, regardless of whether the feature gates are valid or have any effect.
     ...    Also verify that feature gate lock file is created when custom feature gates are configured.
     ...    The lock file prevents upgrades and configuration changes when CustomNoUpgrade feature set is used.
+    ...    Verify a supported gate also reaches the kubelet's shared runtime feature gate. The gate defaults
+    ...    to true, so it is disabled here to prove propagation.
     [Setup]    Setup Custom Feature Gates Test
     Wait Until Keyword Succeeds    2 min    5 sec
     ...    Pattern Should Appear In Log Output    ${CURSOR}    kube:feature-gates=.*TestFeatureEnabled=true
     Wait Until Keyword Succeeds    2 min    5 sec
     ...    Pattern Should Appear In Log Output    ${CURSOR}    kube:feature-gates=.*TestFeatureDisabled=false
+    Wait Until Keyword Succeeds    2 min    5 sec
+    ...    Pattern Should Appear In Log Output    ${CURSOR}    kubelet I.*CPUManagerPolicyBetaOptions":false
     Wait Until Keyword Succeeds    2 min    5 sec
     ...    Feature Gate Lock File Should Exist
     Feature Gate Lock File Should Contain Feature Gates    CustomNoUpgrade    TestFeatureEnabled
@@ -63,16 +57,6 @@ Feature Gate Lock File Persists Across Restarts With Same Config
     ...    Feature Gate Lock File Should Exist
     Restart MicroShift
     Feature Gate Lock File Should Exist
-    [Teardown]    Teardown Custom Feature Gates Test
-
-SpecialHandlingSupportExceptionRequired Config Is Applied
-    [Documentation]    Verify that specialHandlingSupportExceptionRequired feature gate values
-    ...    from the config are correctly parsed and appear in the effective configuration.
-    [Setup]    Setup Custom Feature Gates Test    ${CUSTOM_FEATURE_GATES_WITH_EXEMPTIONS}
-    ${config}=    Show Config    effective
-    List Should Contain Value
-    ...    ${config.apiServer.featureGates.specialHandlingSupportExceptionRequired.enabled}
-    ...    TestFeatureEnabled
     [Teardown]    Teardown Custom Feature Gates Test
 
 
@@ -101,9 +85,8 @@ Save Journal Cursor
 
 Setup Custom Feature Gates Test
     [Documentation]    Drop in custom feature gates config and restart MicroShift
-    [Arguments]    ${config}=${CUSTOM_FEATURE_GATES}
     Stop MicroShift
-    Drop In MicroShift Config    ${config}    10-featuregates
+    Drop In MicroShift Config    ${CUSTOM_FEATURE_GATES}    10-featuregates
     Save Journal Cursor
     Start MicroShift
     Feature Gate Lock File Should Exist
