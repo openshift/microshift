@@ -8,6 +8,8 @@ import multiprocessing
 import os
 import platform
 import re
+import shlex
+import subprocess
 import sys
 import time
 import traceback
@@ -38,6 +40,7 @@ IBC_IMAGE = "ghcr.io/osbuild/image-builder-cli:latest"
 GOMPLATE = common.get_env_var('GOMPLATE')
 MIRROR_REGISTRY = common.get_env_var('MIRROR_REGISTRY_URL')
 FORCE_REBUILD = False
+YMINUS2_RPM_VERSION_LABEL = "io.openshift.microshift.rpm-version"
 
 
 def cleanup_atexit(dry_run):
@@ -275,6 +278,9 @@ def process_containerfile(groupdir, containerfile, dry_run):
 
     common.print_msg(f"Processing {containerfile} with logs in {cf_logfile}")
     start_process_container = time.time()
+    expected_rpm_version = None
+    if cf_outname == "rhel98-bootc-yminus2":
+        expected_rpm_version = YMINUS2_RELEASE_VERSION
 
     def should_skip(image, cached):
         # Forcing the rebuild if needed
@@ -290,24 +296,34 @@ def process_containerfile(groupdir, containerfile, dry_run):
         # Redirect the output to the log file
         with open(cf_logfile, 'w') as logfile:
             is_cached = False
-            # Check if the container image exists in the mirror registry and skip
-            # the subsequent build command if the image has already been cached.
-            #
-            # Note: No retries. Failure to inspect the image is ignored.
-            try:
-                inspect_args = [
-                    "sudo", "skopeo", "inspect",
-                    "--authfile", PULL_SECRET,
-                    f"docker://{MIRROR_REGISTRY}/{cf_outname}",
-                    "&>/dev/null"
-                ]
-                start = time.time()
-                common.run_command_in_shell(inspect_args, dry_run, logfile, logfile)
-                common.record_junit(cf_path, "inspect-image", "OK", start)
+            inspect_args = ["sudo", "skopeo", "inspect", "--authfile", PULL_SECRET]
+            if expected_rpm_version is not None:
+                inspect_args.extend([
+                    "--no-tags", "--format", shlex.quote(f'{{{{ index .Labels "{YMINUS2_RPM_VERSION_LABEL}" }}}}')
+                ])
+            inspect_args.append(f"docker://{MIRROR_REGISTRY}/{cf_outname}")
 
+            # An unavailable image is a cache miss. The mutable Y-2 tag also
+            # needs to match the resolved RPM version and release.
+            start = time.time()
+            try:
+                cached_rpm_version = common.run_command_in_shell(
+                    inspect_args, dry_run,
+                    stdout=subprocess.PIPE if expected_rpm_version is not None else subprocess.DEVNULL,
+                    stderr=logfile,
+                )
+            except subprocess.CalledProcessError:
+                pass
+            else:
+                common.record_junit(cf_path, "inspect-image", "OK", start)
                 is_cached = True
-            except Exception:
-                None
+                if expected_rpm_version is not None and not dry_run:
+                    is_cached = bool(expected_rpm_version) and cached_rpm_version == expected_rpm_version
+                    if not is_cached:
+                        common.print_msg(
+                            f"Rebuilding '{cf_outname}': cached RPM version is "
+                            f"'{cached_rpm_version or 'missing'}', expected '{expected_rpm_version}'"
+                        )
 
             # Check if the target artifact exists
             if should_skip(cf_outname, is_cached):
