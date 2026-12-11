@@ -14,7 +14,7 @@
     {
       "SPDXID": "SPDXRef-Package-AES",
       "name": "AES",
-      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"block-cipher\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"keygen\"]},\"oid\":\"2.16.840.1.101.3.4.1\"}",
+      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"block-cipher\",\"algorithmFamily\":\"AES\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"keygen\"]}}",
       "description": "Converted CBOM component from CycloneDX to SPDX",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false
@@ -22,7 +22,7 @@
     {
       "SPDXID": "SPDXRef-Package-AES-GCM",
       "name": "AES-GCM",
-      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"ae\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"mode\":\"gcm\"},\"oid\":\"2.16.840.1.101.3.4.1\"}",
+      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"ae\",\"algorithmFamily\":\"AES\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"mode\":\"gcm\"}}",
       "description": "Converted CBOM component from CycloneDX to SPDX",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false
@@ -30,7 +30,7 @@
     {
       "SPDXID": "SPDXRef-Package-Blowfish",
       "name": "Blowfish",
-      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"block-cipher\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"encrypt\",\"keygen\"]}}",
+      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"block-cipher\",\"algorithmFamily\":\"Blowfish\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"encrypt\",\"keygen\"]}}",
       "description": "Converted CBOM component from CycloneDX to SPDX",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false
@@ -38,7 +38,7 @@
     {
       "SPDXID": "SPDXRef-Package-CSHAKE128",
       "name": "CSHAKE128",
-      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"xof\",\"parameterSetIdentifier\":\"128\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"digest\"]},\"oid\":\"2.16.840.1.101.3.4.2\"}",
+      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"xof\",\"parameterSetIdentifier\":\"128\",\"algorithmFamily\":\"SHA-3\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"digest\"]}}",
       "description": "Converted CBOM component from CycloneDX to SPDX",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false
@@ -46,15 +46,23 @@
     {
       "SPDXID": "SPDXRef-Package-CSHAKE256",
       "name": "CSHAKE256",
-      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"xof\",\"parameterSetIdentifier\":\"256\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"digest\"]},\"oid\":\"2.16.840.1.101.3.4.2\"}",
+      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"xof\",\"parameterSetIdentifier\":\"256\",\"algorithmFamily\":\"SHA-3\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"digest\"]}}",
       "description": "Converted CBOM component from CycloneDX to SPDX",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false
     },
     {
-      "SPDXID": "SPDXRef-Package-ECDH-",
-      "name": "ECDH-",
-      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"key-agree\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"keygen\"]},\"oid\":\"1.2.840.10045.2.1\"}",
+      "SPDXID": "SPDXRef-Package-CSPRNG",
+      "name": "CSPRNG",
+      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"drbg\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"generate\"]}}",
+      "description": "Converted CBOM component from CycloneDX to SPDX",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false
+    },
+    {
+      "SPDXID": "SPDXRef-Package-ECDH",
+      "name": "ECDH",
+      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"key-agree\",\"algorithmFamily\":\"ECDH\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"keygen\"]}}",
       "description": "Converted CBOM component from CycloneDX to SPDX",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false
@@ -62,7 +70,7 @@
     {
       "SPDXID": "SPDXRef-Package-ECDSA",
       "name": "ECDSA",
-      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"signature\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"verify\",\"sign\"]},\"oid\":\"1.2.840.10045.2.1\"}",
+      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"signature\",\"algorithmFamily\":\"ECDSA\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"verify\",\"sign\"]}}",
       "description": "Converted CBOM component from CycloneDX to SPDX",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false
@@ -70,7 +78,7 @@
     {
       "SPDXID": "SPDXRef-Package-ECDSA-P256",
       "name": "ECDSA-P256",
-      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"signature\",\"parameterSetIdentifier\":\"256\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"keygen\"]},\"oid\":\"1.2.840.10045.2.1\"}",
+      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"signature\",\"parameterSetIdentifier\":\"256\",\"algorithmFamily\":\"ECDSA\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"keygen\"]}}",
       "description": "Converted CBOM component from CycloneDX to SPDX",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false
@@ -78,7 +86,7 @@
     {
       "SPDXID": "SPDXRef-Package-ECDSA-P384",
       "name": "ECDSA-P384",
-      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"signature\",\"parameterSetIdentifier\":\"384\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"keygen\"]},\"oid\":\"1.2.840.10045.2.1\"}",
+      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"signature\",\"parameterSetIdentifier\":\"384\",\"algorithmFamily\":\"ECDSA\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"keygen\"]}}",
       "description": "Converted CBOM component from CycloneDX to SPDX",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false
@@ -86,7 +94,7 @@
     {
       "SPDXID": "SPDXRef-Package-ECDSA-P521",
       "name": "ECDSA-P521",
-      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"signature\",\"parameterSetIdentifier\":\"521\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"keygen\"]},\"oid\":\"1.2.840.10045.2.1\"}",
+      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"signature\",\"parameterSetIdentifier\":\"521\",\"algorithmFamily\":\"ECDSA\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"keygen\"]}}",
       "description": "Converted CBOM component from CycloneDX to SPDX",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false
@@ -94,15 +102,15 @@
     {
       "SPDXID": "SPDXRef-Package-Ed25519",
       "name": "Ed25519",
-      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"signature\",\"parameterSetIdentifier\":\"Ed25519\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"verify\",\"keygen\",\"sign\"]},\"oid\":\"1.3.101.112\"}",
+      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"signature\",\"parameterSetIdentifier\":\"Ed25519\",\"algorithmFamily\":\"EdDSA\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"verify\",\"keygen\",\"sign\"]},\"oid\":\"1.3.101.112\"}",
       "description": "Converted CBOM component from CycloneDX to SPDX",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false
     },
     {
-      "SPDXID": "SPDXRef-Package-HKDF-",
-      "name": "HKDF-",
-      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"kdf\",\"parameterSetIdentifier\":\"HKDF-\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"keyderive\"]}}",
+      "SPDXID": "SPDXRef-Package-HKDF",
+      "name": "HKDF",
+      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"kdf\",\"algorithmFamily\":\"HKDF\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"keyderive\"]}}",
       "description": "Converted CBOM component from CycloneDX to SPDX",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false
@@ -110,15 +118,7 @@
     {
       "SPDXID": "SPDXRef-Package-HMAC",
       "name": "HMAC",
-      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"mac\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"tag\"]},\"oid\":\"1.2.840.113549.2\"}",
-      "description": "Converted CBOM component from CycloneDX to SPDX",
-      "downloadLocation": "NOASSERTION",
-      "filesAnalyzed": false
-    },
-    {
-      "SPDXID": "SPDXRef-Package-HMAC-",
-      "name": "HMAC-",
-      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"mac\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"tag\"]},\"oid\":\"1.2.840.113549.2\"}",
+      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"mac\",\"algorithmFamily\":\"HMAC\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"tag\"]}}",
       "description": "Converted CBOM component from CycloneDX to SPDX",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false
@@ -126,7 +126,7 @@
     {
       "SPDXID": "SPDXRef-Package-HMAC-md5",
       "name": "HMAC-md5",
-      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"mac\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"tag\"]},\"oid\":\"1.2.840.113549.2.6\"}",
+      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"mac\",\"algorithmFamily\":\"HMAC\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"tag\"]}}",
       "description": "Converted CBOM component from CycloneDX to SPDX",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false
@@ -134,7 +134,7 @@
     {
       "SPDXID": "SPDXRef-Package-HMAC-sha1",
       "name": "HMAC-sha1",
-      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"mac\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"tag\"]},\"oid\":\"1.2.840.113549.2.7\"}",
+      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"mac\",\"algorithmFamily\":\"HMAC\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"tag\"]},\"oid\":\"1.2.840.113549.2.7\"}",
       "description": "Converted CBOM component from CycloneDX to SPDX",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false
@@ -142,7 +142,7 @@
     {
       "SPDXID": "SPDXRef-Package-HMAC-sha256",
       "name": "HMAC-sha256",
-      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"mac\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"tag\"]},\"oid\":\"1.2.840.113549.2.9\"}",
+      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"mac\",\"algorithmFamily\":\"HMAC\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"tag\"]},\"oid\":\"1.2.840.113549.2.9\"}",
       "description": "Converted CBOM component from CycloneDX to SPDX",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false
@@ -150,7 +150,7 @@
     {
       "SPDXID": "SPDXRef-Package-HMAC-sha512",
       "name": "HMAC-sha512",
-      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"mac\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"tag\"]},\"oid\":\"1.2.840.113549.2.11\"}",
+      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"mac\",\"algorithmFamily\":\"HMAC\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"tag\"]},\"oid\":\"1.2.840.113549.2.11\"}",
       "description": "Converted CBOM component from CycloneDX to SPDX",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false
@@ -158,7 +158,7 @@
     {
       "SPDXID": "SPDXRef-Package-HSalsa20",
       "name": "HSalsa20",
-      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"hash\",\"parameterSetIdentifier\":\"256\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"digest\"]}}",
+      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"hash\",\"parameterSetIdentifier\":\"256\",\"algorithmFamily\":\"Salsa20\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"digest\"]}}",
       "description": "Converted CBOM component from CycloneDX to SPDX",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false
@@ -166,7 +166,7 @@
     {
       "SPDXID": "SPDXRef-Package-Keccak-256",
       "name": "Keccak-256",
-      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"hash\",\"parameterSetIdentifier\":\"256\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"digest\"]},\"oid\":\"2.16.840.1.101.3.4.2\"}",
+      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"hash\",\"parameterSetIdentifier\":\"256\",\"algorithmFamily\":\"SHA-3\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"digest\"]}}",
       "description": "Converted CBOM component from CycloneDX to SPDX",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false
@@ -174,7 +174,7 @@
     {
       "SPDXID": "SPDXRef-Package-MD4",
       "name": "MD4",
-      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"hash\",\"parameterSetIdentifier\":\"128\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"digest\"]},\"oid\":\"1.2.840.113549.2.4\"}",
+      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"hash\",\"parameterSetIdentifier\":\"128\",\"algorithmFamily\":\"MD4\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"digest\"]},\"oid\":\"1.2.840.113549.2.4\"}",
       "description": "Converted CBOM component from CycloneDX to SPDX",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false
@@ -182,15 +182,63 @@
     {
       "SPDXID": "SPDXRef-Package-MD5",
       "name": "MD5",
-      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"hash\",\"parameterSetIdentifier\":\"128\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"digest\"]},\"oid\":\"1.2.840.113549.2.5\"}",
+      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"hash\",\"parameterSetIdentifier\":\"128\",\"algorithmFamily\":\"MD5\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"digest\"]},\"oid\":\"1.2.840.113549.2.5\"}",
       "description": "Converted CBOM component from CycloneDX to SPDX",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false
     },
     {
-      "SPDXID": "SPDXRef-Package-PBKDF2---",
-      "name": "PBKDF2---",
-      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"kdf\",\"parameterSetIdentifier\":\"-\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"keyderive\"]},\"oid\":\"1.2.840.113549.1.5.12\"}",
+      "SPDXID": "SPDXRef-Package-OTR",
+      "name": "OTR",
+      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"signature\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"sign\",\"verify\",\"keygen\"]}}",
+      "description": "Converted CBOM component from CycloneDX to SPDX",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false
+    },
+    {
+      "SPDXID": "SPDXRef-Package-PBKDF2",
+      "name": "PBKDF2",
+      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"kdf\",\"algorithmFamily\":\"PBKDF2\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"keyderive\"]},\"oid\":\"1.2.840.113549.1.5.12\"}",
+      "description": "Converted CBOM component from CycloneDX to SPDX",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false
+    },
+    {
+      "SPDXID": "SPDXRef-Package-RSA",
+      "name": "RSA",
+      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"pke\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"verify\",\"sign\",\"keygen\"]}}",
+      "description": "Converted CBOM component from CycloneDX to SPDX",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false
+    },
+    {
+      "SPDXID": "SPDXRef-Package-RSA-OAEP-sha1",
+      "name": "RSA-OAEP-sha1",
+      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"pke\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"encrypt\",\"decrypt\"]}}",
+      "description": "Converted CBOM component from CycloneDX to SPDX",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false
+    },
+    {
+      "SPDXID": "SPDXRef-Package-RSA-OAEP-sha256",
+      "name": "RSA-OAEP-sha256",
+      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"pke\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"encrypt\",\"decrypt\"]}}",
+      "description": "Converted CBOM component from CycloneDX to SPDX",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false
+    },
+    {
+      "SPDXID": "SPDXRef-Package-RSA-PKCS1v15",
+      "name": "RSA-PKCS1v15",
+      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"pke\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"encrypt\",\"decrypt\"]}}",
+      "description": "Converted CBOM component from CycloneDX to SPDX",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false
+    },
+    {
+      "SPDXID": "SPDXRef-Package-RSA-PSS-SHA256",
+      "name": "RSA-PSS-SHA256",
+      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"signature\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\"}}",
       "description": "Converted CBOM component from CycloneDX to SPDX",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false
@@ -198,7 +246,7 @@
     {
       "SPDXID": "SPDXRef-Package-SHA-1",
       "name": "SHA-1",
-      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"hash\",\"parameterSetIdentifier\":\"160\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"digest\"]},\"oid\":\"1.3.14.3.2.26\"}",
+      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"hash\",\"parameterSetIdentifier\":\"160\",\"algorithmFamily\":\"SHA-1\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"digest\"]},\"oid\":\"1.3.14.3.2.26\"}",
       "description": "Converted CBOM component from CycloneDX to SPDX",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false
@@ -206,7 +254,7 @@
     {
       "SPDXID": "SPDXRef-Package-SHA-224",
       "name": "SHA-224",
-      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"hash\",\"parameterSetIdentifier\":\"224\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"digest\"]},\"oid\":\"2.16.840.1.101.3.4.2.4\"}",
+      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"hash\",\"parameterSetIdentifier\":\"224\",\"algorithmFamily\":\"SHA-2\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"digest\"]},\"oid\":\"2.16.840.1.101.3.4.2.4\"}",
       "description": "Converted CBOM component from CycloneDX to SPDX",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false
@@ -214,7 +262,7 @@
     {
       "SPDXID": "SPDXRef-Package-SHA-256",
       "name": "SHA-256",
-      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"hash\",\"parameterSetIdentifier\":\"256\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"digest\"]},\"oid\":\"2.16.840.1.101.3.4.2.1\"}",
+      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"hash\",\"parameterSetIdentifier\":\"256\",\"algorithmFamily\":\"SHA-2\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"digest\"]},\"oid\":\"2.16.840.1.101.3.4.2.1\"}",
       "description": "Converted CBOM component from CycloneDX to SPDX",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false
@@ -222,7 +270,7 @@
     {
       "SPDXID": "SPDXRef-Package-SHA-3-224",
       "name": "SHA-3-224",
-      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"hash\",\"parameterSetIdentifier\":\"224\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"digest\"]},\"oid\":\"2.16.840.1.101.3.4.2\"}",
+      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"hash\",\"parameterSetIdentifier\":\"224\",\"algorithmFamily\":\"SHA-3\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"digest\"]},\"oid\":\"2.16.840.1.101.3.4.2.7\"}",
       "description": "Converted CBOM component from CycloneDX to SPDX",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false
@@ -230,7 +278,7 @@
     {
       "SPDXID": "SPDXRef-Package-SHA-3-256",
       "name": "SHA-3-256",
-      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"hash\",\"parameterSetIdentifier\":\"256\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"digest\"]},\"oid\":\"2.16.840.1.101.3.4.2\"}",
+      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"hash\",\"parameterSetIdentifier\":\"256\",\"algorithmFamily\":\"SHA-3\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"digest\"]},\"oid\":\"2.16.840.1.101.3.4.2.8\"}",
       "description": "Converted CBOM component from CycloneDX to SPDX",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false
@@ -238,7 +286,7 @@
     {
       "SPDXID": "SPDXRef-Package-SHA-3-384",
       "name": "SHA-3-384",
-      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"hash\",\"parameterSetIdentifier\":\"384\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"digest\"]},\"oid\":\"2.16.840.1.101.3.4.2\"}",
+      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"hash\",\"parameterSetIdentifier\":\"384\",\"algorithmFamily\":\"SHA-3\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"digest\"]},\"oid\":\"2.16.840.1.101.3.4.2.9\"}",
       "description": "Converted CBOM component from CycloneDX to SPDX",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false
@@ -246,7 +294,7 @@
     {
       "SPDXID": "SPDXRef-Package-SHA-3-512",
       "name": "SHA-3-512",
-      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"hash\",\"parameterSetIdentifier\":\"512\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"digest\"]},\"oid\":\"2.16.840.1.101.3.4.2\"}",
+      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"hash\",\"parameterSetIdentifier\":\"512\",\"algorithmFamily\":\"SHA-3\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"digest\"]},\"oid\":\"2.16.840.1.101.3.4.2.10\"}",
       "description": "Converted CBOM component from CycloneDX to SPDX",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false
@@ -254,7 +302,7 @@
     {
       "SPDXID": "SPDXRef-Package-SHA-384",
       "name": "SHA-384",
-      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"hash\",\"parameterSetIdentifier\":\"384\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"digest\"]},\"oid\":\"2.16.840.1.101.3.4.2.2\"}",
+      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"hash\",\"parameterSetIdentifier\":\"384\",\"algorithmFamily\":\"SHA-2\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"digest\"]},\"oid\":\"2.16.840.1.101.3.4.2.2\"}",
       "description": "Converted CBOM component from CycloneDX to SPDX",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false
@@ -262,7 +310,7 @@
     {
       "SPDXID": "SPDXRef-Package-SHA-512",
       "name": "SHA-512",
-      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"hash\",\"parameterSetIdentifier\":\"512\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"digest\"]},\"oid\":\"2.16.840.1.101.3.4.2.3\"}",
+      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"hash\",\"parameterSetIdentifier\":\"512\",\"algorithmFamily\":\"SHA-2\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"digest\"]},\"oid\":\"2.16.840.1.101.3.4.2.3\"}",
       "description": "Converted CBOM component from CycloneDX to SPDX",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false
@@ -270,7 +318,7 @@
     {
       "SPDXID": "SPDXRef-Package-SHA-512-256",
       "name": "SHA-512/256",
-      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"hash\",\"parameterSetIdentifier\":\"256\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"digest\"]},\"oid\":\"2.16.840.1.101.3.4.2\"}",
+      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"hash\",\"parameterSetIdentifier\":\"256\",\"algorithmFamily\":\"SHA-2\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"digest\"]},\"oid\":\"2.16.840.1.101.3.4.2.6\"}",
       "description": "Converted CBOM component from CycloneDX to SPDX",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false
@@ -278,7 +326,7 @@
     {
       "SPDXID": "SPDXRef-Package-SHAKE128",
       "name": "SHAKE128",
-      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"xof\",\"parameterSetIdentifier\":\"128\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"digest\"]},\"oid\":\"2.16.840.1.101.3.4.2.11\"}",
+      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"xof\",\"parameterSetIdentifier\":\"128\",\"algorithmFamily\":\"SHA-3\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"digest\"]}}",
       "description": "Converted CBOM component from CycloneDX to SPDX",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false
@@ -286,7 +334,7 @@
     {
       "SPDXID": "SPDXRef-Package-SHAKE256",
       "name": "SHAKE256",
-      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"xof\",\"parameterSetIdentifier\":\"256\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"digest\"]},\"oid\":\"2.16.840.1.101.3.4.2.12\"}",
+      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"xof\",\"parameterSetIdentifier\":\"256\",\"algorithmFamily\":\"SHA-3\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"digest\"]}}",
       "description": "Converted CBOM component from CycloneDX to SPDX",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false
@@ -294,7 +342,7 @@
     {
       "SPDXID": "SPDXRef-Package-Salsa20",
       "name": "Salsa20",
-      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"stream-cipher\",\"parameterSetIdentifier\":\"256\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\"}}",
+      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"stream-cipher\",\"parameterSetIdentifier\":\"256\",\"algorithmFamily\":\"Salsa20\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\"}}",
       "description": "Converted CBOM component from CycloneDX to SPDX",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false
@@ -302,7 +350,7 @@
     {
       "SPDXID": "SPDXRef-Package-XSalsa20-Poly1305",
       "name": "XSalsa20-Poly1305",
-      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"ae\",\"parameterSetIdentifier\":\"256\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"encrypt\"]}}",
+      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"ae\",\"parameterSetIdentifier\":\"256\",\"algorithmFamily\":\"Salsa20\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"encrypt\"]}}",
       "description": "Converted CBOM component from CycloneDX to SPDX",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false
@@ -310,7 +358,7 @@
     {
       "SPDXID": "SPDXRef-Package-bcrypt",
       "name": "bcrypt",
-      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"kdf\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"verify\",\"keyderive\"]}}",
+      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"kdf\",\"algorithmFamily\":\"bcrypt\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\",\"cryptoFunctions\":[\"verify\",\"keyderive\"]}}",
       "description": "Converted CBOM component from CycloneDX to SPDX",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false
@@ -724,6 +772,22 @@
       "filesAnalyzed": false
     },
     {
+      "SPDXID": "SPDXRef-Package-certificate-124-130--X.509-algorithmPrimitive-other-api-crypto.MakeSelfSignedCA-certificateFileExtension-pem-certificateIsCA-true-certificateIssuerName-s.signerName-certificateKeyUsage--keyCertSign-digitalSignature-keyEncipherment--certificateNotValidAfter-current-time-plus-lifetime-certificateNotValidBefore-current-time-certificatePublicKeyAlgorithm-RSA-certificatePublicKeySize-2048-certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--certificateSubjectName-s.signerName-library-openshift-library-go",
+      "name": "certificate:124:130::X.509:algorithmPrimitive=other:api=crypto.MakeSelfSignedCA:certificateFileExtension=pem:certificateIsCA=true:certificateIssuerName=s.signerName:certificateKeyUsage=[keyCertSign digitalSignature keyEncipherment]:certificateNotValidAfter=current_time_plus_lifetime:certificateNotValidBefore=current_time:certificatePublicKeyAlgorithm=RSA:certificatePublicKeySize=2048:certificateSignatureAlgorithm=SHA256WithRSA:certificateState=[active]:certificateSubjectName=s.signerName:library=openshift/library-go",
+      "comment": "{\"assetType\":\"certificate\",\"certificateProperties\":{\"certificateFormat\":\"X.509\"}}",
+      "description": "Converted CBOM component from CycloneDX to SPDX",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false
+    },
+    {
+      "SPDXID": "SPDXRef-Package-certificate-124-130--X.509-algorithmPrimitive-other-api-crypto.MakeSelfSignedCA-certificateIsCA-true-certificatePublicKeySize-2048-certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--library-openshift-library-go",
+      "name": "certificate:124:130::X.509:algorithmPrimitive=other:api=crypto.MakeSelfSignedCA:certificateIsCA=true:certificatePublicKeySize=2048:certificateSignatureAlgorithm=SHA256WithRSA:certificateState=[active]:library=openshift/library-go",
+      "comment": "{\"assetType\":\"certificate\",\"certificateProperties\":{\"certificateFormat\":\"X.509\"}}",
+      "description": "Converted CBOM component from CycloneDX to SPDX",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false
+    },
+    {
       "SPDXID": "SPDXRef-Package-certificate-125-125-algorithmPrimitive-other-api-x509.ParseCertificates-cryptoFunction-other-findingType-certificate-handling-library-crypto-x509-materialSource-loaded-operation-other",
       "name": "certificate:125:125:algorithmPrimitive=other:api=x509.ParseCertificates:cryptoFunction=other:findingType=certificate_handling:library=crypto/x509:materialSource=loaded:operation=other",
       "comment": "{\"assetType\":\"certificate\",\"certificateProperties\":{}}",
@@ -812,6 +876,38 @@
       "filesAnalyzed": false
     },
     {
+      "SPDXID": "SPDXRef-Package-certificate-132-132--X.509-algorithmPrimitive-other-api-crypto.MakeSelfSignedCA-certificateIsCA-true-certificatePublicKeySize-2048-certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--library-openshift-library-go",
+      "name": "certificate:132:132::X.509:algorithmPrimitive=other:api=crypto.MakeSelfSignedCA:certificateIsCA=true:certificatePublicKeySize=2048:certificateSignatureAlgorithm=SHA256WithRSA:certificateState=[active]:library=openshift/library-go",
+      "comment": "{\"assetType\":\"certificate\",\"certificateProperties\":{\"certificateFormat\":\"X.509\"}}",
+      "description": "Converted CBOM component from CycloneDX to SPDX",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false
+    },
+    {
+      "SPDXID": "SPDXRef-Package-certificate-133-133--X.509-algorithmPrimitive-other-api-crypto.MakeSelfSignedCA-certificateIsCA-true-certificatePublicKeySize-2048-certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--library-openshift-library-go",
+      "name": "certificate:133:133::X.509:algorithmPrimitive=other:api=crypto.MakeSelfSignedCA:certificateIsCA=true:certificatePublicKeySize=2048:certificateSignatureAlgorithm=SHA256WithRSA:certificateState=[active]:library=openshift/library-go",
+      "comment": "{\"assetType\":\"certificate\",\"certificateProperties\":{\"certificateFormat\":\"X.509\"}}",
+      "description": "Converted CBOM component from CycloneDX to SPDX",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false
+    },
+    {
+      "SPDXID": "SPDXRef-Package-certificate-136-136--X.509-algorithmPrimitive-other-api-crypto.MakeSelfSignedCA-certificateIsCA-true-certificatePublicKeySize-2048-certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--library-openshift-library-go",
+      "name": "certificate:136:136::X.509:algorithmPrimitive=other:api=crypto.MakeSelfSignedCA:certificateIsCA=true:certificatePublicKeySize=2048:certificateSignatureAlgorithm=SHA256WithRSA:certificateState=[active]:library=openshift/library-go",
+      "comment": "{\"assetType\":\"certificate\",\"certificateProperties\":{\"certificateFormat\":\"X.509\"}}",
+      "description": "Converted CBOM component from CycloneDX to SPDX",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false
+    },
+    {
+      "SPDXID": "SPDXRef-Package-certificate-137-137--X.509-algorithmPrimitive-other-api-crypto.MakeSelfSignedCA-certificateIsCA-true-certificatePublicKeySize-2048-certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--library-openshift-library-go",
+      "name": "certificate:137:137::X.509:algorithmPrimitive=other:api=crypto.MakeSelfSignedCA:certificateIsCA=true:certificatePublicKeySize=2048:certificateSignatureAlgorithm=SHA256WithRSA:certificateState=[active]:library=openshift/library-go",
+      "comment": "{\"assetType\":\"certificate\",\"certificateProperties\":{\"certificateFormat\":\"X.509\"}}",
+      "description": "Converted CBOM component from CycloneDX to SPDX",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false
+    },
+    {
       "SPDXID": "SPDXRef-Package-certificate-138-138-algorithmPrimitive-other-api-tls.LoadX509KeyPair-cryptoFunction-other-findingType-certificate-handling-library-crypto-tls-materialSource-loaded-operation-other",
       "name": "certificate:138:138:algorithmPrimitive=other:api=tls.LoadX509KeyPair:cryptoFunction=other:findingType=certificate_handling:library=crypto/tls:materialSource=loaded:operation=other",
       "comment": "{\"assetType\":\"certificate\",\"certificateProperties\":{}}",
@@ -820,6 +916,14 @@
       "filesAnalyzed": false
     },
     {
+      "SPDXID": "SPDXRef-Package-certificate-139-139--X.509-algorithmPrimitive-other-api-crypto.MakeSelfSignedCA-certificateIsCA-true-certificatePublicKeySize-2048-certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--library-openshift-library-go",
+      "name": "certificate:139:139::X.509:algorithmPrimitive=other:api=crypto.MakeSelfSignedCA:certificateIsCA=true:certificatePublicKeySize=2048:certificateSignatureAlgorithm=SHA256WithRSA:certificateState=[active]:library=openshift/library-go",
+      "comment": "{\"assetType\":\"certificate\",\"certificateProperties\":{\"certificateFormat\":\"X.509\"}}",
+      "description": "Converted CBOM component from CycloneDX to SPDX",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false
+    },
+    {
       "SPDXID": "SPDXRef-Package-certificate-140-140-algorithmPrimitive-other-api-tls.LoadX509KeyPair-cryptoFunction-other-findingType-certificate-handling-library-crypto-tls-materialSource-loaded-operation-other",
       "name": "certificate:140:140:algorithmPrimitive=other:api=tls.LoadX509KeyPair:cryptoFunction=other:findingType=certificate_handling:library=crypto/tls:materialSource=loaded:operation=other",
       "comment": "{\"assetType\":\"certificate\",\"certificateProperties\":{}}",
@@ -863,6 +967,38 @@
       "SPDXID": "SPDXRef-Package-certificate-143-143-algorithmPrimitive-other-api-tls.LoadX509KeyPair-cryptoFunction-other-findingType-certificate-handling-library-crypto-tls-materialSource-loaded-operation-other",
       "name": "certificate:143:143:algorithmPrimitive=other:api=tls.LoadX509KeyPair:cryptoFunction=other:findingType=certificate_handling:library=crypto/tls:materialSource=loaded:operation=other",
       "comment": "{\"assetType\":\"certificate\",\"certificateProperties\":{}}",
+      "description": "Converted CBOM component from CycloneDX to SPDX",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false
+    },
+    {
+      "SPDXID": "SPDXRef-Package-certificate-149-155--X.509-algorithmPrimitive-other-api-crypto.MakeAndWriteSubCA-certificateFileExtension-pem-certificateIsCA-true-certificateIsIntermediateCA-true-certificateKeyUsage--keyCertSign-digitalSignature-keyEncipherment--certificateNotValidAfter-current-time-plus-lifetime-certificateNotValidBefore-current-time-certificatePublicKeyAlgorithm-RSA-certificatePublicKeySize-2048-certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--certificateSubjectName-subCA.signerName-library-openshift-library-go",
+      "name": "certificate:149:155::X.509:algorithmPrimitive=other:api=crypto.MakeAndWriteSubCA:certificateFileExtension=pem:certificateIsCA=true:certificateIsIntermediateCA=true:certificateKeyUsage=[keyCertSign digitalSignature keyEncipherment]:certificateNotValidAfter=current_time_plus_lifetime:certificateNotValidBefore=current_time:certificatePublicKeyAlgorithm=RSA:certificatePublicKeySize=2048:certificateSignatureAlgorithm=SHA256WithRSA:certificateState=[active]:certificateSubjectName=subCA.signerName:library=openshift/library-go",
+      "comment": "{\"assetType\":\"certificate\",\"certificateProperties\":{\"certificateFormat\":\"X.509\"}}",
+      "description": "Converted CBOM component from CycloneDX to SPDX",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false
+    },
+    {
+      "SPDXID": "SPDXRef-Package-certificate-149-155--X.509-algorithmPrimitive-other-api-crypto.MakeAndWriteSubCA-certificateIsCA-true-certificateIsIntermediateCA-true-certificatePublicKeySize-2048-certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--library-openshift-library-go",
+      "name": "certificate:149:155::X.509:algorithmPrimitive=other:api=crypto.MakeAndWriteSubCA:certificateIsCA=true:certificateIsIntermediateCA=true:certificatePublicKeySize=2048:certificateSignatureAlgorithm=SHA256WithRSA:certificateState=[active]:library=openshift/library-go",
+      "comment": "{\"assetType\":\"certificate\",\"certificateProperties\":{\"certificateFormat\":\"X.509\"}}",
+      "description": "Converted CBOM component from CycloneDX to SPDX",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false
+    },
+    {
+      "SPDXID": "SPDXRef-Package-certificate-155-155--X.509-algorithmPrimitive-other-api-crypto.MakeAndWriteSubCA-certificateIsCA-true-certificateIsIntermediateCA-true-certificatePublicKeySize-2048-certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--library-openshift-library-go",
+      "name": "certificate:155:155::X.509:algorithmPrimitive=other:api=crypto.MakeAndWriteSubCA:certificateIsCA=true:certificateIsIntermediateCA=true:certificatePublicKeySize=2048:certificateSignatureAlgorithm=SHA256WithRSA:certificateState=[active]:library=openshift/library-go",
+      "comment": "{\"assetType\":\"certificate\",\"certificateProperties\":{\"certificateFormat\":\"X.509\"}}",
+      "description": "Converted CBOM component from CycloneDX to SPDX",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false
+    },
+    {
+      "SPDXID": "SPDXRef-Package-certificate-156-156--X.509-algorithmPrimitive-other-api-crypto.MakeAndWriteSubCA-certificateIsCA-true-certificateIsIntermediateCA-true-certificatePublicKeySize-2048-certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--library-openshift-library-go",
+      "name": "certificate:156:156::X.509:algorithmPrimitive=other:api=crypto.MakeAndWriteSubCA:certificateIsCA=true:certificateIsIntermediateCA=true:certificatePublicKeySize=2048:certificateSignatureAlgorithm=SHA256WithRSA:certificateState=[active]:library=openshift/library-go",
+      "comment": "{\"assetType\":\"certificate\",\"certificateProperties\":{\"certificateFormat\":\"X.509\"}}",
       "description": "Converted CBOM component from CycloneDX to SPDX",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false
@@ -1108,8 +1244,8 @@
       "filesAnalyzed": false
     },
     {
-      "SPDXID": "SPDXRef-Package-certificate-212-212-algorithmPrimitive-other-api-tls.LoadX509KeyPair-cryptoFunction-other-findingType-certificate-handling-library-crypto-tls-materialSource-loaded-operation-other",
-      "name": "certificate:212:212:algorithmPrimitive=other:api=tls.LoadX509KeyPair:cryptoFunction=other:findingType=certificate_handling:library=crypto/tls:materialSource=loaded:operation=other",
+      "SPDXID": "SPDXRef-Package-certificate-215-215-algorithmPrimitive-other-api-tls.LoadX509KeyPair-cryptoFunction-other-findingType-certificate-handling-library-crypto-tls-materialSource-loaded-operation-other",
+      "name": "certificate:215:215:algorithmPrimitive=other:api=tls.LoadX509KeyPair:cryptoFunction=other:findingType=certificate_handling:library=crypto/tls:materialSource=loaded:operation=other",
       "comment": "{\"assetType\":\"certificate\",\"certificateProperties\":{}}",
       "description": "Converted CBOM component from CycloneDX to SPDX",
       "downloadLocation": "NOASSERTION",
@@ -1164,8 +1300,8 @@
       "filesAnalyzed": false
     },
     {
-      "SPDXID": "SPDXRef-Package-certificate-218-218-algorithmPrimitive-other-api-Certificate.CheckSignatureFrom-cryptoFunction-verify-findingType-certificate-handling-library-crypto-x509-materialSource-loaded-operation-verify",
-      "name": "certificate:218:218:algorithmPrimitive=other:api=Certificate.CheckSignatureFrom:cryptoFunction=verify:findingType=certificate_handling:library=crypto/x509:materialSource=loaded:operation=verify",
+      "SPDXID": "SPDXRef-Package-certificate-221-221-algorithmPrimitive-other-api-Certificate.CheckSignatureFrom-cryptoFunction-verify-findingType-certificate-handling-library-crypto-x509-materialSource-loaded-operation-verify",
+      "name": "certificate:221:221:algorithmPrimitive=other:api=Certificate.CheckSignatureFrom:cryptoFunction=verify:findingType=certificate_handling:library=crypto/x509:materialSource=loaded:operation=verify",
       "comment": "{\"assetType\":\"certificate\",\"certificateProperties\":{}}",
       "description": "Converted CBOM component from CycloneDX to SPDX",
       "downloadLocation": "NOASSERTION",
@@ -1500,6 +1636,14 @@
       "filesAnalyzed": false
     },
     {
+      "SPDXID": "SPDXRef-Package-certificate-294-301--X.509-algorithmPrimitive-other-api-crypto.MakeAndWriteSubCA-certificateIsCA-true-certificateIsIntermediateCA-true-certificatePublicKeySize-2048-certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--library-openshift-library-go",
+      "name": "certificate:294:301::X.509:algorithmPrimitive=other:api=crypto.MakeAndWriteSubCA:certificateIsCA=true:certificateIsIntermediateCA=true:certificatePublicKeySize=2048:certificateSignatureAlgorithm=SHA256WithRSA:certificateState=[active]:library=openshift/library-go",
+      "comment": "{\"assetType\":\"certificate\",\"certificateProperties\":{\"certificateFormat\":\"X.509\"}}",
+      "description": "Converted CBOM component from CycloneDX to SPDX",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false
+    },
+    {
       "SPDXID": "SPDXRef-Package-certificate-295-295--X.509-algorithmPrimitive-other-api-crypto.MakeSelfSignedCA-certificateIsCA-true-certificatePublicKeySize-2048-certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--library-openshift-library-go",
       "name": "certificate:295:295::X.509:algorithmPrimitive=other:api=crypto.MakeSelfSignedCA:certificateIsCA=true:certificatePublicKeySize=2048:certificateSignatureAlgorithm=SHA256WithRSA:certificateState=[active]:library=openshift/library-go",
       "comment": "{\"assetType\":\"certificate\",\"certificateProperties\":{\"certificateFormat\":\"X.509\"}}",
@@ -1548,6 +1692,22 @@
       "filesAnalyzed": false
     },
     {
+      "SPDXID": "SPDXRef-Package-certificate-302-302--X.509-algorithmPrimitive-other-api-crypto.MakeAndWriteSubCA-certificateIsCA-true-certificateIsIntermediateCA-true-certificatePublicKeySize-2048-certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--library-openshift-library-go",
+      "name": "certificate:302:302::X.509:algorithmPrimitive=other:api=crypto.MakeAndWriteSubCA:certificateIsCA=true:certificateIsIntermediateCA=true:certificatePublicKeySize=2048:certificateSignatureAlgorithm=SHA256WithRSA:certificateState=[active]:library=openshift/library-go",
+      "comment": "{\"assetType\":\"certificate\",\"certificateProperties\":{\"certificateFormat\":\"X.509\"}}",
+      "description": "Converted CBOM component from CycloneDX to SPDX",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false
+    },
+    {
+      "SPDXID": "SPDXRef-Package-certificate-303-303--X.509-algorithmPrimitive-other-api-crypto.MakeAndWriteSubCA-certificateIsCA-true-certificateIsIntermediateCA-true-certificatePublicKeySize-2048-certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--library-openshift-library-go",
+      "name": "certificate:303:303::X.509:algorithmPrimitive=other:api=crypto.MakeAndWriteSubCA:certificateIsCA=true:certificateIsIntermediateCA=true:certificatePublicKeySize=2048:certificateSignatureAlgorithm=SHA256WithRSA:certificateState=[active]:library=openshift/library-go",
+      "comment": "{\"assetType\":\"certificate\",\"certificateProperties\":{\"certificateFormat\":\"X.509\"}}",
+      "description": "Converted CBOM component from CycloneDX to SPDX",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false
+    },
+    {
       "SPDXID": "SPDXRef-Package-certificate-303-303-algorithmPrimitive-other-api-tls.LoadX509KeyPair-cryptoFunction-other-findingType-certificate-handling-library-crypto-tls-materialSource-loaded-operation-other",
       "name": "certificate:303:303:algorithmPrimitive=other:api=tls.LoadX509KeyPair:cryptoFunction=other:findingType=certificate_handling:library=crypto/tls:materialSource=loaded:operation=other",
       "comment": "{\"assetType\":\"certificate\",\"certificateProperties\":{}}",
@@ -1580,6 +1740,22 @@
       "filesAnalyzed": false
     },
     {
+      "SPDXID": "SPDXRef-Package-certificate-309-309--X.509-algorithmPrimitive-other-api-crypto.MakeAndWriteSubCA-certificateIsCA-true-certificateIsIntermediateCA-true-certificatePublicKeySize-2048-certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--library-openshift-library-go",
+      "name": "certificate:309:309::X.509:algorithmPrimitive=other:api=crypto.MakeAndWriteSubCA:certificateIsCA=true:certificateIsIntermediateCA=true:certificatePublicKeySize=2048:certificateSignatureAlgorithm=SHA256WithRSA:certificateState=[active]:library=openshift/library-go",
+      "comment": "{\"assetType\":\"certificate\",\"certificateProperties\":{\"certificateFormat\":\"X.509\"}}",
+      "description": "Converted CBOM component from CycloneDX to SPDX",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false
+    },
+    {
+      "SPDXID": "SPDXRef-Package-certificate-310-310--X.509-algorithmPrimitive-other-api-crypto.MakeAndWriteSubCA-certificateIsCA-true-certificateIsIntermediateCA-true-certificatePublicKeySize-2048-certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--library-openshift-library-go",
+      "name": "certificate:310:310::X.509:algorithmPrimitive=other:api=crypto.MakeAndWriteSubCA:certificateIsCA=true:certificateIsIntermediateCA=true:certificatePublicKeySize=2048:certificateSignatureAlgorithm=SHA256WithRSA:certificateState=[active]:library=openshift/library-go",
+      "comment": "{\"assetType\":\"certificate\",\"certificateProperties\":{\"certificateFormat\":\"X.509\"}}",
+      "description": "Converted CBOM component from CycloneDX to SPDX",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false
+    },
+    {
       "SPDXID": "SPDXRef-Package-certificate-310-310-algorithmPrimitive-other-api-x509.CreateCertificate-cryptoFunction-other-findingType-certificate-handling-library-crypto-x509-materialSource-generated-operation-other",
       "name": "certificate:310:310:algorithmPrimitive=other:api=x509.CreateCertificate:cryptoFunction=other:findingType=certificate_handling:library=crypto/x509:materialSource=generated:operation=other",
       "comment": "{\"assetType\":\"certificate\",\"certificateProperties\":{}}",
@@ -1588,9 +1764,65 @@
       "filesAnalyzed": false
     },
     {
+      "SPDXID": "SPDXRef-Package-certificate-311-311--X.509-algorithmPrimitive-other-api-crypto.MakeAndWriteSubCA-certificateIsCA-true-certificateIsIntermediateCA-true-certificatePublicKeySize-2048-certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--library-openshift-library-go",
+      "name": "certificate:311:311::X.509:algorithmPrimitive=other:api=crypto.MakeAndWriteSubCA:certificateIsCA=true:certificateIsIntermediateCA=true:certificatePublicKeySize=2048:certificateSignatureAlgorithm=SHA256WithRSA:certificateState=[active]:library=openshift/library-go",
+      "comment": "{\"assetType\":\"certificate\",\"certificateProperties\":{\"certificateFormat\":\"X.509\"}}",
+      "description": "Converted CBOM component from CycloneDX to SPDX",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false
+    },
+    {
+      "SPDXID": "SPDXRef-Package-certificate-312-312--X.509-algorithmPrimitive-other-api-crypto.MakeAndWriteSubCA-certificateIsCA-true-certificateIsIntermediateCA-true-certificatePublicKeySize-2048-certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--library-openshift-library-go",
+      "name": "certificate:312:312::X.509:algorithmPrimitive=other:api=crypto.MakeAndWriteSubCA:certificateIsCA=true:certificateIsIntermediateCA=true:certificatePublicKeySize=2048:certificateSignatureAlgorithm=SHA256WithRSA:certificateState=[active]:library=openshift/library-go",
+      "comment": "{\"assetType\":\"certificate\",\"certificateProperties\":{\"certificateFormat\":\"X.509\"}}",
+      "description": "Converted CBOM component from CycloneDX to SPDX",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false
+    },
+    {
+      "SPDXID": "SPDXRef-Package-certificate-315-315--X.509-algorithmPrimitive-other-api-crypto.MakeAndWriteSubCA-certificateIsCA-true-certificateIsIntermediateCA-true-certificatePublicKeySize-2048-certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--library-openshift-library-go",
+      "name": "certificate:315:315::X.509:algorithmPrimitive=other:api=crypto.MakeAndWriteSubCA:certificateIsCA=true:certificateIsIntermediateCA=true:certificatePublicKeySize=2048:certificateSignatureAlgorithm=SHA256WithRSA:certificateState=[active]:library=openshift/library-go",
+      "comment": "{\"assetType\":\"certificate\",\"certificateProperties\":{\"certificateFormat\":\"X.509\"}}",
+      "description": "Converted CBOM component from CycloneDX to SPDX",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false
+    },
+    {
+      "SPDXID": "SPDXRef-Package-certificate-316-316--X.509-algorithmPrimitive-other-api-crypto.MakeAndWriteSubCA-certificateIsCA-true-certificateIsIntermediateCA-true-certificatePublicKeySize-2048-certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--library-openshift-library-go",
+      "name": "certificate:316:316::X.509:algorithmPrimitive=other:api=crypto.MakeAndWriteSubCA:certificateIsCA=true:certificateIsIntermediateCA=true:certificatePublicKeySize=2048:certificateSignatureAlgorithm=SHA256WithRSA:certificateState=[active]:library=openshift/library-go",
+      "comment": "{\"assetType\":\"certificate\",\"certificateProperties\":{\"certificateFormat\":\"X.509\"}}",
+      "description": "Converted CBOM component from CycloneDX to SPDX",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false
+    },
+    {
       "SPDXID": "SPDXRef-Package-certificate-320-320-algorithmPrimitive-other-api-tls.LoadX509KeyPair-cryptoFunction-other-findingType-certificate-handling-library-crypto-tls-materialSource-loaded-operation-other",
       "name": "certificate:320:320:algorithmPrimitive=other:api=tls.LoadX509KeyPair:cryptoFunction=other:findingType=certificate_handling:library=crypto/tls:materialSource=loaded:operation=other",
       "comment": "{\"assetType\":\"certificate\",\"certificateProperties\":{}}",
+      "description": "Converted CBOM component from CycloneDX to SPDX",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false
+    },
+    {
+      "SPDXID": "SPDXRef-Package-certificate-320-322--X.509-algorithmPrimitive-other-api-crypto.MakeAndWriteSubCA-certificateIsCA-true-certificateIsIntermediateCA-true-certificatePublicKeySize-2048-certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--library-openshift-library-go",
+      "name": "certificate:320:322::X.509:algorithmPrimitive=other:api=crypto.MakeAndWriteSubCA:certificateIsCA=true:certificateIsIntermediateCA=true:certificatePublicKeySize=2048:certificateSignatureAlgorithm=SHA256WithRSA:certificateState=[active]:library=openshift/library-go",
+      "comment": "{\"assetType\":\"certificate\",\"certificateProperties\":{\"certificateFormat\":\"X.509\"}}",
+      "description": "Converted CBOM component from CycloneDX to SPDX",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false
+    },
+    {
+      "SPDXID": "SPDXRef-Package-certificate-323-323--X.509-algorithmPrimitive-other-api-crypto.MakeAndWriteSubCA-certificateIsCA-true-certificateIsIntermediateCA-true-certificatePublicKeySize-2048-certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--library-openshift-library-go",
+      "name": "certificate:323:323::X.509:algorithmPrimitive=other:api=crypto.MakeAndWriteSubCA:certificateIsCA=true:certificateIsIntermediateCA=true:certificatePublicKeySize=2048:certificateSignatureAlgorithm=SHA256WithRSA:certificateState=[active]:library=openshift/library-go",
+      "comment": "{\"assetType\":\"certificate\",\"certificateProperties\":{\"certificateFormat\":\"X.509\"}}",
+      "description": "Converted CBOM component from CycloneDX to SPDX",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false
+    },
+    {
+      "SPDXID": "SPDXRef-Package-certificate-324-324--X.509-algorithmPrimitive-other-api-crypto.MakeAndWriteSubCA-certificateIsCA-true-certificateIsIntermediateCA-true-certificatePublicKeySize-2048-certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--library-openshift-library-go",
+      "name": "certificate:324:324::X.509:algorithmPrimitive=other:api=crypto.MakeAndWriteSubCA:certificateIsCA=true:certificateIsIntermediateCA=true:certificatePublicKeySize=2048:certificateSignatureAlgorithm=SHA256WithRSA:certificateState=[active]:library=openshift/library-go",
+      "comment": "{\"assetType\":\"certificate\",\"certificateProperties\":{\"certificateFormat\":\"X.509\"}}",
       "description": "Converted CBOM component from CycloneDX to SPDX",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false
@@ -1607,6 +1839,14 @@
       "SPDXID": "SPDXRef-Package-certificate-325-325-algorithmPrimitive-other-api-tls.LoadX509KeyPair-cryptoFunction-other-findingType-certificate-handling-library-crypto-tls-materialSource-loaded-operation-other",
       "name": "certificate:325:325:algorithmPrimitive=other:api=tls.LoadX509KeyPair:cryptoFunction=other:findingType=certificate_handling:library=crypto/tls:materialSource=loaded:operation=other",
       "comment": "{\"assetType\":\"certificate\",\"certificateProperties\":{}}",
+      "description": "Converted CBOM component from CycloneDX to SPDX",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false
+    },
+    {
+      "SPDXID": "SPDXRef-Package-certificate-327-327--X.509-algorithmPrimitive-other-api-crypto.MakeAndWriteSubCA-certificateIsCA-true-certificateIsIntermediateCA-true-certificatePublicKeySize-2048-certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--library-openshift-library-go",
+      "name": "certificate:327:327::X.509:algorithmPrimitive=other:api=crypto.MakeAndWriteSubCA:certificateIsCA=true:certificateIsIntermediateCA=true:certificatePublicKeySize=2048:certificateSignatureAlgorithm=SHA256WithRSA:certificateState=[active]:library=openshift/library-go",
+      "comment": "{\"assetType\":\"certificate\",\"certificateProperties\":{\"certificateFormat\":\"X.509\"}}",
       "description": "Converted CBOM component from CycloneDX to SPDX",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false
@@ -1636,6 +1876,14 @@
       "filesAnalyzed": false
     },
     {
+      "SPDXID": "SPDXRef-Package-certificate-339-339-algorithmPrimitive-other-api-Certificate.CheckSignatureFrom-cryptoFunction-verify-findingType-certificate-handling-library-crypto-x509-materialSource-loaded-operation-verify",
+      "name": "certificate:339:339:algorithmPrimitive=other:api=Certificate.CheckSignatureFrom:cryptoFunction=verify:findingType=certificate_handling:library=crypto/x509:materialSource=loaded:operation=verify",
+      "comment": "{\"assetType\":\"certificate\",\"certificateProperties\":{}}",
+      "description": "Converted CBOM component from CycloneDX to SPDX",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false
+    },
+    {
       "SPDXID": "SPDXRef-Package-certificate-33-33-algorithmPrimitive-other-api-x509.Parse-cryptoFunction-other-findingType-certificate-handling-library-crypto-x509-materialSource-loaded-operation-other",
       "name": "certificate:33:33:algorithmPrimitive=other:api=x509.Parse:cryptoFunction=other:findingType=certificate_handling:library=crypto/x509:materialSource=loaded:operation=other",
       "comment": "{\"assetType\":\"certificate\",\"certificateProperties\":{}}",
@@ -1644,9 +1892,33 @@
       "filesAnalyzed": false
     },
     {
+      "SPDXID": "SPDXRef-Package-certificate-340-345--X.509-algorithmPrimitive-other-api-crypto.MakeClientCertificate-certificateExtKeyUsage--clientAuth--certificateFileExtension-pem-certificateIsCA-false-certificateKeyUsage--digitalSignature-keyEncipherment--certificateNotValidAfter-current-time-plus-lifetime-certificateNotValidBefore-current-time-minus-1s-certificatePublicKeyAlgorithm-RSA-certificatePublicKeySize-2048-certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--certificateSubjectName-client-user-library-openshift-library-go",
+      "name": "certificate:340:345::X.509:algorithmPrimitive=other:api=crypto.MakeClientCertificate:certificateExtKeyUsage=[clientAuth]:certificateFileExtension=pem:certificateIsCA=false:certificateKeyUsage=[digitalSignature keyEncipherment]:certificateNotValidAfter=current_time_plus_lifetime:certificateNotValidBefore=current_time_minus_1s:certificatePublicKeyAlgorithm=RSA:certificatePublicKeySize=2048:certificateSignatureAlgorithm=SHA256WithRSA:certificateState=[active]:certificateSubjectName=client_user:library=openshift/library-go",
+      "comment": "{\"assetType\":\"certificate\",\"certificateProperties\":{\"certificateFormat\":\"X.509\"}}",
+      "description": "Converted CBOM component from CycloneDX to SPDX",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false
+    },
+    {
       "SPDXID": "SPDXRef-Package-certificate-342-342-algorithmPrimitive-other-api-Certificate.CheckSignature-cryptoFunction-verify-findingType-certificate-handling-library-crypto-x509-materialSource-loaded-operation-verify",
       "name": "certificate:342:342:algorithmPrimitive=other:api=Certificate.CheckSignature:cryptoFunction=verify:findingType=certificate_handling:library=crypto/x509:materialSource=loaded:operation=verify",
       "comment": "{\"assetType\":\"certificate\",\"certificateProperties\":{}}",
+      "description": "Converted CBOM component from CycloneDX to SPDX",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false
+    },
+    {
+      "SPDXID": "SPDXRef-Package-certificate-368-368-algorithmPrimitive-other-api-Certificate.CheckSignatureFrom-cryptoFunction-verify-findingType-certificate-handling-library-crypto-x509-materialSource-loaded-operation-verify",
+      "name": "certificate:368:368:algorithmPrimitive=other:api=Certificate.CheckSignatureFrom:cryptoFunction=verify:findingType=certificate_handling:library=crypto/x509:materialSource=loaded:operation=verify",
+      "comment": "{\"assetType\":\"certificate\",\"certificateProperties\":{}}",
+      "description": "Converted CBOM component from CycloneDX to SPDX",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false
+    },
+    {
+      "SPDXID": "SPDXRef-Package-certificate-369-374--X.509-algorithmPrimitive-other-api-crypto.MakeAndWriteServerCert-certificateExtKeyUsage--serverAuth--certificateFileExtension-pem-certificateIsCA-false-certificateKeyUsage--digitalSignature-keyEncipherment--certificateNotValidAfter-current-time-plus-lifetime-certificateNotValidBefore-current-time-minus-1s-certificatePublicKeyAlgorithm-RSA-certificatePublicKeySize-2048-certificateSANs-sets.New-signInfo.Hostnames...--certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--library-openshift-library-go",
+      "name": "certificate:369:374::X.509:algorithmPrimitive=other:api=crypto.MakeAndWriteServerCert:certificateExtKeyUsage=[serverAuth]:certificateFileExtension=pem:certificateIsCA=false:certificateKeyUsage=[digitalSignature keyEncipherment]:certificateNotValidAfter=current_time_plus_lifetime:certificateNotValidBefore=current_time_minus_1s:certificatePublicKeyAlgorithm=RSA:certificatePublicKeySize=2048:certificateSANs=sets.New(signInfo.Hostnames...):certificateSignatureAlgorithm=SHA256WithRSA:certificateState=[active]:library=openshift/library-go",
+      "comment": "{\"assetType\":\"certificate\",\"certificateProperties\":{\"certificateFormat\":\"X.509\"}}",
       "description": "Converted CBOM component from CycloneDX to SPDX",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false
@@ -1678,6 +1950,14 @@
     {
       "SPDXID": "SPDXRef-Package-certificate-389-389-algorithmPrimitive-other-api-tls.LoadX509KeyPair-cryptoFunction-other-findingType-certificate-handling-library-crypto-tls-materialSource-loaded-operation-other",
       "name": "certificate:389:389:algorithmPrimitive=other:api=tls.LoadX509KeyPair:cryptoFunction=other:findingType=certificate_handling:library=crypto/tls:materialSource=loaded:operation=other",
+      "comment": "{\"assetType\":\"certificate\",\"certificateProperties\":{}}",
+      "description": "Converted CBOM component from CycloneDX to SPDX",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false
+    },
+    {
+      "SPDXID": "SPDXRef-Package-certificate-396-396-algorithmPrimitive-other-api-Certificate.CheckSignatureFrom-cryptoFunction-verify-findingType-certificate-handling-library-crypto-x509-materialSource-loaded-operation-verify",
+      "name": "certificate:396:396:algorithmPrimitive=other:api=Certificate.CheckSignatureFrom:cryptoFunction=verify:findingType=certificate_handling:library=crypto/x509:materialSource=loaded:operation=verify",
       "comment": "{\"assetType\":\"certificate\",\"certificateProperties\":{}}",
       "description": "Converted CBOM component from CycloneDX to SPDX",
       "downloadLocation": "NOASSERTION",
@@ -1743,6 +2023,62 @@
       "SPDXID": "SPDXRef-Package-certificate-46-46-algorithmPrimitive-other-api-x509.ParseCertificate-cryptoFunction-other-findingType-certificate-handling-library-crypto-x509-materialSource-loaded-operation-other",
       "name": "certificate:46:46:algorithmPrimitive=other:api=x509.ParseCertificate:cryptoFunction=other:findingType=certificate_handling:library=crypto/x509:materialSource=loaded:operation=other",
       "comment": "{\"assetType\":\"certificate\",\"certificateProperties\":{}}",
+      "description": "Converted CBOM component from CycloneDX to SPDX",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false
+    },
+    {
+      "SPDXID": "SPDXRef-Package-certificate-475-475-algorithmPrimitive-other-api-Certificate.CheckSignatureFrom-cryptoFunction-verify-findingType-certificate-handling-library-crypto-x509-materialSource-loaded-operation-verify",
+      "name": "certificate:475:475:algorithmPrimitive=other:api=Certificate.CheckSignatureFrom:cryptoFunction=verify:findingType=certificate_handling:library=crypto/x509:materialSource=loaded:operation=verify",
+      "comment": "{\"assetType\":\"certificate\",\"certificateProperties\":{}}",
+      "description": "Converted CBOM component from CycloneDX to SPDX",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false
+    },
+    {
+      "SPDXID": "SPDXRef-Package-certificate-483-483--X.509-algorithmPrimitive-other-api-crypto.MakeAndWriteSubCA-certificateFileExtension-pem-certificateIsCA-true-certificateIsIntermediateCA-true-certificateKeyUsage--keyCertSign-digitalSignature-keyEncipherment--certificateNotValidAfter-current-time-plus-lifetime-certificateNotValidBefore-current-time-certificatePublicKeyAlgorithm-RSA-certificatePublicKeySize-2048-certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--certificateSubjectName-name-library-openshift-library-go",
+      "name": "certificate:483:483::X.509:algorithmPrimitive=other:api=crypto.MakeAndWriteSubCA:certificateFileExtension=pem:certificateIsCA=true:certificateIsIntermediateCA=true:certificateKeyUsage=[keyCertSign digitalSignature keyEncipherment]:certificateNotValidAfter=current_time_plus_lifetime:certificateNotValidBefore=current_time:certificatePublicKeyAlgorithm=RSA:certificatePublicKeySize=2048:certificateSignatureAlgorithm=SHA256WithRSA:certificateState=[active]:certificateSubjectName=name:library=openshift/library-go",
+      "comment": "{\"assetType\":\"certificate\",\"certificateProperties\":{\"certificateFormat\":\"X.509\"}}",
+      "description": "Converted CBOM component from CycloneDX to SPDX",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false
+    },
+    {
+      "SPDXID": "SPDXRef-Package-certificate-483-483--X.509-algorithmPrimitive-other-api-crypto.MakeAndWriteSubCA-certificateIsCA-true-certificateIsIntermediateCA-true-certificatePublicKeySize-2048-certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--library-openshift-library-go",
+      "name": "certificate:483:483::X.509:algorithmPrimitive=other:api=crypto.MakeAndWriteSubCA:certificateIsCA=true:certificateIsIntermediateCA=true:certificatePublicKeySize=2048:certificateSignatureAlgorithm=SHA256WithRSA:certificateState=[active]:library=openshift/library-go",
+      "comment": "{\"assetType\":\"certificate\",\"certificateProperties\":{\"certificateFormat\":\"X.509\"}}",
+      "description": "Converted CBOM component from CycloneDX to SPDX",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false
+    },
+    {
+      "SPDXID": "SPDXRef-Package-certificate-484-484--X.509-algorithmPrimitive-other-api-crypto.MakeAndWriteSubCA-certificateIsCA-true-certificateIsIntermediateCA-true-certificatePublicKeySize-2048-certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--library-openshift-library-go",
+      "name": "certificate:484:484::X.509:algorithmPrimitive=other:api=crypto.MakeAndWriteSubCA:certificateIsCA=true:certificateIsIntermediateCA=true:certificatePublicKeySize=2048:certificateSignatureAlgorithm=SHA256WithRSA:certificateState=[active]:library=openshift/library-go",
+      "comment": "{\"assetType\":\"certificate\",\"certificateProperties\":{\"certificateFormat\":\"X.509\"}}",
+      "description": "Converted CBOM component from CycloneDX to SPDX",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false
+    },
+    {
+      "SPDXID": "SPDXRef-Package-certificate-485-485--X.509-algorithmPrimitive-other-api-crypto.MakeAndWriteSubCA-certificateIsCA-true-certificateIsIntermediateCA-true-certificatePublicKeySize-2048-certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--library-openshift-library-go",
+      "name": "certificate:485:485::X.509:algorithmPrimitive=other:api=crypto.MakeAndWriteSubCA:certificateIsCA=true:certificateIsIntermediateCA=true:certificatePublicKeySize=2048:certificateSignatureAlgorithm=SHA256WithRSA:certificateState=[active]:library=openshift/library-go",
+      "comment": "{\"assetType\":\"certificate\",\"certificateProperties\":{\"certificateFormat\":\"X.509\"}}",
+      "description": "Converted CBOM component from CycloneDX to SPDX",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false
+    },
+    {
+      "SPDXID": "SPDXRef-Package-certificate-487-487--X.509-algorithmPrimitive-other-api-crypto.MakeAndWriteSubCA-certificateIsCA-true-certificateIsIntermediateCA-true-certificatePublicKeySize-2048-certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--library-openshift-library-go",
+      "name": "certificate:487:487::X.509:algorithmPrimitive=other:api=crypto.MakeAndWriteSubCA:certificateIsCA=true:certificateIsIntermediateCA=true:certificatePublicKeySize=2048:certificateSignatureAlgorithm=SHA256WithRSA:certificateState=[active]:library=openshift/library-go",
+      "comment": "{\"assetType\":\"certificate\",\"certificateProperties\":{\"certificateFormat\":\"X.509\"}}",
+      "description": "Converted CBOM component from CycloneDX to SPDX",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false
+    },
+    {
+      "SPDXID": "SPDXRef-Package-certificate-488-488--X.509-algorithmPrimitive-other-api-crypto.MakeAndWriteSubCA-certificateIsCA-true-certificateIsIntermediateCA-true-certificatePublicKeySize-2048-certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--library-openshift-library-go",
+      "name": "certificate:488:488::X.509:algorithmPrimitive=other:api=crypto.MakeAndWriteSubCA:certificateIsCA=true:certificateIsIntermediateCA=true:certificatePublicKeySize=2048:certificateSignatureAlgorithm=SHA256WithRSA:certificateState=[active]:library=openshift/library-go",
+      "comment": "{\"assetType\":\"certificate\",\"certificateProperties\":{\"certificateFormat\":\"X.509\"}}",
       "description": "Converted CBOM component from CycloneDX to SPDX",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false
@@ -3058,6 +3394,14 @@
       "description": "Converted CBOM component from CycloneDX to SPDX",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false
+    },
+    {
+      "SPDXID": "SPDXRef-Package-unknown-other",
+      "name": "unknown-other",
+      "comment": "{\"assetType\":\"algorithm\",\"algorithmProperties\":{\"primitive\":\"other\",\"executionEnvironment\":\"software-plain-ram\",\"implementationPlatform\":\"x86_64\"}}",
+      "description": "Converted CBOM component from CycloneDX to SPDX",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false
     }
   ],
   "relationships": [
@@ -3093,7 +3437,12 @@
     },
     {
       "spdxElementId": "SPDXRef-Package-RootPackage",
-      "relatedSpdxElement": "SPDXRef-Package-ECDH-",
+      "relatedSpdxElement": "SPDXRef-Package-CSPRNG",
+      "relationshipType": "CONTAINS"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-RootPackage",
+      "relatedSpdxElement": "SPDXRef-Package-ECDH",
       "relationshipType": "CONTAINS"
     },
     {
@@ -3123,17 +3472,12 @@
     },
     {
       "spdxElementId": "SPDXRef-Package-RootPackage",
-      "relatedSpdxElement": "SPDXRef-Package-HKDF-",
+      "relatedSpdxElement": "SPDXRef-Package-HKDF",
       "relationshipType": "CONTAINS"
     },
     {
       "spdxElementId": "SPDXRef-Package-RootPackage",
       "relatedSpdxElement": "SPDXRef-Package-HMAC",
-      "relationshipType": "CONTAINS"
-    },
-    {
-      "spdxElementId": "SPDXRef-Package-RootPackage",
-      "relatedSpdxElement": "SPDXRef-Package-HMAC-",
       "relationshipType": "CONTAINS"
     },
     {
@@ -3178,7 +3522,37 @@
     },
     {
       "spdxElementId": "SPDXRef-Package-RootPackage",
-      "relatedSpdxElement": "SPDXRef-Package-PBKDF2---",
+      "relatedSpdxElement": "SPDXRef-Package-OTR",
+      "relationshipType": "CONTAINS"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-RootPackage",
+      "relatedSpdxElement": "SPDXRef-Package-PBKDF2",
+      "relationshipType": "CONTAINS"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-RootPackage",
+      "relatedSpdxElement": "SPDXRef-Package-RSA",
+      "relationshipType": "CONTAINS"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-RootPackage",
+      "relatedSpdxElement": "SPDXRef-Package-RSA-OAEP-sha1",
+      "relationshipType": "CONTAINS"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-RootPackage",
+      "relatedSpdxElement": "SPDXRef-Package-RSA-OAEP-sha256",
+      "relationshipType": "CONTAINS"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-RootPackage",
+      "relatedSpdxElement": "SPDXRef-Package-RSA-PKCS1v15",
+      "relationshipType": "CONTAINS"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-RootPackage",
+      "relatedSpdxElement": "SPDXRef-Package-RSA-PSS-SHA256",
       "relationshipType": "CONTAINS"
     },
     {
@@ -3513,6 +3887,16 @@
     },
     {
       "spdxElementId": "SPDXRef-Package-RootPackage",
+      "relatedSpdxElement": "SPDXRef-Package-certificate-124-130--X.509-algorithmPrimitive-other-api-crypto.MakeSelfSignedCA-certificateFileExtension-pem-certificateIsCA-true-certificateIssuerName-s.signerName-certificateKeyUsage--keyCertSign-digitalSignature-keyEncipherment--certificateNotValidAfter-current-time-plus-lifetime-certificateNotValidBefore-current-time-certificatePublicKeyAlgorithm-RSA-certificatePublicKeySize-2048-certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--certificateSubjectName-s.signerName-library-openshift-library-go",
+      "relationshipType": "CONTAINS"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-RootPackage",
+      "relatedSpdxElement": "SPDXRef-Package-certificate-124-130--X.509-algorithmPrimitive-other-api-crypto.MakeSelfSignedCA-certificateIsCA-true-certificatePublicKeySize-2048-certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--library-openshift-library-go",
+      "relationshipType": "CONTAINS"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-RootPackage",
       "relatedSpdxElement": "SPDXRef-Package-certificate-125-125-algorithmPrimitive-other-api-x509.ParseCertificates-cryptoFunction-other-findingType-certificate-handling-library-crypto-x509-materialSource-loaded-operation-other",
       "relationshipType": "CONTAINS"
     },
@@ -3568,11 +3952,36 @@
     },
     {
       "spdxElementId": "SPDXRef-Package-RootPackage",
+      "relatedSpdxElement": "SPDXRef-Package-certificate-132-132--X.509-algorithmPrimitive-other-api-crypto.MakeSelfSignedCA-certificateIsCA-true-certificatePublicKeySize-2048-certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--library-openshift-library-go",
+      "relationshipType": "CONTAINS"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-RootPackage",
+      "relatedSpdxElement": "SPDXRef-Package-certificate-133-133--X.509-algorithmPrimitive-other-api-crypto.MakeSelfSignedCA-certificateIsCA-true-certificatePublicKeySize-2048-certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--library-openshift-library-go",
+      "relationshipType": "CONTAINS"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-RootPackage",
+      "relatedSpdxElement": "SPDXRef-Package-certificate-136-136--X.509-algorithmPrimitive-other-api-crypto.MakeSelfSignedCA-certificateIsCA-true-certificatePublicKeySize-2048-certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--library-openshift-library-go",
+      "relationshipType": "CONTAINS"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-RootPackage",
+      "relatedSpdxElement": "SPDXRef-Package-certificate-137-137--X.509-algorithmPrimitive-other-api-crypto.MakeSelfSignedCA-certificateIsCA-true-certificatePublicKeySize-2048-certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--library-openshift-library-go",
+      "relationshipType": "CONTAINS"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-RootPackage",
       "relatedSpdxElement": "SPDXRef-Package-certificate-138-138-algorithmPrimitive-other-api-tls.LoadX509KeyPair-cryptoFunction-other-findingType-certificate-handling-library-crypto-tls-materialSource-loaded-operation-other",
       "relationshipType": "CONTAINS"
     },
     {
       "spdxElementId": "SPDXRef-Package-RootPackage",
+      "relatedSpdxElement": "SPDXRef-Package-certificate-139-139--X.509-algorithmPrimitive-other-api-crypto.MakeSelfSignedCA-certificateIsCA-true-certificatePublicKeySize-2048-certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--library-openshift-library-go",
+      "relationshipType": "CONTAINS"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-RootPackage",
       "relatedSpdxElement": "SPDXRef-Package-certificate-140-140-algorithmPrimitive-other-api-tls.LoadX509KeyPair-cryptoFunction-other-findingType-certificate-handling-library-crypto-tls-materialSource-loaded-operation-other",
       "relationshipType": "CONTAINS"
     },
@@ -3599,6 +4008,26 @@
     {
       "spdxElementId": "SPDXRef-Package-RootPackage",
       "relatedSpdxElement": "SPDXRef-Package-certificate-143-143-algorithmPrimitive-other-api-tls.LoadX509KeyPair-cryptoFunction-other-findingType-certificate-handling-library-crypto-tls-materialSource-loaded-operation-other",
+      "relationshipType": "CONTAINS"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-RootPackage",
+      "relatedSpdxElement": "SPDXRef-Package-certificate-149-155--X.509-algorithmPrimitive-other-api-crypto.MakeAndWriteSubCA-certificateFileExtension-pem-certificateIsCA-true-certificateIsIntermediateCA-true-certificateKeyUsage--keyCertSign-digitalSignature-keyEncipherment--certificateNotValidAfter-current-time-plus-lifetime-certificateNotValidBefore-current-time-certificatePublicKeyAlgorithm-RSA-certificatePublicKeySize-2048-certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--certificateSubjectName-subCA.signerName-library-openshift-library-go",
+      "relationshipType": "CONTAINS"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-RootPackage",
+      "relatedSpdxElement": "SPDXRef-Package-certificate-149-155--X.509-algorithmPrimitive-other-api-crypto.MakeAndWriteSubCA-certificateIsCA-true-certificateIsIntermediateCA-true-certificatePublicKeySize-2048-certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--library-openshift-library-go",
+      "relationshipType": "CONTAINS"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-RootPackage",
+      "relatedSpdxElement": "SPDXRef-Package-certificate-155-155--X.509-algorithmPrimitive-other-api-crypto.MakeAndWriteSubCA-certificateIsCA-true-certificateIsIntermediateCA-true-certificatePublicKeySize-2048-certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--library-openshift-library-go",
+      "relationshipType": "CONTAINS"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-RootPackage",
+      "relatedSpdxElement": "SPDXRef-Package-certificate-156-156--X.509-algorithmPrimitive-other-api-crypto.MakeAndWriteSubCA-certificateIsCA-true-certificateIsIntermediateCA-true-certificatePublicKeySize-2048-certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--library-openshift-library-go",
       "relationshipType": "CONTAINS"
     },
     {
@@ -3753,7 +4182,7 @@
     },
     {
       "spdxElementId": "SPDXRef-Package-RootPackage",
-      "relatedSpdxElement": "SPDXRef-Package-certificate-212-212-algorithmPrimitive-other-api-tls.LoadX509KeyPair-cryptoFunction-other-findingType-certificate-handling-library-crypto-tls-materialSource-loaded-operation-other",
+      "relatedSpdxElement": "SPDXRef-Package-certificate-215-215-algorithmPrimitive-other-api-tls.LoadX509KeyPair-cryptoFunction-other-findingType-certificate-handling-library-crypto-tls-materialSource-loaded-operation-other",
       "relationshipType": "CONTAINS"
     },
     {
@@ -3788,7 +4217,7 @@
     },
     {
       "spdxElementId": "SPDXRef-Package-RootPackage",
-      "relatedSpdxElement": "SPDXRef-Package-certificate-218-218-algorithmPrimitive-other-api-Certificate.CheckSignatureFrom-cryptoFunction-verify-findingType-certificate-handling-library-crypto-x509-materialSource-loaded-operation-verify",
+      "relatedSpdxElement": "SPDXRef-Package-certificate-221-221-algorithmPrimitive-other-api-Certificate.CheckSignatureFrom-cryptoFunction-verify-findingType-certificate-handling-library-crypto-x509-materialSource-loaded-operation-verify",
       "relationshipType": "CONTAINS"
     },
     {
@@ -3998,6 +4427,11 @@
     },
     {
       "spdxElementId": "SPDXRef-Package-RootPackage",
+      "relatedSpdxElement": "SPDXRef-Package-certificate-294-301--X.509-algorithmPrimitive-other-api-crypto.MakeAndWriteSubCA-certificateIsCA-true-certificateIsIntermediateCA-true-certificatePublicKeySize-2048-certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--library-openshift-library-go",
+      "relationshipType": "CONTAINS"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-RootPackage",
       "relatedSpdxElement": "SPDXRef-Package-certificate-295-295--X.509-algorithmPrimitive-other-api-crypto.MakeSelfSignedCA-certificateIsCA-true-certificatePublicKeySize-2048-certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--library-openshift-library-go",
       "relationshipType": "CONTAINS"
     },
@@ -4028,6 +4462,16 @@
     },
     {
       "spdxElementId": "SPDXRef-Package-RootPackage",
+      "relatedSpdxElement": "SPDXRef-Package-certificate-302-302--X.509-algorithmPrimitive-other-api-crypto.MakeAndWriteSubCA-certificateIsCA-true-certificateIsIntermediateCA-true-certificatePublicKeySize-2048-certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--library-openshift-library-go",
+      "relationshipType": "CONTAINS"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-RootPackage",
+      "relatedSpdxElement": "SPDXRef-Package-certificate-303-303--X.509-algorithmPrimitive-other-api-crypto.MakeAndWriteSubCA-certificateIsCA-true-certificateIsIntermediateCA-true-certificatePublicKeySize-2048-certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--library-openshift-library-go",
+      "relationshipType": "CONTAINS"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-RootPackage",
       "relatedSpdxElement": "SPDXRef-Package-certificate-303-303-algorithmPrimitive-other-api-tls.LoadX509KeyPair-cryptoFunction-other-findingType-certificate-handling-library-crypto-tls-materialSource-loaded-operation-other",
       "relationshipType": "CONTAINS"
     },
@@ -4048,12 +4492,57 @@
     },
     {
       "spdxElementId": "SPDXRef-Package-RootPackage",
+      "relatedSpdxElement": "SPDXRef-Package-certificate-309-309--X.509-algorithmPrimitive-other-api-crypto.MakeAndWriteSubCA-certificateIsCA-true-certificateIsIntermediateCA-true-certificatePublicKeySize-2048-certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--library-openshift-library-go",
+      "relationshipType": "CONTAINS"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-RootPackage",
+      "relatedSpdxElement": "SPDXRef-Package-certificate-310-310--X.509-algorithmPrimitive-other-api-crypto.MakeAndWriteSubCA-certificateIsCA-true-certificateIsIntermediateCA-true-certificatePublicKeySize-2048-certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--library-openshift-library-go",
+      "relationshipType": "CONTAINS"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-RootPackage",
       "relatedSpdxElement": "SPDXRef-Package-certificate-310-310-algorithmPrimitive-other-api-x509.CreateCertificate-cryptoFunction-other-findingType-certificate-handling-library-crypto-x509-materialSource-generated-operation-other",
       "relationshipType": "CONTAINS"
     },
     {
       "spdxElementId": "SPDXRef-Package-RootPackage",
+      "relatedSpdxElement": "SPDXRef-Package-certificate-311-311--X.509-algorithmPrimitive-other-api-crypto.MakeAndWriteSubCA-certificateIsCA-true-certificateIsIntermediateCA-true-certificatePublicKeySize-2048-certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--library-openshift-library-go",
+      "relationshipType": "CONTAINS"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-RootPackage",
+      "relatedSpdxElement": "SPDXRef-Package-certificate-312-312--X.509-algorithmPrimitive-other-api-crypto.MakeAndWriteSubCA-certificateIsCA-true-certificateIsIntermediateCA-true-certificatePublicKeySize-2048-certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--library-openshift-library-go",
+      "relationshipType": "CONTAINS"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-RootPackage",
+      "relatedSpdxElement": "SPDXRef-Package-certificate-315-315--X.509-algorithmPrimitive-other-api-crypto.MakeAndWriteSubCA-certificateIsCA-true-certificateIsIntermediateCA-true-certificatePublicKeySize-2048-certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--library-openshift-library-go",
+      "relationshipType": "CONTAINS"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-RootPackage",
+      "relatedSpdxElement": "SPDXRef-Package-certificate-316-316--X.509-algorithmPrimitive-other-api-crypto.MakeAndWriteSubCA-certificateIsCA-true-certificateIsIntermediateCA-true-certificatePublicKeySize-2048-certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--library-openshift-library-go",
+      "relationshipType": "CONTAINS"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-RootPackage",
       "relatedSpdxElement": "SPDXRef-Package-certificate-320-320-algorithmPrimitive-other-api-tls.LoadX509KeyPair-cryptoFunction-other-findingType-certificate-handling-library-crypto-tls-materialSource-loaded-operation-other",
+      "relationshipType": "CONTAINS"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-RootPackage",
+      "relatedSpdxElement": "SPDXRef-Package-certificate-320-322--X.509-algorithmPrimitive-other-api-crypto.MakeAndWriteSubCA-certificateIsCA-true-certificateIsIntermediateCA-true-certificatePublicKeySize-2048-certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--library-openshift-library-go",
+      "relationshipType": "CONTAINS"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-RootPackage",
+      "relatedSpdxElement": "SPDXRef-Package-certificate-323-323--X.509-algorithmPrimitive-other-api-crypto.MakeAndWriteSubCA-certificateIsCA-true-certificateIsIntermediateCA-true-certificatePublicKeySize-2048-certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--library-openshift-library-go",
+      "relationshipType": "CONTAINS"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-RootPackage",
+      "relatedSpdxElement": "SPDXRef-Package-certificate-324-324--X.509-algorithmPrimitive-other-api-crypto.MakeAndWriteSubCA-certificateIsCA-true-certificateIsIntermediateCA-true-certificatePublicKeySize-2048-certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--library-openshift-library-go",
       "relationshipType": "CONTAINS"
     },
     {
@@ -4064,6 +4553,11 @@
     {
       "spdxElementId": "SPDXRef-Package-RootPackage",
       "relatedSpdxElement": "SPDXRef-Package-certificate-325-325-algorithmPrimitive-other-api-tls.LoadX509KeyPair-cryptoFunction-other-findingType-certificate-handling-library-crypto-tls-materialSource-loaded-operation-other",
+      "relationshipType": "CONTAINS"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-RootPackage",
+      "relatedSpdxElement": "SPDXRef-Package-certificate-327-327--X.509-algorithmPrimitive-other-api-crypto.MakeAndWriteSubCA-certificateIsCA-true-certificateIsIntermediateCA-true-certificatePublicKeySize-2048-certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--library-openshift-library-go",
       "relationshipType": "CONTAINS"
     },
     {
@@ -4083,12 +4577,32 @@
     },
     {
       "spdxElementId": "SPDXRef-Package-RootPackage",
+      "relatedSpdxElement": "SPDXRef-Package-certificate-339-339-algorithmPrimitive-other-api-Certificate.CheckSignatureFrom-cryptoFunction-verify-findingType-certificate-handling-library-crypto-x509-materialSource-loaded-operation-verify",
+      "relationshipType": "CONTAINS"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-RootPackage",
       "relatedSpdxElement": "SPDXRef-Package-certificate-33-33-algorithmPrimitive-other-api-x509.Parse-cryptoFunction-other-findingType-certificate-handling-library-crypto-x509-materialSource-loaded-operation-other",
       "relationshipType": "CONTAINS"
     },
     {
       "spdxElementId": "SPDXRef-Package-RootPackage",
+      "relatedSpdxElement": "SPDXRef-Package-certificate-340-345--X.509-algorithmPrimitive-other-api-crypto.MakeClientCertificate-certificateExtKeyUsage--clientAuth--certificateFileExtension-pem-certificateIsCA-false-certificateKeyUsage--digitalSignature-keyEncipherment--certificateNotValidAfter-current-time-plus-lifetime-certificateNotValidBefore-current-time-minus-1s-certificatePublicKeyAlgorithm-RSA-certificatePublicKeySize-2048-certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--certificateSubjectName-client-user-library-openshift-library-go",
+      "relationshipType": "CONTAINS"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-RootPackage",
       "relatedSpdxElement": "SPDXRef-Package-certificate-342-342-algorithmPrimitive-other-api-Certificate.CheckSignature-cryptoFunction-verify-findingType-certificate-handling-library-crypto-x509-materialSource-loaded-operation-verify",
+      "relationshipType": "CONTAINS"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-RootPackage",
+      "relatedSpdxElement": "SPDXRef-Package-certificate-368-368-algorithmPrimitive-other-api-Certificate.CheckSignatureFrom-cryptoFunction-verify-findingType-certificate-handling-library-crypto-x509-materialSource-loaded-operation-verify",
+      "relationshipType": "CONTAINS"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-RootPackage",
+      "relatedSpdxElement": "SPDXRef-Package-certificate-369-374--X.509-algorithmPrimitive-other-api-crypto.MakeAndWriteServerCert-certificateExtKeyUsage--serverAuth--certificateFileExtension-pem-certificateIsCA-false-certificateKeyUsage--digitalSignature-keyEncipherment--certificateNotValidAfter-current-time-plus-lifetime-certificateNotValidBefore-current-time-minus-1s-certificatePublicKeyAlgorithm-RSA-certificatePublicKeySize-2048-certificateSANs-sets.New-signInfo.Hostnames...--certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--library-openshift-library-go",
       "relationshipType": "CONTAINS"
     },
     {
@@ -4109,6 +4623,11 @@
     {
       "spdxElementId": "SPDXRef-Package-RootPackage",
       "relatedSpdxElement": "SPDXRef-Package-certificate-389-389-algorithmPrimitive-other-api-tls.LoadX509KeyPair-cryptoFunction-other-findingType-certificate-handling-library-crypto-tls-materialSource-loaded-operation-other",
+      "relationshipType": "CONTAINS"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-RootPackage",
+      "relatedSpdxElement": "SPDXRef-Package-certificate-396-396-algorithmPrimitive-other-api-Certificate.CheckSignatureFrom-cryptoFunction-verify-findingType-certificate-handling-library-crypto-x509-materialSource-loaded-operation-verify",
       "relationshipType": "CONTAINS"
     },
     {
@@ -4149,6 +4668,41 @@
     {
       "spdxElementId": "SPDXRef-Package-RootPackage",
       "relatedSpdxElement": "SPDXRef-Package-certificate-46-46-algorithmPrimitive-other-api-x509.ParseCertificate-cryptoFunction-other-findingType-certificate-handling-library-crypto-x509-materialSource-loaded-operation-other",
+      "relationshipType": "CONTAINS"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-RootPackage",
+      "relatedSpdxElement": "SPDXRef-Package-certificate-475-475-algorithmPrimitive-other-api-Certificate.CheckSignatureFrom-cryptoFunction-verify-findingType-certificate-handling-library-crypto-x509-materialSource-loaded-operation-verify",
+      "relationshipType": "CONTAINS"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-RootPackage",
+      "relatedSpdxElement": "SPDXRef-Package-certificate-483-483--X.509-algorithmPrimitive-other-api-crypto.MakeAndWriteSubCA-certificateFileExtension-pem-certificateIsCA-true-certificateIsIntermediateCA-true-certificateKeyUsage--keyCertSign-digitalSignature-keyEncipherment--certificateNotValidAfter-current-time-plus-lifetime-certificateNotValidBefore-current-time-certificatePublicKeyAlgorithm-RSA-certificatePublicKeySize-2048-certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--certificateSubjectName-name-library-openshift-library-go",
+      "relationshipType": "CONTAINS"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-RootPackage",
+      "relatedSpdxElement": "SPDXRef-Package-certificate-483-483--X.509-algorithmPrimitive-other-api-crypto.MakeAndWriteSubCA-certificateIsCA-true-certificateIsIntermediateCA-true-certificatePublicKeySize-2048-certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--library-openshift-library-go",
+      "relationshipType": "CONTAINS"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-RootPackage",
+      "relatedSpdxElement": "SPDXRef-Package-certificate-484-484--X.509-algorithmPrimitive-other-api-crypto.MakeAndWriteSubCA-certificateIsCA-true-certificateIsIntermediateCA-true-certificatePublicKeySize-2048-certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--library-openshift-library-go",
+      "relationshipType": "CONTAINS"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-RootPackage",
+      "relatedSpdxElement": "SPDXRef-Package-certificate-485-485--X.509-algorithmPrimitive-other-api-crypto.MakeAndWriteSubCA-certificateIsCA-true-certificateIsIntermediateCA-true-certificatePublicKeySize-2048-certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--library-openshift-library-go",
+      "relationshipType": "CONTAINS"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-RootPackage",
+      "relatedSpdxElement": "SPDXRef-Package-certificate-487-487--X.509-algorithmPrimitive-other-api-crypto.MakeAndWriteSubCA-certificateIsCA-true-certificateIsIntermediateCA-true-certificatePublicKeySize-2048-certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--library-openshift-library-go",
+      "relationshipType": "CONTAINS"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-RootPackage",
+      "relatedSpdxElement": "SPDXRef-Package-certificate-488-488--X.509-algorithmPrimitive-other-api-crypto.MakeAndWriteSubCA-certificateIsCA-true-certificateIsIntermediateCA-true-certificatePublicKeySize-2048-certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--library-openshift-library-go",
       "relationshipType": "CONTAINS"
     },
     {
@@ -4969,6 +5523,11 @@
     {
       "spdxElementId": "SPDXRef-Package-RootPackage",
       "relatedSpdxElement": "SPDXRef-Package-signature",
+      "relationshipType": "CONTAINS"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-RootPackage",
+      "relatedSpdxElement": "SPDXRef-Package-unknown-other",
       "relationshipType": "CONTAINS"
     }
   ]
