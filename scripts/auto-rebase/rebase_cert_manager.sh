@@ -129,7 +129,7 @@ download_cert_manager(){
     fi
 
     # get the whole operator yaml
-    ${BIN_DIR}/opm render "${operator_manifest}" -o yaml  >${OPERATOR_INDEX}
+    ${BIN_DIR}/opm render "${operator_manifest}" -o yaml  >${OPERATOR_INDEX} || return 1
 
     if "${clear_docker_config}"; then
         rm "${HOME}/.docker/config.json"
