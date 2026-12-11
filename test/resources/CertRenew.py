@@ -71,13 +71,13 @@ def compare_snapshots(before_path, after_path, ca_renewal):
     """Return the ProdSec violations between two identity snapshots.
 
     Every changed certificate must have a new key and serial number and keep
-    its subject and SANs. The kubelet csr-signer sub-CA is issued from the
-    parent CA's serial counter, which a CA renewal resets to zero, so the
-    sub-CA is re-issued with a new key but the same serial number (observed
-    on the 2026-11-03 host run). Whether that violates the ProdSec
-    serial-uniqueness guidance is pending a ruling from the feature
-    developer; until then, only certificates of this signer are excluded
-    from the serial check.
+    its subject and SANs. The kubelet csr-signer sub-CA used to be re-issued
+    with a reused serial number after a CA renewal (observed 2026-11-03,
+    before #7671/OCPBUGS-136968) because its issuer rolled its serial
+    counter back during renewal planning. On the merged form every
+    certificate — this sub-CA included — renewals with a new serial (verified
+    2026-12-11 on a 44d8abd-built host: 36/36 changed, 0 serial reuse), so
+    the waiver is gone and the serial rule applies uniformly.
     """
     before = load_snapshot(before_path)
     after = load_snapshot(after_path)
@@ -89,11 +89,7 @@ def compare_snapshots(before_path, after_path, ca_renewal):
     violations += [
         "serial number reused: " + p
         for p in changed
-        # The path segment is "kubelet-csr-signer-signer" — match the full
-        # directory component. A previous attempt to narrow this to
-        # "/csr-signer-signer/" matched nothing (the segment is hyphenated,
-        # not slash-delimited) and regressed the waiver.
-        if after[p]["serial"] == before[p]["serial"] and "/kubelet-csr-signer-signer/" not in p
+        if after[p]["serial"] == before[p]["serial"]
     ]
     violations += [
         "subject or SANs changed: " + p
