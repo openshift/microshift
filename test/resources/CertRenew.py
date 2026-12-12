@@ -26,24 +26,24 @@ import os
 import subprocess
 import sys
 
-# ConfigMaps whose still-unexpired old CA is retained by design (upstream
-# client grace behavior); verified 2026-11-24 on a fresh cluster.
-GRACE_CONFIGMAPS = ("openshift-service-ca.crt", "extension-apiserver-authentication")
-
 _SCRIPT = os.path.abspath(__file__)
 
-# Remote path for the CLI copy on the target host. Robot runs on the CI
-# controller and drives the target over SSHLibrary, so a controller-side
+# Remote location for the CLI copy on the target host. Robot runs on the
+# CI controller and drives the target over SSHLibrary, so a controller-side
 # path (observed as rc 2, file-not-found) cannot execute there. The
 # keywords upload the script before each invocation; `python3` needs no
-# exec bit, so a plain put_file is enough.
-_REMOTE_SCRIPT = "/tmp/cert_renew_checks.py"
+# exec bit, so a plain put_file is enough. The directory is login-user
+# owned with mode 0700: a bare /tmp path let other local users pre-create
+# or swap the script between the upload and the root-executed run.
+_REMOTE_DIR = "/tmp/cert-renew-checks"
+_REMOTE_SCRIPT = _REMOTE_DIR + "/cert_renew_checks.py"
 
 
 def _upload_script():
     from robot.libraries.BuiltIn import BuiltIn
 
     ssh = BuiltIn().get_library_instance("SSHLibrary")
+    ssh.execute_command(f"umask 077 && mkdir -p {_REMOTE_DIR}")
     ssh.put_file(_SCRIPT, _REMOTE_SCRIPT)
 
 
@@ -73,9 +73,9 @@ def compare_snapshots(before_path, after_path, ca_renewal):
     Every changed certificate must have a new key and serial number and keep
     its subject and SANs. The kubelet csr-signer sub-CA used to be re-issued
     with a reused serial number after a CA renewal (observed 2026-11-03,
-    before #7671/OCPBUGS-136968) because its issuer rolled its serial
-    counter back during renewal planning. On the merged form every
-    certificate — this sub-CA included — renewals with a new serial (verified
+    before #7671/OCPBUGS-136968): regenerating the issuer deleted its serial
+    counter file, so issuance restarted from zero. On the merged form every
+    certificate — this sub-CA included — renews with a new serial (verified
     2026-12-11 on a 44d8abd-built host: 36/36 changed, 0 serial reuse), so
     the waiver is gone and the serial rule applies uniformly.
     """
@@ -104,10 +104,26 @@ def compare_snapshots(before_path, after_path, ca_renewal):
 
 
 def scan_old_ca(patterns_path, items):
-    """Return names of objects containing an old CA line. The grace
-    ConfigMaps are excluded (see GRACE_CONFIGMAPS).
+    """Return names of objects containing an old CA line.
+
+    Two families are excluded because they retain a still-unexpired old CA
+    by design:
+    - the service-ca controller's openshift-service-ca.crt ConfigMap bundle
+      (published in every namespace) and kube-system's
+      extension-apiserver-authentication (upstream client grace behavior,
+      verified 2026-11-24 on a fresh cluster);
+    - Secrets annotated as service-ca managed serving certificates
+      (service.beta.openshift.io/originating-service-name), which the
+      upstream controller reissues on its own rotation schedule instead of
+      at CA activation (observed 2026-12-11 in CI on all affected lanes:
+      the dns-default metrics and lvms metrics/webhook Secrets kept the
+      pre-renewal CA after activation).
+    Everything else — certificate files, the service-ca signing-key and
+    signing-cabundle objects MicroShift rewrites at startup, and every
+    other ConfigMap and Secret — must not contain an old CA.
     """
-    lines = [line.strip() for line in open(patterns_path) if line.strip()]
+    with open(patterns_path) as f:
+        lines = [line.strip() for line in f if line.strip()]
 
     def decode(item, value):
         if item["kind"] == "Secret":
@@ -115,7 +131,6 @@ def scan_old_ca(patterns_path, items):
         return value
 
     hits = set()
-    namespace, _, name = "", "", ""
     for item in items:
         name = item["metadata"]["name"]
         namespace = item["metadata"]["namespace"]
@@ -127,6 +142,9 @@ def scan_old_ca(patterns_path, items):
             name == "openshift-service-ca.crt"
             or (name == "extension-apiserver-authentication" and namespace == "kube-system")
         ):
+            continue
+        annotations = item["metadata"].get("annotations") or {}
+        if item["kind"] == "Secret" and "service.beta.openshift.io/originating-service-name" in annotations:
             continue
         for value in (item.get("data") or {}).values():
             if any(line in decode(item, value) for line in lines):
@@ -208,6 +226,20 @@ def write_identity_snapshot(path, base="/var/lib/microshift/certs"):
 
 
 # --- Robot keywords ---------------------------------
+
+def delete_remote_script():
+    """Remove the uploaded CLI copy from the target host.
+
+    Called from test teardown: the copy contains no secrets, but it is a
+    root-executed helper, so it must not outlive the test. Removal is the
+    caller's best-effort step — a teardown must never mask a test failure
+    with a cleanup error.
+    """
+    from robot.libraries.BuiltIn import BuiltIn
+
+    ssh = BuiltIn().get_library_instance("SSHLibrary")
+    ssh.execute_command(f"rm -rf {_REMOTE_DIR}", return_stdout=False, return_stderr=False)
+
 
 def save_identity_snapshot(path):
     """Write each certificate file's identity to a host file for later
