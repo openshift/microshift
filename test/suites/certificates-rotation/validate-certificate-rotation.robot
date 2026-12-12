@@ -24,6 +24,7 @@ ${ETCD_APISERVER_CLIENT_CERT}       /var/lib/microshift/certs/etcd-signer/apiser
 ${OSSL_CMD}                         openssl x509 -noout -dates -in
 ${OSSL_DATE_FORMAT}                 %b %d %Y
 ${TIMEDATECTL_DATE_FORMAT}          %Y-%m-%d %H:%M:%S
+${HOST_KUBECONFIG}                  /var/lib/microshift/resources/kubeadmin/kubeconfig
 # A one-year standard certificate enters ExpiresSoon after about 153 days.
 ${FUTURE_DAYS}                      160
 
@@ -102,12 +103,14 @@ Renewal Recovers From An Expired CA
     Should Be Equal    ${result}[status]    pending
 
     Start MicroShift
-    Wait For MicroShift
+    Wait For MicroShift Ready On Host
     Renewed Chain Should Be Active And Healthy    ${result}
     # Restore the clock first: a Run Keywords chain stops at the first
     # failure, and leaving the date two days past CA expiry poisons every
     # later test in the suite. The date restore does not need MicroShift.
-    [Teardown]    Run Keywords    Restore Date With Fresh SSH Connection    AND    Start MicroShift
+    [Teardown]    Run Keywords    Restore Date With Fresh SSH Connection
+    ...    AND    Start MicroShift
+    ...    AND    Workloads Should Recover From Clock Step
 
 
 *** Keywords ***
@@ -236,6 +239,78 @@ Renewed Chain Should Be Active And Healthy
     ...    [i['name'] for i in $result['items'] if active[(i['service'], i['name'])] != i['newNotAfter']]
     ...    namespace=${ns}
     Should Be Empty    ${not_renewed}    msg=Active certificates are not the ones prepared by renew: ${not_renewed}
+
+Wait For MicroShift Ready On Host
+    [Documentation]    Wait for service activation and API readiness with every check
+    ...    running on the target itself. See MicroShift Is Ready On Host for why
+    ...    the API checks cannot come from the CI controller while this suite
+    ...    holds the target clock far from real time.
+    Wait For MicroShift Service
+    Wait Until Keyword Succeeds    30x    10s    MicroShift Is Ready On Host
+    Wait Until Keyword Succeeds    30x    10s    MicroShift Is Live On Host
+
+MicroShift Is Ready On Host
+    [Documentation]    Check /readyz with oc on the target host, using the root-owned
+    ...    kubeadmin kubeconfig there. This suite moves the target clock ten
+    ...    years away from real time, and a controller-side check verifies the
+    ...    served certificate against the controller's real-time clock: every
+    ...    CI lane failed 30/30 readyz retries with "certificate ... is not yet
+    ...    valid" while connecting from 2026 to a 2036 notBefore (observed
+    ...    2026-12-11). The target has oc — the cert-renew suite already runs
+    ...    its kubeconfig checks there — and its own clock matches the renewed
+    ...    certificates.
+    ${stdout}    ${rc}=    Execute Command
+    ...    oc --kubeconfig ${HOST_KUBECONFIG} get --raw=/readyz
+    ...    sudo=True    return_rc=True
+    Should Be Equal As Integers    ${rc}    0    msg=${stdout}
+
+MicroShift Is Live On Host
+    [Documentation]    Check /livez on the target host; see MicroShift Is Ready On Host
+    ...    for why the API check must run where the clock was moved.
+    ${stdout}    ${rc}=    Execute Command
+    ...    oc --kubeconfig ${HOST_KUBECONFIG} get --raw=/livez
+    ...    sudo=True    return_rc=True
+    Should Be Equal As Integers    ${rc}    0    msg=${stdout}
+
+Workloads Should Recover From Clock Step
+    [Documentation]    Reap what a ten-year backward clock step leaves behind and prove
+    ...    the cluster is usable for the remaining tests: pods whose containers
+    ...    were created in the future can wedge permanently (see Pods Wedged By
+    ...    The Clock Step), and silently handing that residue to the next
+    ...    randomized test is what failed it in CI (2026-12-11: the next test
+    ...    burned its whole health check on a wedged vg-manager). Deleting a
+    ...    wedged pod lets kubelet stop the stale containers — freeing the
+    ...    reserved name — and its controller recreates the pod with
+    ...    current-time containers. The full health check then verifies the
+    ...    host instead of leaving that job to whatever test runs next.
+    # Give kubelet a sync loop so wedged containers surface in pod status.
+    Sleep    30s
+    ${wedged}=    Pods Wedged By The Clock Step
+    Log    Pods wedged by the clock step: ${wedged}
+    FOR    ${pod}    IN    @{wedged}
+        Run With Kubeconfig    oc delete pod ${pod} --wait=false
+    END
+    Wait For MicroShift Healthcheck Success
+
+Pods Wedged By The Clock Step
+    [Documentation]    Return every pod waiting on a container that failed to start:
+    ...    the clock-step wedge. CRI-O keeps the container name reserved for
+    ...    the failed restart and kubelet re-fails the same container forever.
+    ...    Both the current waiting reason and the last terminated reason are
+    ...    checked: the waiting state flips to CrashLoopBackOff after a few
+    ...    re-failures, but the container error stays in lastState.
+    ${pods}=    Run With Kubeconfig    oc get pods -A -o json
+    # The filter is assembled with Catenate because each continuation line
+    # would otherwise become its own positional argument and re-split the
+    # expression. $pods is the only variable Evaluate needs to see.
+    ${expr}=    Catenate
+    ...    SEPARATOR=${SPACE}
+    ...    [p['metadata']['namespace'] + '/' + p['metadata']['name'] for p in json.loads($pods)['items']
+    ...    if any(c.get('state', {}).get('waiting', {}).get('reason') in ('RunContainerError', 'CreateContainerError')
+    ...    or (c.get('lastState') or {}).get('terminated', {}).get('reason') in ('RunContainerError', 'CreateContainerError')
+    ...    for c in p['status'].get('containerStatuses') or [])]
+    ${wedged}=    Evaluate    ${expr}    modules=json
+    RETURN    ${wedged}
 
 Move Clock Past CA Expiry With MicroShift Stopped
     [Documentation]    Stop MicroShift and time sync, then set the clock two days after the latest
