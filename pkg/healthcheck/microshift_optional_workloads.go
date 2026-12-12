@@ -53,6 +53,10 @@ var optionalWorkloadPaths = map[string]optionalWorkloads{
 		Namespace: "openshift-monitoring",
 		Workloads: NamespaceWorkloads{DaemonSets: []string{"node-exporter"}},
 	},
+	"/usr/lib/microshift/manifests.d/090-microshift-console": {
+		Namespace: "openshift-console",
+		Workloads: NamespaceWorkloads{Deployments: []string{"console"}},
+	},
 }
 
 // mergeWorkloads combines two NamespaceWorkloads into one.
