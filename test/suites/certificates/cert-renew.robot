@@ -393,72 +393,34 @@ Missing Pending Generation Does Not Block Startup
     Should Be Equal    ${ca_before}    ${ca_after}
     [Teardown]    Replace Rejected Renewal
 
-Renewal Messages Match The Real Impact On External Kubeconfigs
-    [Documentation]    Verify that CA renewal warns that external kubeconfig copies must be copied
-    ...    again, and that the warning is true: a copy saved before CA activation is rejected
-    ...    afterwards. Verify that serving renewal gives no such warning, and that a saved copy
-    ...    still works after serving activation. The output must also say that a restart is
-    ...    needed to activate the renewal. OCPSTRAT-2899 TC-09
-    ...    Fulfills OCPSTRAT-2899 AC #3 (MUST): clear impact messaging.
+Renewal Warnings Are True And Renewed Certificates Meet ProdSec Rules
+    [Documentation]    Verify both halves of one renewal cycle: the impact messages
+    ...    tell the truth about externally stored kubeconfig copies, and the re-issued
+    ...    certificates obey the ProdSec rules. A copy saved before serving activation
+    ...    still connects afterwards and serving renewal warns about nothing; CA
+    ...    renewal warns that stored kubeconfig copies must be taken again, and the
+    ...    saved copy is indeed rejected after CA activation. Across both activations
+    ...    every changed certificate gets a new private key and serial number with
+    ...    unchanged subject and SANs, every private key stays mode 0600 and
+    ...    root-owned, and after CA activation no certificate file, ConfigMap, or
+    ...    Secret still trusts an old CA. A new certificate on an old key leaves a
+    ...    stolen key valid, and a still-trusted old CA keeps accepting what it signed.
+    ...    OCPSTRAT-2899 TC-09, TC-19
+    ...    Fulfills OCPSTRAT-2899 AC #3 (MUST): clear impact messaging, and the
+    ...    ProdSec guidance: key permissions, no key reuse, old CA untrusted.
     [Tags]    qe    ocpstrat-2899
     # install forces mode 600 even if the destination was pre-created by
     # another local user with permissive permissions; cp would preserve them.
     Command Should Work    install -m 600 ${HOST_KUBECONFIG} ${SAVED_KUBECONFIG}
-
-    ${serving}=    Renewal Document    serving    json
-    Should Not Be True    $serving['impact']['kubeconfigRedistributionRequired']
-    Should Not Contain    ${serving}[warnings]    ${REDISTRIBUTION_WARNING}
-    Restart MicroShift
-    Kubeconfig Should Connect    ${SAVED_KUBECONFIG}
-
-    ${ca}=    Renewal Document    ca    json
-    Should Be True    $ca['impact']['kubeconfigRedistributionRequired']
-    Should Be True    $ca['impact']['serviceRestartRequired']
-    Should Contain    ${ca}[warnings]    ${REDISTRIBUTION_WARNING}
-    ${stdout}    ${stderr}    ${rc}=    Command Execution    microshift certs renew --ca
-    Should Be Equal As Integers    ${rc}    0
-    Should Contain    ${stderr}    WARNING: ${REDISTRIBUTION_WARNING}
-    Should Contain    ${stdout}    Start or restart microshift.service to activate a pending renewal.
-    Restart MicroShift
-    Kubeconfig Should Connect    ${HOST_KUBECONFIG}
-    Kubeconfig Should Not Connect    ${SAVED_KUBECONFIG}
-    [Teardown]    Run Keywords
-    ...    Command Should Work    rm -f ${SAVED_KUBECONFIG}
-    ...    AND    Restart MicroShift
-
-Renewed Certificates Meet ProdSec Rules
-    [Documentation]    Verify that every certificate changed by serving renewal and by CA renewal
-    ...    has a new private key and serial number but the same subject and SANs, that every
-    ...    private key is mode 0600 or stricter and owned by root, and that after CA renewal no
-    ...    certificate file, ConfigMap, or Secret still contains an old CA certificate. A new
-    ...    certificate on an old key leaves a stolen key valid, and a still-trusted old CA keeps
-    ...    accepting what it signed. OCPSTRAT-2899 TC-19
-    ...    Fulfills OCPSTRAT-2899 ProdSec guidance: key permissions, no key
-    ...    reuse, old CA untrusted.
-    [Tags]    qe    ocpstrat-2899
     # The snapshots and their comparison stay on the host: certificate
     # subjects and SANs must not end up in the Robot log.
     Command Should Work    install -d -m 700 ${TC19_SNAPSHOT_DIR}
     Save Certificate Identity Snapshot    ${TC19_SNAPSHOT_DIR}/before
-    Renewal Document    serving    json
-    Restart MicroShift
-    Save Certificate Identity Snapshot    ${TC19_SNAPSHOT_DIR}/after-serving
-    Snapshots Meet ProdSec Rules
-    ...    ${TC19_SNAPSHOT_DIR}/before    ${TC19_SNAPSHOT_DIR}/after-serving    ${False}
-    Private Keys Should Be Restricted
-
-    ${old_ca_lines}=    CA Certificate Lines
-    Renewal Document    ca    json
-    Restart MicroShift
-    Save Certificate Identity Snapshot    ${TC19_SNAPSHOT_DIR}/after-ca
-    Snapshots Meet ProdSec Rules
-    ...    ${TC19_SNAPSHOT_DIR}/after-serving    ${TC19_SNAPSHOT_DIR}/after-ca    ${True}
-    Private Keys Should Be Restricted
+    Serving Renewal Keeps Identity And The Saved Kubeconfig
+    ${old_ca_lines}=    CA Renewal Warns And Retires The Old CA
     Wait Until Keyword Succeeds    12x    10s
     ...    Old CA Certificates Should Not Be Trusted    ${old_ca_lines}
-    [Teardown]    Run Keywords
-    ...    Command Should Work    rm -rf ${TC19_SNAPSHOT_DIR}
-    ...    AND    Command Should Work    rm -f ${OLD_CA_PATTERNS}
+    [Teardown]    Cleanup Renewal Test Fixtures
 
 
 *** Keywords ***
@@ -782,6 +744,65 @@ Renewal Error Should Be Reported
     Should Be Equal    ${error}[code]    ${code}
     Should Not Be Empty    ${error}[message]
 
+Serving Renewal Keeps Identity And The Saved Kubeconfig
+    [Documentation]    Serving renewal warns about nothing and the warning is honest:
+    ...    a kubeconfig copy saved before activation still connects afterwards, and
+    ...    every certificate changed by the activation gets a new private key and
+    ...    serial number with unchanged subject and SANs, on keys that remain
+    ...    mode 0600 and root-owned.
+    ${serving}=    Renewal Document    serving    json
+    Should Not Be True    $serving['impact']['kubeconfigRedistributionRequired']
+    Should Not Contain    ${serving}[warnings]    ${REDISTRIBUTION_WARNING}
+    Restart MicroShift
+    Save Certificate Identity Snapshot    ${TC19_SNAPSHOT_DIR}/after-serving
+    Snapshots Meet ProdSec Rules
+    ...    ${TC19_SNAPSHOT_DIR}/before    ${TC19_SNAPSHOT_DIR}/after-serving    ${False}
+    Private Keys Should Be Restricted
+    Kubeconfig Should Connect    ${SAVED_KUBECONFIG}
+
+CA Renewal Warns And Retires The Old CA
+    [Documentation]    CA renewal demands kubeconfig redistribution in the renewal
+    ...    document, in the plain-text warning, and in reality: the saved copy is
+    ...    rejected once the new CA is active. Certificates renew with new keys
+    ...    and serials while keeping their subject and SANs. Returns the lines
+    ...    identifying the pre-renewal CAs for the trust scan that follows.
+    ${old_ca_lines}=    CA Certificate Lines
+    CA Renewal Must Demand Kubeconfig Redistribution
+    Restart MicroShift
+    Save Certificate Identity Snapshot    ${TC19_SNAPSHOT_DIR}/after-ca
+    Snapshots Meet ProdSec Rules
+    ...    ${TC19_SNAPSHOT_DIR}/after-serving    ${TC19_SNAPSHOT_DIR}/after-ca    ${True}
+    Private Keys Should Be Restricted
+    Kubeconfig Should Connect    ${HOST_KUBECONFIG}
+    Kubeconfig Should Not Connect    ${SAVED_KUBECONFIG}
+    RETURN    ${old_ca_lines}
+
+CA Renewal Must Demand Kubeconfig Redistribution
+    [Documentation]    CA renewal states the kubeconfig impact everywhere it is
+    ...    reported: the JSON renewal document sets both impact flags and carries
+    ...    the redistribution warning, and the plain-text run prints the same
+    ...    warning to stderr with the activation advice on stdout.
+    ${ca}=    Renewal Document    ca    json
+    Should Be True    $ca['impact']['kubeconfigRedistributionRequired']
+    Should Be True    $ca['impact']['serviceRestartRequired']
+    Should Contain    ${ca}[warnings]    ${REDISTRIBUTION_WARNING}
+    ${stdout}    ${stderr}    ${rc}=    Command Execution    microshift certs renew --ca
+    Should Be Equal As Integers    ${rc}    0
+    Should Contain    ${stderr}    WARNING: ${REDISTRIBUTION_WARNING}
+    Should Contain    ${stdout}    Start or restart microshift.service to activate a pending renewal.
+
+Cleanup Renewal Test Fixtures
+    [Documentation]    Remove the saved kubeconfig copy, the identity snapshots,
+    ...    the old-CA pattern file, and the uploaded CLI helper. Each removal
+    ...    is best effort so a broken teardown cannot mask the test result.
+    ...    On failure the service is also restarted: an unconsumed pending
+    ...    renewal would activate inside a later randomized test and corrupt
+    ...    its certificate-digest assertions.
+    Run Keyword And Ignore Error    Command Should Work    rm -f ${SAVED_KUBECONFIG} ${OLD_CA_PATTERNS}
+    Run Keyword And Ignore Error    Command Should Work    rm -rf ${TC19_SNAPSHOT_DIR}
+    Run Keyword And Ignore Error    Delete Remote Script
+    Run Keyword If Test Failed    Restart MicroShift
+
 Kubeconfig Should Connect
     [Documentation]    The kubeconfig file at the given host path can reach the API server.
     [Arguments]    ${path}
@@ -833,12 +854,14 @@ CA Certificate Lines
     RETURN    ${lines}
 
 Old CA Certificates Should Not Be Trusted
-    [Documentation]    No certificate file or Secret still contains an old CA certificate. Two
-    ...    ConfigMap families are excluded: the service-ca controller's
-    ...    openshift-service-ca.crt bundles and kube-system/extension-apiserver-authentication
-    ...    retain a still-unexpired old CA by design (upstream client grace behavior), on
-    ...    every build — verified 2026-11-24 on a fresh cluster: 9 ConfigMaps retained the
-    ...    old CA, files and Secrets did not.
+    [Documentation]    No certificate file or Secret still contains an old CA certificate.
+    ...    Excluded because they retain a still-unexpired old CA by design: the
+    ...    service-ca controller's openshift-service-ca.crt bundles, kube-system's
+    ...    extension-apiserver-authentication (both verified 2026-11-24), and
+    ...    service-ca managed serving-cert Secrets — the upstream controller
+    ...    reissues those on its own rotation schedule, not at CA activation
+    ...    (observed 2026-12-11 in CI: the dns-default metrics and lvms
+    ...    metrics/webhook Secrets kept the pre-renewal CA after activation).
     [Arguments]    ${old_ca_lines}
     ${joined}=    Catenate    @{old_ca_lines}
     Command Should Work    bash -c 'printf "%s\\n" ${joined} > ${OLD_CA_PATTERNS}'
