@@ -274,43 +274,35 @@ MicroShift Is Live On Host
 
 Workloads Should Recover From Clock Step
     [Documentation]    Reap what a ten-year backward clock step leaves behind and prove
-    ...    the cluster is usable for the remaining tests: pods whose containers
-    ...    were created in the future can wedge permanently (see Pods Wedged By
-    ...    The Clock Step), and silently handing that residue to the next
-    ...    randomized test is what failed it in CI (2026-12-11: the next test
-    ...    burned its whole health check on a wedged vg-manager). Deleting a
-    ...    wedged pod lets kubelet stop the stale containers — freeing the
-    ...    reserved name — and its controller recreates the pod with
-    ...    current-time containers. The full health check then verifies the
-    ...    host instead of leaving that job to whatever test runs next.
-    # Give kubelet a sync loop so wedged containers surface in pod status.
+    ...    the cluster is usable for the remaining tests. A pod carrying containers
+    ...    created in the future can wedge permanently: CRI-O keeps the container
+    ...    name reserved for the failed restart and kubelet loops on "container
+    ...    ... is not in created state" — and because the stuck container is still
+    ...    reported running, the pod never leaves the not-ready state (observed
+    ...    2026-12-12 in every CI lane: a same-UID vg-manager survived the whole
+    ...    test this way and the health check never converged). After the settle
+    ...    wait every Running pod that is still not fully ready — wedged, or
+    ...    rolled with future-dated containers — is deleted. kubelet then stops
+    ...    the stale containers, which frees the reserved name, and the owning
+    ...    controller recreates the pod with current-time containers. The full
+    ...    health check verifies the result instead of handing residue to the
+    ...    next randomized test. All queries run on the target host: a
+    ...    controller-side `oc get -o json` put the whole pod list into the debug
+    ...    log, which the pre-merge secrets scan then removed.
+    # Let freshly rolled pods pass their probes first; only stragglers are swept.
     Sleep    30s
-    ${wedged}=    Pods Wedged By The Clock Step
-    Log    Pods wedged by the clock step: ${wedged}
-    FOR    ${pod}    IN    @{wedged}
-        Run With Kubeconfig    oc delete pod ${pod} --wait=false
+    ${pods}=    Command Should Work
+    ...    oc --kubeconfig ${HOST_KUBECONFIG} get pods -A --field-selector=status.phase=Running --no-headers
+    ${rows}=    Evaluate    [ln.split() for ln in $pods.splitlines() if ln.strip()]
+    ${stuck}=    Evaluate
+    ...    [r for r in $rows if len(r) > 3 and '/' in r[2] and int(r[2].split('/')[0]) < int(r[2].split('/')[1])]
+    Log    Running pods not ready after the clock step: ${stuck}
+    FOR    ${row}    IN    @{stuck}
+        Log    Deleting ${row}[0]/${row}[1] so its controller recreates it with current-time containers
+        Command Should Work
+        ...    oc --kubeconfig ${HOST_KUBECONFIG} delete pod ${row}[1] -n ${row}[0] --wait=false --ignore-not-found=true
     END
     Wait For MicroShift Healthcheck Success
-
-Pods Wedged By The Clock Step
-    [Documentation]    Return every pod waiting on a container that failed to start:
-    ...    the clock-step wedge. CRI-O keeps the container name reserved for
-    ...    the failed restart and kubelet re-fails the same container forever.
-    ...    Both the current waiting reason and the last terminated reason are
-    ...    checked: the waiting state flips to CrashLoopBackOff after a few
-    ...    re-failures, but the container error stays in lastState.
-    ${pods}=    Run With Kubeconfig    oc get pods -A -o json
-    # The filter is assembled with Catenate because each continuation line
-    # would otherwise become its own positional argument and re-split the
-    # expression. $pods is the only variable Evaluate needs to see.
-    ${expr}=    Catenate
-    ...    SEPARATOR=${SPACE}
-    ...    [p['metadata']['namespace'] + '/' + p['metadata']['name'] for p in json.loads($pods)['items']
-    ...    if any(c.get('state', {}).get('waiting', {}).get('reason') in ('RunContainerError', 'CreateContainerError')
-    ...    or (c.get('lastState') or {}).get('terminated', {}).get('reason') in ('RunContainerError', 'CreateContainerError')
-    ...    for c in p['status'].get('containerStatuses') or [])]
-    ${wedged}=    Evaluate    ${expr}    modules=json
-    RETURN    ${wedged}
 
 Move Clock Past CA Expiry With MicroShift Stopped
     [Documentation]    Stop MicroShift and time sync, then set the clock two days after the latest
