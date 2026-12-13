@@ -110,21 +110,78 @@ Cleanup Metrics Client Certs
     Command Should Work    rm -f ${CLIENT_CERT} ${CLIENT_KEY} ${SERVICE_CA}
 
 Simulate Metrics Server Serving Certificate Retry Ceiling
-    [Documentation]    Delete the service-ca-managed Secret after setting the controller's
-    ...    documented retry ceiling. The test never writes certificate data itself.
+    [Documentation]    Put service-ca in its documented retry-ceiling state: the serving
+    ...    Secret is deleted and the controller's failure bookkeeping is recorded.
+    ...    The test never writes certificate data itself.
+    ...
+    ...    The Secret is deleted and the bookkeeping recorded only while the
+    ...    controller is scaled to zero. On service-ca releases carrying
+    ...    OCPBUGS-61981 a reconcile that finds the generation satisfied clears
+    ...    the error annotations outright, so annotating the healthy Service
+    ...    merely raced the readback and always lost; the controller watches
+    ...    Services, so the annotate triggered that reconcile itself. And
+    ...    OCPBUGS-153180 makes the ceiling block only when the recorded
+    ...    error-name matches the service's serving-cert secret name, so the
+    ...    name is recorded beside the counter. Pausing also closes the window
+    ...    in which a Secret-deletion reconcile could regenerate the Secret
+    ...    before the bookkeeping lands (the controller watches Secrets too).
     ${old_uid}=    Run With Kubeconfig
     ...    oc get secret metrics-server-tls -n ${METRICS_NS} -o jsonpath\\='{.metadata.uid}'
     Should Not Be Empty    ${old_uid}
-    Run With Kubeconfig
-    ...    oc annotate service metrics-server -n ${METRICS_NS} --overwrite service.beta.openshift.io/serving-cert-generation-error-num=10
-    Run With Kubeconfig
-    ...    oc annotate service metrics-server -n ${METRICS_NS} --overwrite service.alpha.openshift.io/serving-cert-generation-error-num=10
-    ${retry_count}=    Run With Kubeconfig
-    ...    oc get service metrics-server -n ${METRICS_NS} -o jsonpath\\='{.metadata.annotations.service\\.beta\\.openshift\\.io/serving-cert-generation-error-num}'
-    Should Be Equal As Integers    ${retry_count}    10
+    Pause Service CA Controller
     Run With Kubeconfig    oc delete secret metrics-server-tls -n ${METRICS_NS}
-    Metrics Server Serving Certificate Secret Should Be Absent
+    ${annotate}=    Catenate    SEPARATOR=${SPACE}
+    ...    oc annotate service metrics-server -n ${METRICS_NS} --overwrite
+    ...    service.beta.openshift.io/serving-cert-generation-error-num=10
+    ...    service.beta.openshift.io/serving-cert-generation-error-name=metrics-server-tls
+    ...    service.alpha.openshift.io/serving-cert-generation-error-num=10
+    ...    service.alpha.openshift.io/serving-cert-generation-error-name=metrics-server-tls
+    Run With Kubeconfig    ${annotate}
+    Resume Service CA Controller
+    Wait Until Keyword Succeeds    30s    5s
+    ...    Metrics Server Serving Cert Generation Should Be Blocked
     RETURN    ${old_uid}
+
+Metrics Server Serving Cert Generation Should Be Blocked
+    [Documentation]    service-ca is stuck at its retry ceiling: the failure
+    ...    bookkeeping survives reconciles and the deleted serving Secret
+    ...    stays absent. A satisfied generation here would mean the ceiling
+    ...    no longer blocks, and every later recovery assertion would pass
+    ...    vacuously.
+    ${error_num}=    Run With Kubeconfig
+    ...    oc get service metrics-server -n ${METRICS_NS} -o jsonpath\\='{.metadata.annotations.service\\.beta\\.openshift\\.io/serving-cert-generation-error-num}'
+    Should Be Equal As Integers    ${error_num}    10
+    ${error_name}=    Run With Kubeconfig
+    ...    oc get service metrics-server -n ${METRICS_NS} -o jsonpath\\='{.metadata.annotations.service\\.beta\\.openshift\\.io/serving-cert-generation-error-name}'
+    Should Be Equal As Strings    ${error_name}    metrics-server-tls
+    Metrics Server Serving Certificate Secret Should Be Absent
+
+Pause Service CA Controller
+    [Documentation]    Scale service-ca to zero and wait until no replicas are
+    ...    available, so its Service and Secret watchers cannot react while
+    ...    the ceiling state is assembled.
+    Run With Kubeconfig
+    ...    oc scale deployment service-ca -n openshift-service-ca --replicas=0
+    Wait Until Keyword Succeeds    60s    5s
+    ...    Deployment Available Replicas Should Be    service-ca    openshift-service-ca    ${0}
+
+Resume Service CA Controller
+    [Documentation]    Scale service-ca back to one replica. Any reconcile after the
+    ...    resume finds the ceiling bookkeeping in place and bails without
+    ...    regenerating, so the blocked state is verified by the caller once
+    ...    the controller has had a settle window.
+    Run With Kubeconfig
+    ...    oc scale deployment service-ca -n openshift-service-ca --replicas=1
+
+Deployment Available Replicas Should Be
+    [Documentation]    The deployment reports the expected number of available
+    ...    replicas. An unset field counts as zero: scaling a deployment down
+    ...    removes status.availableReplicas entirely.
+    [Arguments]    ${name}    ${namespace}    ${expected}
+    ${available}=    Run With Kubeconfig
+    ...    oc get deployment ${name} -n ${namespace} -o jsonpath='{.status.availableReplicas}'
+    ${available}=    Set Variable If    '${available}' == ''    ${0}    ${available}
+    Should Be Equal As Integers    ${available}    ${expected}
 
 Metrics Server Serving Certificate Secret Should Be Absent
     [Documentation]    Prove the service-ca serving Secret was deleted before recovery.
@@ -150,13 +207,25 @@ Metrics Server Serving Certificate Secret Should Be Recreated
     Should Be Equal    ${owner}    metrics-server
 
 Clear Metrics Server Serving Certificate Failure State
-    [Documentation]    Leave the service-ca retry bookkeeping clear if the test fails.
+    [Documentation]    Leave the service-ca retry bookkeeping clear and the controller
+    ...    running: on a failure mid-setup the controller could still be scaled
+    ...    to zero, and the recorded error name must be cleared along with the
+    ...    counter and message for both beta and alpha annotations.
     Run With Kubeconfig
-    ...    oc annotate service metrics-server -n ${METRICS_NS} service.beta.openshift.io/serving-cert-generation-error- service.beta.openshift.io/serving-cert-generation-error-num-
+    ...    oc scale deployment service-ca -n openshift-service-ca --replicas=1
     ...    allow_fail=${TRUE}
-    Run With Kubeconfig
-    ...    oc annotate service metrics-server -n ${METRICS_NS} service.alpha.openshift.io/serving-cert-generation-error- service.alpha.openshift.io/serving-cert-generation-error-num-
-    ...    allow_fail=${TRUE}
+    ${clear_beta}=    Catenate    SEPARATOR=${SPACE}
+    ...    oc annotate service metrics-server -n ${METRICS_NS}
+    ...    service.beta.openshift.io/serving-cert-generation-error-
+    ...    service.beta.openshift.io/serving-cert-generation-error-num-
+    ...    service.beta.openshift.io/serving-cert-generation-error-name-
+    ${clear_alpha}=    Catenate    SEPARATOR=${SPACE}
+    ...    oc annotate service metrics-server -n ${METRICS_NS}
+    ...    service.alpha.openshift.io/serving-cert-generation-error-
+    ...    service.alpha.openshift.io/serving-cert-generation-error-num-
+    ...    service.alpha.openshift.io/serving-cert-generation-error-name-
+    Run With Kubeconfig    ${clear_beta}    allow_fail=${TRUE}
+    Run With Kubeconfig    ${clear_alpha}    allow_fail=${TRUE}
 
 Metrics Server API Should Be Available
     [Documentation]    Wait until the aggregated metrics API can route to metrics-server.
