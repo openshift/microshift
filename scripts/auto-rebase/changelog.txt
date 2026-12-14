@@ -1,153 +1,18 @@
-- api embedded-component 7a9ff1ebb38fe6f6ff2d244b81b4c428a7949dc0 to 00bddc3654c23a33000bf897e9ad7d3f801abd9e
-  - 08436a80 2026-12-02T19:57:10-05:00 NE-2922: remove override switch for ingress.operator on v1alpha1
-  - 40a876ac 2026-12-02T19:56:50-05:00 OCPBUGS-137008: Promote Ingress API to v1
-
-- kubernetes embedded-component 4608138db381874dacf91e8262cedd33df913b26 to 570dda235432314c18c601592523cadcc9d9b6b6
-  - 7ad71414e 2026-11-25T18:02:05Z UPSTREAM: <drop>: hack/update-vendor.sh, make update and update image
-  - 496e42aee 2026-11-25T10:40:27Z Release commit for Kubernetes v1.36.7
-  - ddb426879 2026-11-19T13:32:59-07:00 [release-1.36] upgrade .go-version to 1.26.11
-  - d91d00eef 2026-11-19T13:32:57-07:00 [release-1.36] Update build images to Go 1.26.11
-  - 89d1070a0 2026-11-19T22:22:11+08:00 Fix TestEventSeries flaky only focus on testPod namespace
-  - 3b566d181 2026-11-18T14:19:36-05:00 Fix code that can cause crash for KCM and kubelet for vsphere volumes
-  - 71b391bb0 2026-11-17T13:24:09+01:00 apiserver: let net/http pool the HTTP/2 test connections
-  - cf251c3b3 2026-11-17T13:15:18+01:00 certificates: build the empty DNSName test certificate by hand
-  - 8a8456ed2 2026-11-16T12:01:34-05:00 Improve webhook client config IP matching, encoded handling
-  - 4feaaa752 2026-11-16T14:06:48Z scheduler: split Pod update with a changed UID into delete and add
-  - a131bddd3 2026-11-04T22:42:07Z Update cmd/kube-proxy/app/server.go
-  - 9d7f7b48b 2026-11-04T22:42:07Z kube-proxy: avoid missing initial topology update
-  - c93ff3f45 2026-11-03T21:50:42Z Refresh cached Node UID when creating or verifying CSINode ownership
-  - ac6f493a7 2026-11-03T01:26:33+05:30 kubeadm: i observe before, `upgrade plan` crashed. Now it shows an error.
-  - d374fda33 2026-10-30T20:39:42+05:30 kubeadm: the missing CA hint shows again
-  - 3ba5a2b01 2026-10-29T15:17:52+01:00 kubelet: Handle corrupted subpath mount points during container restart
-  - c5e2e4588 2026-10-29T15:17:52+01:00 kubelet: Do not use deprecated function for checking mount point
-  - 126fb6d06 2026-10-29T20:07:17+08:00 apiserver: deflake TestTimeTravelHealthcheck
-  - 09b313e7f 2026-10-28T22:27:44-04:00 Dereference pointer args passed to %d in Errorf/Fatalf calls
-  - 59d94033d 2026-10-28T16:30:29-04:00 Tolerate json/v2 output in YAML tests
-  - 169d49645 2026-10-28T16:30:29-04:00 Tolerate json/v2 invalid UTF-8 munging in unstructured serialization tests
-  - 442e63b4d 2026-10-27T12:15:28Z Update CHANGELOG/CHANGELOG-1.36.md for v1.36.6
-  - eb809e2b3 2026-10-26T23:11:46+05:30 kubeadm: fix etcd data rollback and retry the etcd backup
-  - 922045dda 2026-10-26T22:22:22+05:30 kubeadm: retry etcd member listing on transient errors
-  - 388ac1269 2026-10-22T11:31:34-04:00 Validate labels and annotations in pods/binding
-  - 8021e4e8d 2026-10-20T10:11:35+02:00 kubelet: Reject subordinate ID ranges ending at or past 2^32-1
-  - 36612d1c6 2026-10-20T10:11:35+02:00 kubelet: Don't allocate the 2^32-1 user to a pod
-  - a4c6a9b36 2026-10-20T10:11:35+02:00 kubelet: Properly handle missing getsubids executable
-  - 3cb4946e3 2026-10-19T10:41:01-07:00 fix: extend csrf filter for kubectl proxy
-  - 3b98b5c5f 2026-10-13T12:54:24+05:30 cluster/gce: use newest family image
-  - 9a6b5b3c2 2026-07-28T13:08:13-07:00 kubelet: adapt probe worker regression test to release-1.36
-  - 6ae64a506 2026-07-28T13:08:12-07:00 kubelet: detach probe workers from the pod sync context
-
-- machine-config-operator embedded-component aa5d2b3b4a7c359c49b701a271b2acca44a1edf7 to 219beca07ce47711da2752944d46106d7ecbed09
-  - d9daebdb 2026-12-01T17:24:19Z chore: update AMIs
-  - ad4e2bc9 2026-11-30T11:10:57-05:00 bootimage: resync on ControllerConfig creation
-  - c27bb8dd 2026-11-30T11:10:56-05:00 bootimage: resync when CA bundle changes
-  - 467583b9 2026-11-30T11:10:56-05:00 bootimage: trust cluster CA bundle for OVAs
-
-- operator-framework-olm embedded-component 328883231cb8b1314647443e0b613b3cdd323edc to bff086263f7a3ac29fc06141e58f4a272d88ec39
-  - 9db1f1d8 2026-11-25T15:10:19-05:00 regenerate vendor and manifests
-  - f1212fe1 2026-11-25T15:10:19-05:00 [CARRY]: staging/*/go.mod: replace github.com/operator-framework/* => ./staging/*
-  - 46d39491 2026-11-25T09:41:54-05:00 cluster-scoped governing cluster role aggregation (#3974)
-  - af9a013c 2026-11-25T09:41:54-05:00 switch to map list for CEL enforcement (#542)
-  - 49e24ca1 2026-11-25T09:41:54-05:00 chore: fine-grained role aggregation controls (#538)
-
-- oc image-amd64 5f5d12605c98ef982ce50dd9f008aa31f20b9952 to 4cf66c9b8237608099e8a758b4193a4b65d8f556
-  - 19af983c 2026-11-24T17:59:41Z [release-5.0] OCPBUGS-143724: update x/net to v0.62.0 to fix CVE-2026-78660
-  - 8955a92a 2026-11-20T16:49:50Z [release-5.0] OCPBUGS-143724: update x/net to v0.60.0 to fix CVE-2026-78660
-
-- ovn-kubernetes image-amd64 e9ef33e9f237f84fb91bfbb967d1677aa5d37cb7 to 8c978ec35f998bb77441fd1e8b14646312f8f72d
-  - 8557ad26 2026-11-27T15:29:14+01:00 OTE: add missing SPDX license identifier to cnooverrides
-  - da60ae59 2026-11-27T15:29:14+01:00 OTE: match release-5.0 test names for the no-flood specs
-  - 3ce831c6 2026-11-27T15:29:14+01:00 openshift/ote: exclude EIP SNAT spec on no-flood clusters
-  - 611bc9e1 2026-11-27T15:29:14+01:00 OCPHACK: e2e: give no-flood test namespaces the framework PSA labels
-  - 69d2bd8b 2026-11-27T15:29:13+01:00 Disable order dependent tests, they will be fixed upstream first.
-  - 9fc5fe8e 2026-11-27T15:29:13+01:00 openshift/ote: adapt tests to deploymentconfig.New error return
-  - 35b1c471 2026-11-27T15:29:13+01:00 Disabled flaky test that will be fixed in  https://github.com/ovn-kubernetes/ovn-kubernetes/pull/7300/
-  - 43784840 2026-11-27T15:29:13+01:00 Make tests blockers instead of informing
-  - 76254fd1 2026-11-27T15:29:12+01:00 OTE: refuse network attach/detach on isolated containers
-  - 40cba90a 2026-11-27T15:29:12+01:00 OTE: address review of the baremetal isolated containers
-  - af847c17 2026-11-27T15:29:12+01:00 OTE: run the ARP/NDP no-flood MAC binding mirroring specs
-  - ff19d037 2026-11-27T15:29:12+01:00 OTE: assign Ginkgo Serial specs to the serial suite
-  - 9fa913e7 2026-11-27T15:29:11+01:00 Adds e2e test for DISABLE_UDN_ARP_NDP_FLOOD
-  - 53fd934c 2026-11-27T15:29:11+01:00 Enables CI lane for DISABLE_UDN_ARP_NDP_FLOOD
-  - ac3fc73d 2026-11-27T15:29:11+01:00 Links macbinding controller to ovnkube
-  - a3a715fd 2026-11-27T15:29:11+01:00 Add node IPs static mac bindings support to MACBindingController
-  - e4df891b 2026-11-27T15:29:10+01:00 Add MACBindingController
-  - 5d65b58a 2026-11-27T15:29:10+01:00 Add configuration flag to disable ARP/NDP flooding to UDNs
-  - e19548cc 2026-11-27T15:29:09+01:00 node: limit localnet NORMAL flows to localnet bridges
-
-- kubernetes image-amd64 4608138db381874dacf91e8262cedd33df913b26 to 570dda235432314c18c601592523cadcc9d9b6b6
-  - 7ad71414e 2026-11-25T18:02:05Z UPSTREAM: <drop>: hack/update-vendor.sh, make update and update image
-  - 496e42aee 2026-11-25T10:40:27Z Release commit for Kubernetes v1.36.7
-  - ddb426879 2026-11-19T13:32:59-07:00 [release-1.36] upgrade .go-version to 1.26.11
-  - d91d00eef 2026-11-19T13:32:57-07:00 [release-1.36] Update build images to Go 1.26.11
-  - 89d1070a0 2026-11-19T22:22:11+08:00 Fix TestEventSeries flaky only focus on testPod namespace
-  - 3b566d181 2026-11-18T14:19:36-05:00 Fix code that can cause crash for KCM and kubelet for vsphere volumes
-  - 71b391bb0 2026-11-17T13:24:09+01:00 apiserver: let net/http pool the HTTP/2 test connections
-  - cf251c3b3 2026-11-17T13:15:18+01:00 certificates: build the empty DNSName test certificate by hand
-  - 8a8456ed2 2026-11-16T12:01:34-05:00 Improve webhook client config IP matching, encoded handling
-  - 4feaaa752 2026-11-16T14:06:48Z scheduler: split Pod update with a changed UID into delete and add
-  - a131bddd3 2026-11-04T22:42:07Z Update cmd/kube-proxy/app/server.go
-  - 9d7f7b48b 2026-11-04T22:42:07Z kube-proxy: avoid missing initial topology update
-  - c93ff3f45 2026-11-03T21:50:42Z Refresh cached Node UID when creating or verifying CSINode ownership
-  - ac6f493a7 2026-11-03T01:26:33+05:30 kubeadm: i observe before, `upgrade plan` crashed. Now it shows an error.
-  - d374fda33 2026-10-30T20:39:42+05:30 kubeadm: the missing CA hint shows again
-  - 3ba5a2b01 2026-10-29T15:17:52+01:00 kubelet: Handle corrupted subpath mount points during container restart
-  - c5e2e4588 2026-10-29T15:17:52+01:00 kubelet: Do not use deprecated function for checking mount point
-  - 126fb6d06 2026-10-29T20:07:17+08:00 apiserver: deflake TestTimeTravelHealthcheck
-  - 09b313e7f 2026-10-28T22:27:44-04:00 Dereference pointer args passed to %d in Errorf/Fatalf calls
-  - 59d94033d 2026-10-28T16:30:29-04:00 Tolerate json/v2 output in YAML tests
-  - 169d49645 2026-10-28T16:30:29-04:00 Tolerate json/v2 invalid UTF-8 munging in unstructured serialization tests
-  - 442e63b4d 2026-10-27T12:15:28Z Update CHANGELOG/CHANGELOG-1.36.md for v1.36.6
-  - eb809e2b3 2026-10-26T23:11:46+05:30 kubeadm: fix etcd data rollback and retry the etcd backup
-  - 922045dda 2026-10-26T22:22:22+05:30 kubeadm: retry etcd member listing on transient errors
-  - 388ac1269 2026-10-22T11:31:34-04:00 Validate labels and annotations in pods/binding
-  - 8021e4e8d 2026-10-20T10:11:35+02:00 kubelet: Reject subordinate ID ranges ending at or past 2^32-1
-  - 36612d1c6 2026-10-20T10:11:35+02:00 kubelet: Don't allocate the 2^32-1 user to a pod
-  - a4c6a9b36 2026-10-20T10:11:35+02:00 kubelet: Properly handle missing getsubids executable
-  - 3cb4946e3 2026-10-19T10:41:01-07:00 fix: extend csrf filter for kubectl proxy
-  - 3b98b5c5f 2026-10-13T12:54:24+05:30 cluster/gce: use newest family image
-  - 9a6b5b3c2 2026-07-28T13:08:13-07:00 kubelet: adapt probe worker regression test to release-1.36
-  - 6ae64a506 2026-07-28T13:08:12-07:00 kubelet: detach probe workers from the pod sync context
-
-- oc image-arm64 5f5d12605c98ef982ce50dd9f008aa31f20b9952 to 4cf66c9b8237608099e8a758b4193a4b65d8f556
-  - 19af983c 2026-11-24T17:59:41Z [release-5.0] OCPBUGS-143724: update x/net to v0.62.0 to fix CVE-2026-78660
-  - 8955a92a 2026-11-20T16:49:50Z [release-5.0] OCPBUGS-143724: update x/net to v0.60.0 to fix CVE-2026-78660
-
-- ovn-kubernetes image-arm64 8c978ec35f998bb77441fd1e8b14646312f8f72d to e5c0cec27a0869e0f531a634e99233ae767ad500
-  - 8678d031 2026-11-23T15:41:22+05:30 evpn: fix nil dereference in shouldDeleteNeighbors
-
-- kubernetes image-arm64 4608138db381874dacf91e8262cedd33df913b26 to 7feca13e80a86f5e59370b36d76ae74c9d35cb01
+- kubernetes embedded-component 570dda235432314c18c601592523cadcc9d9b6b6 to 7feca13e80a86f5e59370b36d76ae74c9d35cb01
   - c93f4c0f2 2026-12-08T17:43:09Z UPSTREAM: 144792: client-go/util/jsonpath: make FindResults safe for concurrent use
   - c0a634b3c 2026-12-08T17:41:54Z UPSTREAM: 144791: Validate namespace and name in metadata client requests
-  - 7ad71414e 2026-11-25T18:02:05Z UPSTREAM: <drop>: hack/update-vendor.sh, make update and update image
-  - 496e42aee 2026-11-25T10:40:27Z Release commit for Kubernetes v1.36.7
-  - ddb426879 2026-11-19T13:32:59-07:00 [release-1.36] upgrade .go-version to 1.26.11
-  - d91d00eef 2026-11-19T13:32:57-07:00 [release-1.36] Update build images to Go 1.26.11
-  - 89d1070a0 2026-11-19T22:22:11+08:00 Fix TestEventSeries flaky only focus on testPod namespace
-  - 3b566d181 2026-11-18T14:19:36-05:00 Fix code that can cause crash for KCM and kubelet for vsphere volumes
-  - 71b391bb0 2026-11-17T13:24:09+01:00 apiserver: let net/http pool the HTTP/2 test connections
-  - cf251c3b3 2026-11-17T13:15:18+01:00 certificates: build the empty DNSName test certificate by hand
-  - 8a8456ed2 2026-11-16T12:01:34-05:00 Improve webhook client config IP matching, encoded handling
-  - 4feaaa752 2026-11-16T14:06:48Z scheduler: split Pod update with a changed UID into delete and add
-  - a131bddd3 2026-11-04T22:42:07Z Update cmd/kube-proxy/app/server.go
-  - 9d7f7b48b 2026-11-04T22:42:07Z kube-proxy: avoid missing initial topology update
-  - c93ff3f45 2026-11-03T21:50:42Z Refresh cached Node UID when creating or verifying CSINode ownership
-  - ac6f493a7 2026-11-03T01:26:33+05:30 kubeadm: i observe before, `upgrade plan` crashed. Now it shows an error.
-  - d374fda33 2026-10-30T20:39:42+05:30 kubeadm: the missing CA hint shows again
-  - 3ba5a2b01 2026-10-29T15:17:52+01:00 kubelet: Handle corrupted subpath mount points during container restart
-  - c5e2e4588 2026-10-29T15:17:52+01:00 kubelet: Do not use deprecated function for checking mount point
-  - 126fb6d06 2026-10-29T20:07:17+08:00 apiserver: deflake TestTimeTravelHealthcheck
-  - 09b313e7f 2026-10-28T22:27:44-04:00 Dereference pointer args passed to %d in Errorf/Fatalf calls
-  - 59d94033d 2026-10-28T16:30:29-04:00 Tolerate json/v2 output in YAML tests
-  - 169d49645 2026-10-28T16:30:29-04:00 Tolerate json/v2 invalid UTF-8 munging in unstructured serialization tests
-  - 442e63b4d 2026-10-27T12:15:28Z Update CHANGELOG/CHANGELOG-1.36.md for v1.36.6
-  - eb809e2b3 2026-10-26T23:11:46+05:30 kubeadm: fix etcd data rollback and retry the etcd backup
-  - 922045dda 2026-10-26T22:22:22+05:30 kubeadm: retry etcd member listing on transient errors
-  - 388ac1269 2026-10-22T11:31:34-04:00 Validate labels and annotations in pods/binding
-  - 8021e4e8d 2026-10-20T10:11:35+02:00 kubelet: Reject subordinate ID ranges ending at or past 2^32-1
-  - 36612d1c6 2026-10-20T10:11:35+02:00 kubelet: Don't allocate the 2^32-1 user to a pod
-  - a4c6a9b36 2026-10-20T10:11:35+02:00 kubelet: Properly handle missing getsubids executable
-  - 3cb4946e3 2026-10-19T10:41:01-07:00 fix: extend csrf filter for kubectl proxy
-  - 3b98b5c5f 2026-10-13T12:54:24+05:30 cluster/gce: use newest family image
-  - 9a6b5b3c2 2026-07-28T13:08:13-07:00 kubelet: adapt probe worker regression test to release-1.36
-  - 6ae64a506 2026-07-28T13:08:12-07:00 kubelet: detach probe workers from the pod sync context
+
+- machine-config-operator embedded-component 219beca07ce47711da2752944d46106d7ecbed09 to 8f31c143aee3aeeb26cb8787e2be06f0b08e554c
+  - 71656200 2026-12-07T12:20:11Z OCPBUGS-143026: Don't clean initramfs state of device-bound or network-root NICs
+
+- operator-framework-olm embedded-component bff086263f7a3ac29fc06141e58f4a272d88ec39 to 3b77cfc828e8d793115686eb998f62f341b75820
+  - 6451fa53 2026-12-08T15:00:52-05:00 [release-5.0]: Replace k8s.io/client-go with local patched copy
+  - c4ef5d9c 2026-12-02T17:47:28-05:00 [release-5.0]: Validate namespace and name in vendored client-go metadata client
+
+- ovn-kubernetes image-amd64 8c978ec35f998bb77441fd1e8b14646312f8f72d to e5c0cec27a0869e0f531a634e99233ae767ad500
+  - 8678d031 2026-11-23T15:41:22+05:30 evpn: fix nil dereference in shouldDeleteNeighbors
+
+- kubernetes image-amd64 570dda235432314c18c601592523cadcc9d9b6b6 to 7feca13e80a86f5e59370b36d76ae74c9d35cb01
+  - c93f4c0f2 2026-12-08T17:43:09Z UPSTREAM: 144792: client-go/util/jsonpath: make FindResults safe for concurrent use
+  - c0a634b3c 2026-12-08T17:41:54Z UPSTREAM: 144791: Validate namespace and name in metadata client requests
 
