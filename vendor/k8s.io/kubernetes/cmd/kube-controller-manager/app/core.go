@@ -24,6 +24,7 @@ import (
 	"errors"
 	"fmt"
 	"net"
+	"net/http"
 	"strings"
 	"time"
 
@@ -618,7 +619,14 @@ func startGarbageCollectorController(ctx context.Context, controllerContext Cont
 	// Increase garbage collector controller's throughput: each object deletion takes two API calls,
 	// so to get |config.QPS| deletion rate we need to allow 2x more requests for this controller.
 	config.QPS *= 2
-	metadataClient, err := metadata.NewForConfig(config)
+	gcHTTPClient, err := restclient.HTTPClientFor(config)
+	if err != nil {
+		return nil, true, err
+	}
+	gcHTTPClient.CheckRedirect = func(req *http.Request, via []*http.Request) error {
+		return fmt.Errorf("unexpected redirect to %q", req.URL.String())
+	}
+	metadataClient, err := metadata.NewForConfigAndClient(config, gcHTTPClient)
 	if err != nil {
 		return nil, true, err
 	}
