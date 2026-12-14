@@ -138,8 +138,7 @@ Simulate Metrics Server Serving Certificate Retry Ceiling
     ...    service.alpha.openshift.io/serving-cert-generation-error-name=metrics-server-tls
     Run With Kubeconfig    ${annotate}
     Resume Service CA Controller
-    Wait Until Keyword Succeeds    30s    5s
-    ...    Metrics Server Serving Cert Generation Should Be Blocked
+    Serving Cert Generation Should Stay Blocked
     RETURN    ${old_uid}
 
 Metrics Server Serving Cert Generation Should Be Blocked
@@ -156,22 +155,42 @@ Metrics Server Serving Cert Generation Should Be Blocked
     Should Be Equal As Strings    ${error_name}    metrics-server-tls
     Metrics Server Serving Certificate Secret Should Be Absent
 
+Serving Cert Generation Should Stay Blocked
+    [Documentation]    Give the resumed controller a settle window and require
+    ...    the ceiling to hold. Robot Framework runs its retries only after
+    ...    failures, so the blocked-state assertion alone could pass before
+    ...    the controller ever reconciled.
+    Sleep    10s
+    Wait Until Keyword Succeeds    30s    5s
+    ...    Metrics Server Serving Cert Generation Should Be Blocked
+
 Pause Service CA Controller
-    [Documentation]    Scale service-ca to zero and wait until no replicas are
-    ...    available, so its Service and Secret watchers cannot react while
-    ...    the ceiling state is assembled.
+    [Documentation]    Scale service-ca to zero and wait until the controller
+    ...    process is gone: availableReplicas excludes terminating pods, so
+    ...    a still-running process could react to the Secret deletion and
+    ...    Service update that follow while the ceiling state is assembled.
     Run With Kubeconfig
     ...    oc scale deployment service-ca -n openshift-service-ca --replicas=0
     Wait Until Keyword Succeeds    60s    5s
     ...    Deployment Available Replicas Should Be    service-ca    openshift-service-ca    ${0}
+    Wait Until Keyword Succeeds    90s    5s
+    ...    Service CA Pods Should Be Gone
 
 Resume Service CA Controller
-    [Documentation]    Scale service-ca back to one replica. Any reconcile after the
-    ...    resume finds the ceiling bookkeeping in place and bails without
-    ...    regenerating, so the blocked state is verified by the caller once
-    ...    the controller has had a settle window.
+    [Documentation]    Scale service-ca back to one replica and wait until the
+    ...    controller is available, so the blocked-state check that follows
+    ...    sees a running controller.
     Run With Kubeconfig
     ...    oc scale deployment service-ca -n openshift-service-ca --replicas=1
+    Wait Until Keyword Succeeds    120s    10s
+    ...    Deployment Available Replicas Should Be    service-ca    openshift-service-ca    ${1}
+
+Service CA Pods Should Be Gone
+    [Documentation]    No service-ca pod object remains, so no controller
+    ...    process can react while the ceiling state is assembled.
+    ${pods}=    Run With Kubeconfig
+    ...    oc get pods -n openshift-service-ca -o jsonpath='{.items[*].metadata.name}'
+    Should Be Empty    ${pods}
 
 Deployment Available Replicas Should Be
     [Documentation]    The deployment reports the expected number of available
@@ -207,13 +226,17 @@ Metrics Server Serving Certificate Secret Should Be Recreated
     Should Be Equal    ${owner}    metrics-server
 
 Clear Metrics Server Serving Certificate Failure State
-    [Documentation]    Leave the service-ca retry bookkeeping clear and the controller
-    ...    running: on a failure mid-setup the controller could still be scaled
-    ...    to zero, and the recorded error name must be cleared along with the
+    [Documentation]    Leave the service-ca retry bookkeeping clear and the
+    ...    controller running: a mid-setup failure could leave the controller
+    ...    scaled to zero, so restoration is retried and verified instead of
+    ...    best-effort — a silent zero would poison every later check on
+    ...    this cluster. The recorded error name is cleared along with the
     ...    counter and message for both beta and alpha annotations.
-    Run With Kubeconfig
+    Wait Until Keyword Succeeds    60s    10s
+    ...    Run With Kubeconfig
     ...    oc scale deployment service-ca -n openshift-service-ca --replicas=1
-    ...    allow_fail=${TRUE}
+    Wait Until Keyword Succeeds    180s    10s
+    ...    Deployment Available Replicas Should Be    service-ca    openshift-service-ca    ${1}
     ${clear_beta}=    Catenate    SEPARATOR=${SPACE}
     ...    oc annotate service metrics-server -n ${METRICS_NS}
     ...    service.beta.openshift.io/serving-cert-generation-error-
