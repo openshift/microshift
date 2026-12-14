@@ -2,7 +2,7 @@
 images:
   - name: multus-cni-microshift
     newName: quay.io/openshift-release-dev/ocp-v4.0-art-dev
-    digest: sha256:2cb1950ee816ce319f658dc3eaa4ec7c0674f6e98929fef5b8830bc7881b58af
+    digest: sha256:094e18bc8dd79855ab021e14d91a40cf87e8c206a3ed9e28ebdf6492354ed807
   - name: containernetworking-plugins-microshift
     newName: quay.io/openshift-release-dev/ocp-v4.0-art-dev
-    digest: sha256:a1ca72f80da0bdbb60b7369b620aa7a50252ac41b14e1ec8adf94b8e1afd3535
+    digest: sha256:e56792257eb588c8addd7f2500c01b2c8ba89583e76bec2605205ac0071f7f21
