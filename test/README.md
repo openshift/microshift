@@ -172,7 +172,7 @@ Images are organized into "layers" that contain "groups".
 
 Each layer has its designation:
 - `base` layer is a prerequisite for all the subsequent ones
-- `presubmit` layer contains images used in presubmit CI jobs
+- `source` layer contains images built from the current MicroShift source
 - `periodic` layer contains images used in periodic CI jobs
 
 Layers are built one after the other. Each group in a given layer is built
@@ -252,26 +252,25 @@ Sometimes it is useful to use the same image via a different
 reference. To define an alias from one ref to another, create a file
 with the name of the desired alias and the extension `.alias`
 containing the name of the reference the alias should point to. For
-example, to create an alias `rhel-9.2-microshift-source-aux` for
-`rhel-9.2-microshift-source`:
+example, to create an alias `rhel-9.8-microshift-source-aux` for
+`rhel-9.8-microshift-source`:
 
 ```
-$ cat ./test/image-blueprints/layer2-presubmit/group1/rhel-9.2-microshift-source-aux.alias
-rhel-9.2-microshift-source
+$ cat ./test/image-blueprints/layer2-source/group1/rhel-9.8-microshift-source-aux.alias
+rhel-9.8-microshift-source
 ```
 
 #### Installer ISO Images
 
 To create an ISO with an installer image from a blueprint, create a
 file with the extension `.image-installer` containing the name of the
-blueprint to base the image on. For example, to create a `rhel92.iso`
-file from the `rhel-9.2` blueprint:
+blueprint to base the image on. For example, to create a `rhel98.iso`
+file from the `rhel-9.8` blueprint:
 
 ```
-$ cat ./test/image-blueprints/layer1-base/group1/rhel92.image-installer
-rhel-9.2
+$ cat ./test/image-blueprints/layer1-base/group4/rhel98.image-installer
+rhel-9.8
 ```
-
 
 ### Bootc Images
 
