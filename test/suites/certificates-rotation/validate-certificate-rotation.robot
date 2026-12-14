@@ -135,19 +135,26 @@ Restore System Date
     ...    wrong date. When restoration is needed it must reach
     ...    synchronization; failing visibly is better than skipping.
     ...
-    ...    Synchronization is the primary signal and never depends on a
-    ...    sysconfwatch restart: when a prior restoration already stepped the
-    ...    clock and restarted MicroShift, a PID-change wait on the new PID
-    ...    would block the sync check forever, and an in-flight restart is
-    ...    tolerated by the readiness wait instead.
+    ...    When chronyd was stopped the clock was moved by a test, and the
+    ...    step back makes sysconfwatch restart MicroShift: wait for the new
+    ...    process and refresh the kubeconfig, whose client certificate was
+    ...    captured while the clock was moved. When chronyd was active the
+    ...    clock was never moved — no restart is coming, so only the
+    ...    kubeconfig is refreshed and a PID-change wait would time out.
     ${synced}    ${rc}=    Execute Command
     ...    timedatectl show -p NTPSynchronized --value
     ...    sudo=True    return_rc=True
     IF    '${synced.strip()}' == 'yes'    RETURN
+    ${chronyd_state}=    Command Should Work    systemctl show chronyd -p ActiveState --value
+    ${ushift_pid}=    MicroShift Process ID
     Start Chronyd Without Wall Clock Sleep
     Wait For Synchronization Monotonically
-    ${ushift_pid}=    MicroShift Process ID
     IF    '${ushift_pid.strip()}' == ''    RETURN
+    IF    '${chronyd_state.strip()}' != 'active'
+        Kubeconfig Reflects The Clock Step Restart    ${ushift_pid}
+    ELSE
+        Setup Kubeconfig
+    END
     # Suite teardown's job is the clock; wait for readiness only when the
     # service is actually meant to be running. A stopped MicroShift here
     # means a test left it stopped — the ready wait would only time out.
@@ -319,11 +326,17 @@ Move Clock Past CA Expiry With MicroShift Stopped
 Date Restore Is Unnecessary
     [Documentation]    True when the clock was never changed — the test failed before
     ...    moving it: chronyd is still active and the clock synchronized, so
-    ...    waiting for a sysconfwatch restart would just time out.
+    ...    waiting for a sysconfwatch restart would just time out. The
+    ...    synchronization state is read once without a failing wait:
+    ...    chronyd can be active but not yet synchronized, and a wait that
+    ...    gives up would abort the restore instead of letting it proceed.
     ${chronyd_state}=    Command Should Work    systemctl show chronyd -p ActiveState --value
     IF    '${chronyd_state.strip()}' != 'active'    RETURN    ${False}
-    Wait Until Keyword Succeeds    12x    5s    System Date Should Be Synchronized
-    RETURN    ${True}
+    ${synced}    ${rc}=    Execute Command
+    ...    timedatectl show -p NTPSynchronized --value
+    ...    sudo=True    return_rc=True
+    IF    ${rc} == 0 and '${synced.strip()}' == 'yes'    RETURN    ${True}
+    RETURN    ${False}
 
 Restore Date With Fresh SSH Connection
     [Documentation]    Restore the system date after a large clock jump without

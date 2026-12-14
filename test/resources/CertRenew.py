@@ -50,9 +50,12 @@ def _upload_script():
 def load_snapshot(path):
     """Load an identity snapshot written by Save Certificate Identity Snapshot.
 
-    Rejects rows with an empty fingerprint: the producer writes a row even
-    when openssl fails for a file, and silently accepting empty fields would
-    let a broken snapshot pass the comparison as a change to nothing.
+    Rejects rows that are not exactly six fields and rows with an empty
+    fingerprint, public key hash, or serial number: the producer writes a
+    row even when an openssl query fails for a file, and silently
+    accepting empty fields would let a broken snapshot pass the
+    comparison as a change to nothing — an empty spki or serial compares
+    equal in both snapshots and hides the failure.
     """
     snap = {}
     with open(path) as f:
@@ -60,8 +63,10 @@ def load_snapshot(path):
             if not line.strip():
                 continue
             fields = line.rstrip("\n").split("|")
+            if len(fields) != 6:
+                raise ValueError(f"malformed snapshot row: {fields[0]}")
             record = dict(zip(("fp", "spki", "serial", "subject", "san"), fields[1:]))
-            if not record["fp"]:
+            if not (record["fp"] and record["spki"] and record["serial"]):
                 raise ValueError(f"incomplete snapshot row (openssl failed?): {fields[0]}")
             snap[fields[0]] = record
     return snap

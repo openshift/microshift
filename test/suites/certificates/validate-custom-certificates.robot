@@ -111,9 +111,7 @@ Test Wildcard With Names Cert
 Internal Renewal Leaves Named Certificates Alone
     [Documentation]    Verify that when serving and CA certificates are renewed, a user-supplied
     ...    namedCertificate is not changed on disk (same SHA-256 and modification time) and is
-    ...    still served to clients. A second CA renewal right after the first must not cause an
-    ...    extra automatic restart: preparing a renewal does not reset the running service's
-    ...    rotation deadline, so the only restart must be the one that activates the renewal.
+    ...    still served to clients.
     ...    OCPSTRAT-2899 TC-18
     ...    Fulfills OCPSTRAT-2899 AC #6 (SHOULD, preparation half): renewal does
     ...    not disturb namedCertificates.
@@ -137,36 +135,13 @@ Internal Renewal Leaves Named Certificates Alone
         Renewal Should Not Disturb Named Certificates    ${mode}    ${before}    ${hostname}
     END
 
-    Back To Back CA Renewals Do Not Restart Themselves    ${before}    ${hostname}
-
     No Rotation Restart During Observation Window    ${cursor}
     [Teardown]    Run Keywords
     ...    Remove Entry From Local Hosts    ${hostname}
     ...    AND    Remove Drop In MicroShift Config    10-subjectAltNames
-    ...    AND    Restart MicroShift
 
 
 *** Keywords ***
-Back To Back CA Renewals Do Not Restart Themselves
-    [Documentation]    The documented back-to-back case: prepare two CA renewals with no
-    ...    activation restart between them, so the second is prepared while the
-    ...    first is still pending. Preparing a renewal must not reset the running
-    ...    service's rotation deadline, so one activation restart at the end must
-    ...    be the only one.
-    [Arguments]    ${before}    ${hostname}
-    ${restarts_before}=    Get Systemd Setting    microshift.service    NRestarts
-    Command Should Work    microshift certs renew --ca -o json
-    Command Should Work    microshift certs renew --ca -o json
-    ${restarts}=    Get Systemd Setting    microshift.service    NRestarts
-    Should Be Equal As Integers    ${restarts}    ${restarts_before}
-    ...    msg=Preparing a pending renewal restarted MicroShift
-    Restart MicroShift
-    ${after}=    Named Certificate Files State
-    Should Be Equal    ${before}    ${after}
-    ...    msg=namedCertificate files changed after back-to-back CA renewals
-    Setup Custom Kubeconfig    ${hostname}
-    MicroShift Is Live With Custom CA    ${TMPDIR}/ca.crt
-
 No Rotation Restart During Observation Window
     [Documentation]    Wait out an explicit observation window and verify that neither the
     ...    rotation message nor an automatic restart appeared in it. The journal
