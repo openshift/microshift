@@ -1,3 +1,16 @@
-- oc image-arm64 cb89b608d4c8d322c5aa5d2776ec43936f1f47e3 to 942681d0623549ff46253068440d532bab1314be
-  - a7ed964b 2026-11-30T19:29:07+05:30 Add sustaining fork for CVE-2026-116591 mitigation in release-4.16
+- kube-rbac-proxy image-arm64 c38f4734c6b6931c75d46674122fb4b838b6e64b to 7c842a18970f21066d1ccae2f665b525d21d5766
+  - e9502e1 2026-09-29T21:54:15+05:30 Replace golang.org/x/net with github.com/openshift-sustaining/net v0.35.0-sec.4 to resolve CVE-2026-39821
+  - 411d85e 2026-09-14T11:55:50+01:00 OCPBUGS-103019: Replace golang.org/x/net with sustaining fork
+
+- ovn-kubernetes image-arm64 5b9965d5d19411ac369126a15863210ed2cb4110 to 90efd58d38de682316431e2267052cc3a55f4862
+  - 83eb06d4 2026-11-05T06:28:17+00:00 UPSTREAM: <carry>: Bump golang.org/x/net to openshift-sustaining fork to fix CVE-2026-33814
+
+- kubernetes image-arm64 50f4c35af9b866bf81c1087151664d2a0b6ad4f9 to be668dc17cdd4c533da533bf109bcc5cc1c6dafd
+  - 59de1e39f 2026-12-08T14:29:02-05:00 UPSTREAM: <carry>: Backport current downstream approver changes.
+  - 961c17288 2026-12-08T17:42:40+00:00 UPSTREAM: 144792: client-go/util/jsonpath: make FindResults safe for concurrent use
+  - 494af1d85 2026-12-08T17:41:06+00:00 UPSTREAM: 144791: Validate namespace and name in metadata client requests
+
+- service-ca-operator image-arm64 538c7b98a689e573b61e1abb1cb649da470c5fac to ffb9fa6351d34f3e143848628dc149d279d1a619
+  - 956b5dc 2026-08-24T17:54:05+02:00 UPSTREAM: <carry>: OCPBUGS-103084: Bump golang.org/x/net to v0.35.0-sec.3
+  - 889e09a 2026-08-24T17:54:04+02:00 UPSTREAM: <drop>: OCPBUGS-103084: Bump golang.org/x/net to v0.35.0-sec.3
 
