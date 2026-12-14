@@ -503,11 +503,7 @@ Enable Trust Manager
     Oc Apply    -f ${TRUST_MANAGER_CR_FILE}
     Wait Until Keyword Succeeds    30x    10s
     ...    Labeled Pod Should Be Ready    app.kubernetes.io/name=cert-manager-trust-manager    ns=${TRUST_MANAGER_NS}
-    # Pod readiness does not guarantee that the API server trusts the webhook
-    # (caBundle injection might be late). To make sure the trust-manager webhook
-    # is really ready, wait until a server-side dry-run of a Bundle succeeds.
-    Wait Until Keyword Succeeds    5m    10s
-    ...    Apply Template    ${TRUST_BUNDLE_SRC_SECRET_TMPL}    --dry-run=server --request-timeout=10s
+    Wait For Trust Manager Webhook
 
 Enable Trust Manager With Default CA Package
     [Documentation]    Deploy trust-manager with the default CA package enabled so that Bundles
@@ -518,6 +514,13 @@ Enable Trust Manager With Default CA Package
     ...    Labeled Pod Should Be Ready    app.kubernetes.io/name=cert-manager-trust-manager    ns=${TRUST_MANAGER_NS}
     Wait Until Keyword Succeeds    30x    10s
     ...    TrustManager CR Should Be Ready
+    Wait For Trust Manager Webhook
+
+Wait For Trust Manager Webhook
+    [Documentation]    Wait for the API server to trust the webhook; pod readiness does
+    ...    not guarantee that the webhook's CA bundle has been injected.
+    Wait Until Keyword Succeeds    5m    10s
+    ...    Apply Template    ${TRUST_BUNDLE_SRC_SECRET_TMPL}    --dry-run=server --request-timeout=10s
 
 Disable Trust Manager
     [Documentation]    Remove the TrustManager CR and leftover Bundle.
