@@ -136,9 +136,12 @@ Internal Renewal Leaves Named Certificates Alone
     END
 
     No Rotation Restart During Observation Window    ${cursor}
+    # On failure, restart so an unconsumed pending renewal cannot activate
+    # inside a later randomized test (the renewal suite's cleanup rule).
     [Teardown]    Run Keywords
     ...    Remove Entry From Local Hosts    ${hostname}
     ...    AND    Remove Drop In MicroShift Config    10-subjectAltNames
+    ...    AND    Run Keyword If Test Failed    Restart MicroShift
 
 
 *** Keywords ***
