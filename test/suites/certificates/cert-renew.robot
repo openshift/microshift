@@ -6,6 +6,7 @@ Resource            ../../resources/dns.resource
 Resource            ../../resources/microshift-config.resource
 Resource            ../../resources/microshift-host.resource
 Resource            ../../resources/microshift-process.resource
+Resource            ../../resources/certificates.resource
 Library             Collections
 Library             ../../resources/DataFormats.py
 Library             ../../resources/CertRenew.py
@@ -40,12 +41,12 @@ Running Service Allows Pending Renewal
     ${rc}=    Execute Command
     ...    flock -n -x ${RUNTIME_LOCK} true    sudo=True    return_stdout=False    return_rc=True
     Should Be Equal As Integers    ${rc}    1
-    Certificate Status Document
+    Certificate Status
 
 Dry Run Validates Both Modes Without Changing Material
     [Documentation]    JSON and YAML planning work while running and preserve certificates, keys, and kubeconfigs.
     ${before}=    Certificate Material Digest
-    ${status}=    Certificate Status Document
+    ${status}=    Certificate Status
     FOR    ${mode}    IN    serving    ca
         FOR    ${format}    IN    json    yaml
             ${result}=    Renewal Document    ${mode}    ${format}    --dry-run
@@ -96,7 +97,7 @@ Renewal Can Replace Pending Material While Running
     [Documentation]    Both modes prepare successfully without touching active files or restarting the service.
     ${before}=    Certificate Material Digest
     ${pid}=    MicroShift Process ID
-    ${status}=    Certificate Status Document
+    ${status}=    Certificate Status
     FOR    ${mode}    IN    serving    ca
         ${result}=    Renewal Document    ${mode}    json
         Validate Renewal Document    ${result}    ${mode}    ${False}    ${status}
@@ -163,7 +164,7 @@ Busy Certificate Lock Reports Appropriate Errors
 Leaf Renewal Keeps CAs Unchanged
     [Documentation]    Prepare leaves online, preserve active TLS and CA bytes, and activate only on restart.
     ${pods_before}=    Certificate Consumer Pod UIDs
-    ${before}=    Certificate Status Document
+    ${before}=    Certificate Status
     ${files_before}=    Certificate Material Digest
     ${served_before}=    Served Certificate Fingerprints
     ${ca_before}=    CA Material Digest
@@ -187,7 +188,7 @@ CA Renewal Updates The Whole Chain
     [Documentation]    Prepare all CAs online with old credentials still usable; activate the new chain on restart.
     ${serial_before}=    Command Should Work    cat ${KUBELET_SIGNER_DIR}/serial.txt
     ${pods_before}=    Certificate Consumer Pod UIDs
-    ${before}=    Certificate Status Document
+    ${before}=    Certificate Status
     ${files_before}=    Certificate Material Digest
     ${served_before}=    Served Certificate Fingerprints
     ${ca_before}=    CA Material Digest
@@ -243,7 +244,7 @@ Unchanged Certificates Do Not Restart Managed Pods
 Stopped Renewal Waits For Startup Too
     [Documentation]    Preparation while stopped has the same pending contract and does not start the service.
     Stop MicroShift
-    ${before}=    Certificate Status Document
+    ${before}=    Certificate Status
     ${files_before}=    Certificate Material Digest
     ${result}=    Renewal Document    serving    yaml
     Validate Renewal Document    ${result}    serving    ${False}    ${before}
@@ -275,7 +276,7 @@ Unrelated Configuration Change Still Activates Renewal
 
 Configured Lifetimes Can Be Prepared While Running
     [Documentation]    CLI reads new validity settings without a restart; activation still waits for startup.
-    ${before}=    Certificate Status Document
+    ${before}=    Certificate Status
     ${digest}=    Certificate Material Digest
     ${pid}=    MicroShift Process ID
     Drop In Certificate Policy
@@ -444,7 +445,7 @@ Restore Certificate Policy
 Certificate Policy Changed Without Reissuing
     [Documentation]    The CLI reads the updated policy but existing certificate validity stays unchanged.
     [Arguments]    ${before}
-    ${configured}=    Certificate Status Document
+    ${configured}=    Certificate Status
     ${before_dates}=    Evaluate
     ...    [(i['service'], i['name'], i['notBefore'], i['notAfter']) for i in $before['items']]
     ${configured_dates}=    Evaluate
@@ -460,7 +461,7 @@ Configured Certificate Lifetimes Are Applied
     ...    lifetimes (1y, 10y for admin-kubeconfig-client) instead of the configured
     ...    servingValidity (observed 2026-11-05 host run).
     [Arguments]    ${renewed_cas}    ${result}    ${serving_hours}    ${ca_hours}
-    ${status}=    Certificate Status Document
+    ${status}=    Certificate Status
     ${ca_expiries}=    Evaluate    {i['name']: i['notAfter'] for i in $status['items'] if i['role'] == 'ca'}
     FOR    ${item}    IN    @{status}[items]
         Should Be Equal    ${item}[status]    Healthy
@@ -508,12 +509,6 @@ Certificate Lock Is Held
     ${rc}=    Execute Command
     ...    flock -n -x ${path} true    sudo=True    return_stdout=False    return_rc=True
     Should Be Equal As Integers    ${rc}    1
-
-Certificate Status Document
-    [Documentation]    Read the current inventory for comparison with renewal selection and results.
-    ${stdout}=    Command Should Work    microshift certs status -o json
-    ${document}=    Json Parse    ${stdout}
-    RETURN    ${document}
 
 Certificate Material Digest
     [Documentation]    Hash the active PKI and resources without logging any certificate or key material.
@@ -566,7 +561,7 @@ Certificate Renewal Warning Is Reported
 
 Rejected Renewal Warning Has Cleared
     [Documentation]    Successful activation removes rejected files and their persistent warning.
-    ${status}=    Certificate Status Document
+    ${status}=    Certificate Status
     FOR    ${warning}    IN    @{status}[warnings]
         Should Not Contain    ${warning}    A pending certificate renewal was rejected
     END
@@ -611,7 +606,7 @@ Validate Renewal Items
 Renewal Matches Current Status
     [Documentation]    Committed dates must match the certificates subsequently read by status.
     [Arguments]    ${result}
-    ${status}=    Certificate Status Document
+    ${status}=    Certificate Status
     ${expiries}=    Evaluate    {(i['service'], i['name']): i['notAfter'] for i in $status['items']}
     FOR    ${item}    IN    @{result}[items]
         Should Be True    $expiries[($item['service'], $item['name'])] == $item['newNotAfter']
@@ -626,7 +621,7 @@ CSR Signer Serial Has Advanced
 Renewal Activation Has Finished
     [Documentation]    Activation removes the pending generation and releases the operation lock.
     MicroShift Service Is Active
-    ${status}=    Certificate Status Document
+    ${status}=    Certificate Status
     Dictionary Should Not Contain Key    ${status}    pendingRenewal
     Command Should Work    test ! -e /var/lib/microshift/.cert-renewal
     Certificate Lock Is Stable
@@ -697,7 +692,7 @@ Router Can Reach The API Service
 Pending Renewal Matches Result
     [Documentation]    Status distinguishes active expiry dates from the prepared replacement dates.
     [Arguments]    ${result}
-    ${status}=    Certificate Status Document
+    ${status}=    Certificate Status
     Should Be Equal    ${status}[pendingRenewal][items]    ${result}[items]
     ${active}=    Evaluate    {(i['service'], i['name']): i['notAfter'] for i in $status['items']}
     FOR    ${item}    IN    @{result}[items]

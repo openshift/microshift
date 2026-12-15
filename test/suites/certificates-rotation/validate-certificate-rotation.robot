@@ -7,6 +7,7 @@ Resource            ../../resources/microshift-process.resource
 Resource            ../../resources/microshift-host.resource
 Resource            ../../resources/oc.resource
 Resource            ../../resources/ostree-health.resource
+Resource            ../../resources/certificates.resource
 Library             Collections
 Library             DateTime
 
@@ -22,7 +23,6 @@ ${ETCD_SIGNER_CA}                   /var/lib/microshift/certs/etcd-signer/ca.crt
 ${ETCD_PEER_CERT}                   /var/lib/microshift/certs/etcd-signer/etcd-peer/peer.crt
 ${ETCD_SERVING_CERT}                /var/lib/microshift/certs/etcd-signer/etcd-serving/peer.crt
 ${ETCD_APISERVER_CLIENT_CERT}       /var/lib/microshift/certs/etcd-signer/apiserver-etcd-client/client.crt
-${OSSL_CMD}                         openssl x509 -noout -dates -in
 ${OSSL_DATE_FORMAT}                 %b %d %Y
 ${TIMEDATECTL_DATE_FORMAT}          %Y-%m-%d %H:%M:%S
 # A one-year standard certificate enters ExpiresSoon after about 153 days.
@@ -72,7 +72,7 @@ Certificate Rotation
     Certs Should Expire On    ${KUBE_SCHEDULER_CLIENT_CERT}    ${cert_expiry_date}
     [Teardown]    Restore System Date
 
-Renewal Recovers From An Expired CA
+Renewal Recovers From An Expired CA    # robocop: off=LEN04
     [Documentation]    Verify that when an admin misses the renewal window and the CA has expired,
     ...    leaf-only renewal is refused with advice to use --ca, CA renewal succeeds, and the
     ...    renewed certificates are active and healthy after MicroShift starts. MicroShift is
@@ -104,7 +104,12 @@ Renewal Recovers From An Expired CA
     Should Be Equal    ${result}[status]    pending
 
     Start MicroShift
-    Wait For MicroShift Ready On Host
+    # Gate on the full cluster healthcheck, run on the target: it covers
+    # everything the readyz/livez endpoints did (API up) plus the state of
+    # the deployments, and the target's clock matches the renewed
+    # certificates while the CI controller's real-time clock does not.
+    Wait For MicroShift Service
+    Wait For MicroShift Healthcheck Success
     Renewed Chain Should Be Active And Healthy    ${result}
     # Restore the clock first: a Run Keywords chain stops at the first
     # failure, and leaving the date two days past CA expiry poisons every
@@ -173,20 +178,6 @@ Change System Date To
     Setup Kubeconfig
     Wait For MicroShift Healthcheck Success
 
-Compute Date After Days
-    [Documentation]    return system date after number of days elapsed from midnight tomorrow
-    [Arguments]    ${number_of_days}    ${date_format}
-    # Certificates are aligned to expire at midnight of the next day + validity
-    ${future_date}=    Command Should Work    TZ=UTC date "+${date_format}" -d "tomorrow + ${number_of_days} day"
-    RETURN    ${future_date}
-
-Certs Should Expire On
-    [Documentation]    verify if the certificate expires at given date.
-    [Arguments]    ${cert_file}    ${cert_expected_date}
-    ${expiration_date}=    Command Should Work
-    ...    ${OSSL_CMD} ${cert_file} | grep notAfter | cut -f2 -d'=' | awk '{printf ("%s %02d %d",$1,$2,$4)}'
-    Should Be Equal As Strings    ${cert_expected_date}    ${expiration_date}
-
 All Certificates Should Be Valid For Current Time
     [Documentation]    Wait for multiple certificate files to be regenerated and valid
 
@@ -204,33 +195,6 @@ All Certificates Should Be Valid For Current Time
         Wait Until Keyword Succeeds    30x    5s
         ...    Certificate Should Be Valid For Current Time    ${cert_file}
     END
-
-Certificate Should Be Valid For Current Time
-    [Documentation]    Verify that certificate is valid for the current system time
-    [Arguments]    ${cert_file}
-
-    ${cert_not_before}=    Command Should Work
-    ...    ${OSSL_CMD} ${cert_file} | grep notBefore | cut -f2 -d'=' | xargs -I {} date -d "{}" +%s
-    ${cert_not_after}=    Command Should Work
-    ...    ${OSSL_CMD} ${cert_file} | grep notAfter | cut -f2 -d'=' | xargs -I {} date -d "{}" +%s
-    ${current_time}=    Command Should Work    date +%s
-    Should Be True    ${cert_not_before} <= ${current_time}
-    ...    msg=Certificate NotBefore (${cert_not_before}) is after current time (${current_time})
-    Should Be True    ${current_time} <= ${cert_not_after}
-    ...    msg=Certificate NotAfter (${cert_not_after}) is before current time (${current_time})
-
-Get Cert Fingerprint
-    [Documentation]    Return the SHA256 fingerprint of a certificate
-    [Arguments]    ${cert_file}
-    ${fingerprint}=    Command Should Work
-    ...    openssl x509 -noout -fingerprint -sha256 -in ${cert_file}
-    RETURN    ${fingerprint}
-
-Certificate Status
-    [Documentation]    Return the parsed `microshift certs status` JSON document.
-    ${output}=    Command Should Work    microshift certs status -o json
-    ${status}=    Evaluate    json.loads($output)    modules=json
-    RETURN    ${status}
 
 Renewed Chain Should Be Active And Healthy
     [Documentation]    After recovery startup every certificate is Healthy and the
