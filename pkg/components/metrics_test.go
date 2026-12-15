@@ -202,8 +202,10 @@ func TestWaitForMetricsServerServingCertRecoversMissingSecret(t *testing.T) {
 	service.UID = "metrics-server-service-uid"
 	service.Annotations[servingCertGenerationErrorAnnotation] = "service-ca was unavailable"
 	service.Annotations[servingCertGenerationErrorNumAnnotation] = "10"
+	service.Annotations[servingCertGenerationErrorNameAnnotation] = metricsServerTLSResourceName
 	service.Annotations[alphaServingCertGenerationErrorAnnotation] = "service-ca was unavailable"
 	service.Annotations[alphaServingCertGenerationErrorNumAnnotation] = "10"
+	service.Annotations[alphaServingCertGenerationErrorNameAnnotation] = metricsServerTLSResourceName
 	clientset := fake.NewSimpleClientset(newServiceCADeployment(), service)
 
 	var serviceUpdates atomic.Int32
@@ -255,8 +257,10 @@ func TestWaitForMetricsServerServingCertRecoversMissingSecret(t *testing.T) {
 	for _, annotation := range []string{
 		servingCertGenerationErrorAnnotation,
 		servingCertGenerationErrorNumAnnotation,
+		servingCertGenerationErrorNameAnnotation,
 		alphaServingCertGenerationErrorAnnotation,
 		alphaServingCertGenerationErrorNumAnnotation,
+		alphaServingCertGenerationErrorNameAnnotation,
 	} {
 		if got := updatedService.Annotations[annotation]; got != "" {
 			t.Errorf("Service annotation %q = %q, want cleared", annotation, got)

@@ -41,10 +41,12 @@ const (
 	// The pinned service-ca controller stops trying after ten failures until these
 	// annotations are cleared. Keep these names in sync with
 	// service-ca-operator/pkg/controller/api.
-	servingCertGenerationErrorAnnotation         = "service.beta.openshift.io/serving-cert-generation-error"
-	servingCertGenerationErrorNumAnnotation      = "service.beta.openshift.io/serving-cert-generation-error-num"
-	alphaServingCertGenerationErrorAnnotation    = "service.alpha.openshift.io/serving-cert-generation-error"
-	alphaServingCertGenerationErrorNumAnnotation = "service.alpha.openshift.io/serving-cert-generation-error-num"
+	servingCertGenerationErrorAnnotation          = "service.beta.openshift.io/serving-cert-generation-error"
+	servingCertGenerationErrorNumAnnotation       = "service.beta.openshift.io/serving-cert-generation-error-num"
+	servingCertGenerationErrorNameAnnotation      = "service.beta.openshift.io/serving-cert-generation-error-name"
+	alphaServingCertGenerationErrorAnnotation     = "service.alpha.openshift.io/serving-cert-generation-error"
+	alphaServingCertGenerationErrorNumAnnotation  = "service.alpha.openshift.io/serving-cert-generation-error-num"
+	alphaServingCertGenerationErrorNameAnnotation = "service.alpha.openshift.io/serving-cert-generation-error-name"
 )
 
 type metricsServerServingCertWaitOptions struct {
@@ -174,8 +176,10 @@ func triggerMetricsServerServingCertReconciliation(ctx context.Context, clientse
 		annotations[metricsServerServingCertRecoveryAnnotation] = time.Now().UTC().Format(time.RFC3339Nano)
 		delete(annotations, servingCertGenerationErrorAnnotation)
 		delete(annotations, servingCertGenerationErrorNumAnnotation)
+		delete(annotations, servingCertGenerationErrorNameAnnotation)
 		delete(annotations, alphaServingCertGenerationErrorAnnotation)
 		delete(annotations, alphaServingCertGenerationErrorNumAnnotation)
+		delete(annotations, alphaServingCertGenerationErrorNameAnnotation)
 		service.SetAnnotations(annotations)
 
 		_, err = clientset.CoreV1().Services(metricsNamespace).Update(ctx, service, metav1.UpdateOptions{})
