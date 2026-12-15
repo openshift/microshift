@@ -269,7 +269,7 @@ def main():
     rhoai_release = try_get_env(RHOAI_RELEASE_ENV)
     lvms_release = try_get_env(LVMS_RELEASE_ENV)
     sriov_release = try_get_env(SRIOV_RELEASE_ENV)
-    opm_version = try_get_env(OPM_VERSION_ENV)
+    # opm_version = try_get_env(OPM_VERSION_ENV)
     base_branch_override = try_get_env(BASE_BRANCH_ENV, die=False)
 
     global REMOTE_DRY_RUN
@@ -289,7 +289,8 @@ def main():
         RebaseScript("rebase.sh", (release_amd, release_arm)),
         RebaseScript("rebase_ai_model_serving.sh", (rhoai_release,), no_branch=True),
         RebaseScript("rebase_sriov.sh", (sriov_release,), no_branch=True),
-        RebaseScript("rebase_cert_manager.sh", (opm_version,)),
+        # Temporarily skip cert-manager rebases because of the 1.21 regression.
+        # RebaseScript("rebase_cert_manager.sh", (opm_version,)),
         RebaseScript("rebase_lvms.sh", (lvms_registry, lvms_version.lstrip("v")), command="latest"),
     ]
     results = [script.run() for script in scripts]
