@@ -171,12 +171,12 @@ Pause Service CA Controller
     ...    Service CA Pods Should Be Gone
 
 Resume Service CA Controller
-    [Documentation]    Scale service-ca back to one replica and wait for the Available
-    ...    condition, so the blocked-state window that follows observes a
-    ...    running controller.
+    [Documentation]    Scale service-ca back to one replica and wait for the rollout
+    ...    to complete, so the blocked-state window that follows observes a
+    ...    running controller of the new generation.
     Run With Kubeconfig
     ...    oc scale deployment service-ca -n openshift-service-ca --replicas=1
-    Named Deployment Should Be Available    service-ca    ns=openshift-service-ca
+    Named Deployment Rollout Should Be Complete    service-ca    ns=openshift-service-ca
 
 Service CA Pods Should Be Gone
     [Documentation]    No service-ca pod object remains, so no controller
