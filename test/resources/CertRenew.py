@@ -83,13 +83,23 @@ def compare_snapshots(before_path, after_path, ca_renewal):
     certificate — this sub-CA included — renews with a new serial (verified
     2026-12-11 on a 44d8abd-built host: 36/36 changed, 0 serial reuse), so
     the waiver is gone and the serial rule applies uniformly.
+
+    The two snapshots must cover the same set of certificate paths: renewal
+    replaces certificates in place, so a path that disappeared or appeared is
+    itself a violation (no exception exists today).
     """
     before = load_snapshot(before_path)
     after = load_snapshot(after_path)
     ca_renewal = str(ca_renewal).lower() == "true"
+    missing = sorted(set(before) - set(after))
+    added = sorted(set(after) - set(before))
     changed = sorted(p for p in after if p in before and after[p]["fp"] != before[p]["fp"])
     changed_cas = [p for p in changed if p.endswith("/ca.crt")]
-    violations = ["no certificate changed between the snapshots"] if not changed else []
+    violations = (
+        [] if changed or missing or added else ["no certificate changed between the snapshots"]
+    )
+    violations += ["certificate disappeared: " + p for p in missing]
+    violations += ["unexpected new certificate path: " + p for p in added]
     violations += ["private key reused: " + p for p in changed if after[p]["spki"] == before[p]["spki"]]
     violations += [
         "serial number reused: " + p

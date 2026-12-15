@@ -148,7 +148,7 @@ No Rotation Restart During Observation Window
     ...    keyword returns immediately when no match is found, so the window must
     ...    be an explicit wait; and a crash-and-systemd-restart during it would
     ...    never emit the rotation message, so the restart counter is checked
-    ...    once more after the wait (the in-loop reads predate it).
+    ...    after the wait as well.
     [Arguments]    ${cursor}
     Sleep    60s
     Pattern Should Not Appear In Log Output
@@ -158,16 +158,21 @@ No Rotation Restart During Observation Window
     ...    msg=MicroShift restarted during the observation window
 
 Renewal Should Not Disturb Named Certificates
-    [Documentation]    Run one renewal in the given mode and verify it neither changes the
-    ...    namedCertificate files nor restarts MicroShift by itself. The restart counter
-    ...    must be read before the manual restart: Restart MicroShift runs
-    ...    `systemctl reset-failed`, which would erase an automatic restart that
-    ...    happened during the renewal.
+    [Documentation]    Prepare one renewal in the given mode and verify MicroShift does not
+    ...    restart by itself before the manual activation. The check anchors on the
+    ...    service MainPID rather than the restart counter: Restart MicroShift runs
+    ...    `systemctl reset-failed`, which erases NRestarts, so an automatic
+    ...    restart landing between an early counter read and the manual restart
+    ...    would be hidden; a restarted process always has a new PID. The settle
+    ...    after the preparation gives a delayed rotation restart time to appear
+    ...    where the PID still attributes it, before activation masks the window.
     [Arguments]    ${mode}    ${before}    ${hostname}
+    ${pid}=    Get Systemd Setting    microshift.service    MainPID
     Command Should Work    microshift certs renew --${mode} -o json
-    ${restarts}=    Get Systemd Setting    microshift.service    NRestarts
-    Should Be Equal As Integers    ${restarts}    0
-    ...    msg=MicroShift restarted by itself after ${mode} renewal
+    Sleep    20s
+    ${pid_after}=    Get Systemd Setting    microshift.service    MainPID
+    Should Be Equal As Integers    ${pid_after}    ${pid}
+    ...    msg=MicroShift restarted by itself after ${mode} renewal preparation
     Restart MicroShift
     ${after}=    Named Certificate Files State
     Should Be Equal    ${before}    ${after}    msg=namedCertificate files changed after ${mode} renewal
