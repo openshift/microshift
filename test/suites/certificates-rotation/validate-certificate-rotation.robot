@@ -5,6 +5,7 @@ Resource            ../../resources/common.resource
 Resource            ../../resources/microshift-config.resource
 Resource            ../../resources/microshift-process.resource
 Resource            ../../resources/microshift-host.resource
+Resource            ../../resources/oc.resource
 Resource            ../../resources/ostree-health.resource
 Library             Collections
 Library             DateTime
@@ -24,7 +25,6 @@ ${ETCD_APISERVER_CLIENT_CERT}       /var/lib/microshift/certs/etcd-signer/apiser
 ${OSSL_CMD}                         openssl x509 -noout -dates -in
 ${OSSL_DATE_FORMAT}                 %b %d %Y
 ${TIMEDATECTL_DATE_FORMAT}          %Y-%m-%d %H:%M:%S
-${HOST_KUBECONFIG}                  /var/lib/microshift/resources/kubeadmin/kubeconfig
 # A one-year standard certificate enters ExpiresSoon after about 153 days.
 ${FUTURE_DAYS}                      160
 
@@ -248,45 +248,13 @@ Renewed Chain Should Be Active And Healthy
     ...    namespace=${ns}
     Should Be Empty    ${not_renewed}    msg=Active certificates are not the ones prepared by renew: ${not_renewed}
 
-Wait For MicroShift Ready On Host
-    [Documentation]    Wait for service activation and API readiness with every check
-    ...    running on the target itself. See MicroShift Is Ready On Host for why
-    ...    the API checks cannot come from the CI controller while this suite
-    ...    holds the target clock far from real time.
-    Wait For MicroShift Service
-    Wait Until Keyword Succeeds    30x    10s    MicroShift Is Ready On Host
-    Wait Until Keyword Succeeds    30x    10s    MicroShift Is Live On Host
-
-MicroShift Is Ready On Host
-    [Documentation]    Check /readyz with oc on the target host, using the root-owned
-    ...    kubeadmin kubeconfig there. This suite moves the target clock ten
-    ...    years away from real time, and a controller-side check verifies the
-    ...    served certificate against the controller's real-time clock: every
-    ...    CI lane failed 30/30 readyz retries with "certificate ... is not yet
-    ...    valid" while connecting from 2026 to a 2036 notBefore (observed
-    ...    2026-12-11). The target has oc — the cert-renew suite already runs
-    ...    its kubeconfig checks there — and its own clock matches the renewed
-    ...    certificates.
-    ${stdout}    ${rc}=    Execute Command
-    ...    oc --kubeconfig ${HOST_KUBECONFIG} get --raw=/readyz
-    ...    sudo=True    return_rc=True
-    Should Be Equal As Integers    ${rc}    0    msg=${stdout}
-
-MicroShift Is Live On Host
-    [Documentation]    Check /livez on the target host; see MicroShift Is Ready On Host
-    ...    for why the API check must run where the clock was moved.
-    ${stdout}    ${rc}=    Execute Command
-    ...    oc --kubeconfig ${HOST_KUBECONFIG} get --raw=/livez
-    ...    sudo=True    return_rc=True
-    Should Be Equal As Integers    ${rc}    0    msg=${stdout}
-
 Capture Running Pods Before Clock Step
     [Documentation]    Record the Running pods before the clock moves, so the teardown can
     ...    scope recovery to workloads the clock step actually affected instead
     ...    of every not-ready pod in the cluster. Only namespace/name lines
     ...    cross the SSH channel.
-    ${pods}=    Command Should Work
-    ...    oc --kubeconfig ${HOST_KUBECONFIG} get pods -A --field-selector=status.phase=Running --no-headers
+    ${pods}=    Oc Get On Host
+    ...    pods -A --field-selector=status.phase=Running --no-headers
     ...    | awk '{print $1 "/" $2}'
     ${names}=    Evaluate    [ln.strip() for ln in $pods.splitlines() if ln.strip()]
     VAR    ${PODS_BEFORE_CLOCK_STEP}=    ${names}    scope=TEST
@@ -313,8 +281,8 @@ Workloads Should Recover From Clock Step
     ...    the debug log, which the pre-merge secrets scan then removed.
     # Let freshly rolled pods pass their probes first; only stragglers are swept.
     Sleep    30s
-    ${stuck}=    Command Should Work
-    ...    oc --kubeconfig ${HOST_KUBECONFIG} get pods -A --field-selector=status.phase=Running --no-headers
+    ${stuck}=    Oc Get On Host
+    ...    pods -A --field-selector=status.phase=Running --no-headers
     ...    | awk '{split($3, a, "/"); if (a[1] < a[2]) print $1 "/" $2}'
     ${affected}=    Evaluate
     ...    [ln.strip() for ln in $stuck.splitlines() if ln.strip() and ln.strip() in $PODS_BEFORE_CLOCK_STEP]
@@ -322,8 +290,8 @@ Workloads Should Recover From Clock Step
     FOR    ${pod}    IN    @{affected}
         ${namespace}    ${name}=    Evaluate    $pod.split("/")
         Log    Deleting ${pod} so its controller recreates it with current-time containers
-        Command Should Work
-        ...    oc --kubeconfig ${HOST_KUBECONFIG} delete pod ${name} -n ${namespace} --wait=false --ignore-not-found=true
+        Oc Delete On Host
+        ...    pod ${name} -n ${namespace} --wait=false --ignore-not-found=true
     END
     Wait For MicroShift Healthcheck Success
 

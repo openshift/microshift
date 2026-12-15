@@ -45,6 +45,36 @@ Wait For MicroShift
     # greenboot check script to let us use it even when not on a
     # greenboot host?
 
+MicroShift Is Ready On Host
+    [Documentation]    Check the /readyz endpoint with oc on the target host, using
+    ...    the root-owned kubeadmin kubeconfig there. For suites that hold the
+    ...    host clock far from real time the API check cannot come from the CI
+    ...    controller: it validates the served certificate against the
+    ...    controller's real-time clock and rejects future-dated certificates
+    ...    (observed 2026-12-11: every CI lane failed 30/30 readyz retries with
+    ...    "certificate ... is not yet valid" connecting from 2026 to a 2036
+    ...    notBefore). The target has oc, and its own clock matches the
+    ...    certificates it serves.
+    ${stdout}=    Oc Get On Host    --raw=/readyz
+    Should Be Equal As Strings    ${stdout}    ok    strip_spaces=True
+
+MicroShift Is Live On Host
+    [Documentation]    Check the /livez endpoint on the target host; see
+    ...    MicroShift Is Ready On Host for why the check must run where the
+    ...    clock was moved.
+    [Arguments]    ${extra_args}=${EMPTY}
+    ${stdout}=    Oc Get On Host    --raw=/livez ${extra_args}
+    Should Be Equal As Strings    ${stdout}    ok    strip_spaces=True
+
+Wait For MicroShift Ready On Host
+    [Documentation]    Wait for service activation and API readiness with every check
+    ...    running on the target itself; see MicroShift Is Ready On Host for why
+    ...    the API checks cannot come from the CI controller while the suite
+    ...    holds the target clock far from real time.
+    Wait For MicroShift Service
+    Wait Until Keyword Succeeds    30x    10s    MicroShift Is Ready On Host
+    Wait Until Keyword Succeeds    30x    10s    MicroShift Is Live On Host
+
 MicroShift Process ID
     [Documentation]    Return the current MicroShift process ID
     ${stdout}    ${stderr}    ${rc}=    Execute Command

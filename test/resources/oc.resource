@@ -5,6 +5,7 @@ Documentation       Keywords for using the oc command line.
 ...                 'oc' is in the $PATH.
 
 Resource            common.resource
+Resource            microshift-host.resource
 Library             DataFormats.py
 
 
@@ -51,6 +52,30 @@ Oc Delete
     ...    Returns the command's combined STDOUT/STDER
     [Arguments]    ${opts}
     ${output}=    Run With Kubeconfig    oc delete ${opts}
+    RETURN    ${output}
+
+Oc Get On Host
+    [Documentation]    Run 'oc get' on the target host with the host's kubeadmin
+    ...    kubeconfig, returning stdout. For suites that hold the host clock far
+    ...    from real time the query must run where the clock matches the served
+    ...    certificates: a controller-side Run With Kubeconfig validates them
+    ...    against the controller's real-time clock and rejects future-dated
+    ...    certificates (observed 2026-12-11: 30/30 readyz retries failed with
+    ...    "certificate ... is not yet valid" connecting from 2026 to a 2036
+    ...    notBefore). ${opts} may be a shell pipeline; only its final output
+    ...    crosses the SSH channel. Requires an active host login
+    ...    (Login MicroShift Host).
+    [Arguments]    ${opts}    ${kubeconfig}=/var/lib/microshift/resources/kubeadmin/kubeconfig
+    ${output}=    Command Should Work    oc --kubeconfig ${kubeconfig} get ${opts}
+    RETURN    ${output}
+
+Oc Delete On Host
+    [Documentation]    Run 'oc delete' on the target host with the host's kubeadmin
+    ...    kubeconfig; see Oc Get On Host for why some suites cannot use the
+    ...    controller-side Oc Delete. Requires an active host login
+    ...    (Login MicroShift Host).
+    [Arguments]    ${opts}    ${kubeconfig}=/var/lib/microshift/resources/kubeadmin/kubeconfig
+    ${output}=    Command Should Work    oc --kubeconfig ${kubeconfig} delete ${opts}
     RETURN    ${output}
 
 Oc Exec

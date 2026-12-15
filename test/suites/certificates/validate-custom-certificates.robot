@@ -146,14 +146,17 @@ Internal Renewal Leaves Named Certificates Alone
 
 *** Keywords ***
 No Rotation Restart During Observation Window
-    [Documentation]    Wait out an explicit observation window and verify that neither the
-    ...    rotation message nor an automatic restart appeared in it. The journal
-    ...    keyword returns immediately when no match is found, so the window must
-    ...    be an explicit wait; and a crash-and-systemd-restart during it would
-    ...    never emit the rotation message, so the restart counter is checked
-    ...    after the wait as well.
+    [Documentation]    Wait out a bounded tail window after the final activation and
+    ...    verify that neither the rotation message nor an automatic restart
+    ...    appeared in it. The per-mode MainPID checks cover each preparation
+    ...    window; after activation the pending material is consumed, so a
+    ...    restart here would mean rotation acting on nothing — still worth
+    ...    catching, cheaply: the journal keyword returns immediately when no
+    ...    match is found, so the window must be an explicit wait, and a
+    ...    crash-and-systemd-restart during it would never emit the rotation
+    ...    message, hence the counter check after the wait as well.
     [Arguments]    ${cursor}
-    Sleep    60s
+    Sleep    20s
     Pattern Should Not Appear In Log Output
     ...    ${cursor}    Stopping services for certificate rotation    retries=6    wait=10
     ${restarts}=    Get Systemd Setting    microshift.service    NRestarts
