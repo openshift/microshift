@@ -90,6 +90,7 @@ Renewal Recovers From An Expired CA
     # jumps the wall clock ten years forward, which would blow any timeout
     # instantly (false failure observed 2026-11-04). Hang protection comes
     # from the reconnecting teardown instead.
+    Capture Running Pods Before Clock Step
     Move Clock Past CA Expiry With MicroShift Stopped
 
     ${stdout}    ${stderr}    ${rc}=    Command Execution    microshift certs renew --serving -o json
@@ -279,6 +280,17 @@ MicroShift Is Live On Host
     ...    sudo=True    return_rc=True
     Should Be Equal As Integers    ${rc}    0    msg=${stdout}
 
+Capture Running Pods Before Clock Step
+    [Documentation]    Record the Running pods before the clock moves, so the teardown can
+    ...    scope recovery to workloads the clock step actually affected instead
+    ...    of every not-ready pod in the cluster. Only namespace/name lines
+    ...    cross the SSH channel.
+    ${pods}=    Command Should Work
+    ...    oc --kubeconfig ${HOST_KUBECONFIG} get pods -A --field-selector=status.phase=Running --no-headers
+    ...    | awk '{print $1 "/" $2}'
+    ${names}=    Evaluate    [ln.strip() for ln in $pods.splitlines() if ln.strip()]
+    VAR    ${PODS_BEFORE_CLOCK_STEP}=    ${names}    scope=TEST
+
 Workloads Should Recover From Clock Step
     [Documentation]    Reap what a ten-year backward clock step leaves behind and prove
     ...    the cluster is usable for the remaining tests. A pod carrying containers
@@ -287,27 +299,31 @@ Workloads Should Recover From Clock Step
     ...    ... is not in created state" — and because the stuck container is still
     ...    reported running, the pod never leaves the not-ready state (observed
     ...    2026-12-12 in every CI lane: a same-UID vg-manager survived the whole
-    ...    test this way and the health check never converged). After the settle
-    ...    wait every Running pod that is still not fully ready — wedged, or
-    ...    rolled with future-dated containers — is deleted. kubelet then stops
-    ...    the stale containers, which frees the reserved name, and the owning
-    ...    controller recreates the pod with current-time containers. The full
-    ...    health check verifies the result instead of handing residue to the
-    ...    next randomized test. All queries run on the target host: a
-    ...    controller-side `oc get -o json` put the whole pod list into the debug
-    ...    log, which the pre-merge secrets scan then removed.
+    ...    test this way and the health check never converged). Recovery is
+    ...    scoped to the recorded pre-step workloads: after the settle wait,
+    ...    the target-side filter returns only the namespace/name of Running
+    ...    pods still not fully ready, and a pod is deleted only when it is
+    ...    both stuck and pre-existing — pods created after the capture are
+    ...    left to their controllers. kubelet then stops the stale containers,
+    ...    which frees the reserved name, and the owning controller recreates
+    ...    the pod with current-time containers. The full health check
+    ...    verifies the result instead of handing residue to the next
+    ...    randomized test. Only names cross the SSH channel: a
+    ...    controller-side `oc get -o json` once put the whole pod list into
+    ...    the debug log, which the pre-merge secrets scan then removed.
     # Let freshly rolled pods pass their probes first; only stragglers are swept.
     Sleep    30s
-    ${pods}=    Command Should Work
+    ${stuck}=    Command Should Work
     ...    oc --kubeconfig ${HOST_KUBECONFIG} get pods -A --field-selector=status.phase=Running --no-headers
-    ${rows}=    Evaluate    [ln.split() for ln in $pods.splitlines() if ln.strip()]
-    ${stuck}=    Evaluate
-    ...    [r for r in $rows if len(r) > 3 and '/' in r[2] and int(r[2].split('/')[0]) < int(r[2].split('/')[1])]
-    Log    Running pods not ready after the clock step: ${stuck}
-    FOR    ${row}    IN    @{stuck}
-        Log    Deleting ${row}[0]/${row}[1] so its controller recreates it with current-time containers
+    ...    | awk '{split($3, a, "/"); if (a[1] < a[2]) print $1 "/" $2}'
+    ${affected}=    Evaluate
+    ...    [ln.strip() for ln in $stuck.splitlines() if ln.strip() and ln.strip() in $PODS_BEFORE_CLOCK_STEP]
+    Log    Workloads not ready after the clock step: ${affected}
+    FOR    ${pod}    IN    @{affected}
+        ${namespace}    ${name}=    Evaluate    $pod.split("/")
+        Log    Deleting ${pod} so its controller recreates it with current-time containers
         Command Should Work
-        ...    oc --kubeconfig ${HOST_KUBECONFIG} delete pod ${row}[1] -n ${row}[0] --wait=false --ignore-not-found=true
+        ...    oc --kubeconfig ${HOST_KUBECONFIG} delete pod ${name} -n ${namespace} --wait=false --ignore-not-found=true
     END
     Wait For MicroShift Healthcheck Success
 
