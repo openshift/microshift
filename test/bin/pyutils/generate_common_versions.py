@@ -448,7 +448,16 @@ def main():
         if pull_req is None:
             # Assuming the script always runs against `release-X.y` branch for the value in brackets.
             pr_title = f"[{base_branch}] NO-ISSUE: Update common_versions.sh"
-            gh.create_pr(base_branch, new_branch_name, pr_title, "")
+            pipeline_command = "/pipeline auto"
+            pr_body = (
+                "/label tide/merge-method-squash\n"
+                "/label backport-risk-assessed\n"
+                "/label jira/valid-bug\n"
+                f"{pipeline_command}\n"
+            )
+            pull_req = gh.create_pr(base_branch, new_branch_name, pr_title, pr_body)
+            # The pipeline controller only reads issue comments, not the PR body.
+            gh.post_comment(pull_req, pipeline_command)
 
 
 if __name__ == "__main__":
