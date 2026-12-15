@@ -387,7 +387,8 @@ Kubeconfig Reflects The Clock Step Restart
     Setup Kubeconfig
 
 System Date Should Be Synchronized
-    [Documentation]    Fail unless NTP reports the system clock as synchronized.
+    [Documentation]    Evidence is NTPSynchronized=yes, which is not the same as chronyd
+    ...    being active: the restore logic branches on that difference.
     ${output}=    Command Should Work    timedatectl show -p NTPSynchronized --value
     Should Be Equal As Strings    ${output.strip()}    yes
 

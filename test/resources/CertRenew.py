@@ -76,13 +76,9 @@ def compare_snapshots(before_path, after_path, ca_renewal):
     """Return the ProdSec violations between two identity snapshots.
 
     Every changed certificate must have a new key and serial number and keep
-    its subject and SANs. The kubelet csr-signer sub-CA used to be re-issued
-    with a reused serial number after a CA renewal (observed 2026-11-03,
-    before #7671/OCPBUGS-136968): regenerating the issuer deleted its serial
-    counter file, so issuance restarted from zero. On the merged form every
-    certificate — this sub-CA included — renews with a new serial (verified
-    2026-12-11 on a 44d8abd-built host: 36/36 changed, 0 serial reuse), so
-    the waiver is gone and the serial rule applies uniformly.
+    its subject and SANs. The kubelet csr-signer sub-CA once reused its
+    serial number after a CA renewal (fixed by #7671/OCPBUGS-136968); the
+    serial rule now applies uniformly, with no waiver.
 
     The two snapshots must cover the same set of certificate paths: renewal
     replaces certificates in place, so a path that disappeared or appeared is
