@@ -832,8 +832,7 @@ Snapshots Meet ProdSec Rules
     ...    snapshots are root-owned) so that identity data stays out of Robot
     ...    logs; on failure only the violating certificate paths are printed.
     [Arguments]    ${before}    ${after}    ${ca_renewal}
-    ${violations}=    Compare Identity Snapshots    ${before}    ${after}    ${ca_renewal}
-    Should Be Empty    ${violations}    msg=${violations}
+    Compare Identity Snapshots    ${before}    ${after}    ${ca_renewal}
 
 Private Keys Should Be Restricted
     [Documentation]    Every private key under the certificate directory is mode 0600 or stricter

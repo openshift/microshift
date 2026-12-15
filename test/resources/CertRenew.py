@@ -30,21 +30,28 @@ _SCRIPT = os.path.abspath(__file__)
 
 # Remote location for the CLI copy on the target host. Robot runs on the
 # CI controller and drives the target over SSHLibrary, so a controller-side
-# path (observed as rc 2, file-not-found) cannot execute there. The
-# keywords upload the script before each invocation; `python3` needs no
-# exec bit, so a plain put_file is enough. The directory is login-user
-# owned with mode 0700: a bare /tmp path let other local users pre-create
-# or swap the script between the upload and the root-executed run.
+# path (observed as rc 2, file-not-found) cannot execute there. The first
+# keyword that needs the script uploads it once per test, and the snapshot,
+# comparison, and scan keywords share that copy; `python3` needs no exec
+# bit, so a plain put_file is enough. The directory is login-user owned
+# with mode 0700: a bare /tmp path let other local users pre-create or
+# swap the script between the upload and the root-executed run.
 _REMOTE_DIR = "/tmp/cert-renew-checks"
 _REMOTE_SCRIPT = _REMOTE_DIR + "/cert_renew_checks.py"
+_uploaded = False
 
 
 def _upload_script():
+    global _uploaded
+    if _uploaded:
+        return
+
     from robot.libraries.BuiltIn import BuiltIn
 
     ssh = BuiltIn().get_library_instance("SSHLibrary")
     ssh.execute_command(f"umask 077 && mkdir -p {_REMOTE_DIR}")
     ssh.put_file(_SCRIPT, _REMOTE_SCRIPT)
+    _uploaded = True
 
 
 def load_snapshot(path):
@@ -242,14 +249,17 @@ def delete_remote_script():
     """Remove the uploaded CLI copy from the target host.
 
     Called from test teardown: the copy contains no secrets, but it is a
-    root-executed helper, so it must not outlive the test. Removal is the
-    caller's best-effort step — a teardown must never mask a test failure
+    root-executed helper, so it must not outlive the test. Removal also
+    re-arms the once-per-test upload guard. Removal is the caller's
+    best-effort step — a teardown must never mask a test failure
     with a cleanup error.
     """
+    global _uploaded
     from robot.libraries.BuiltIn import BuiltIn
 
     ssh = BuiltIn().get_library_instance("SSHLibrary")
     ssh.execute_command(f"rm -rf {_REMOTE_DIR}", return_stdout=False, return_stderr=False)
+    _uploaded = False
 
 
 def save_identity_snapshot(path):
@@ -270,13 +280,15 @@ def save_identity_snapshot(path):
 
 
 def compare_identity_snapshots(before, after, ca_renewal="False"):
-    """Compare two identity snapshots on the host and return the violations.
+    """Compare two identity snapshots on the host, failing on any violation.
 
-    The comparison runs as root on the host via sudo; only the violation
-    paths come back, so certificate identity data never enters Robot logs.
-    Any exit code outside the expected 0 (clean) and 1 (violations found)
-    is an infrastructure failure — missing script or snapshot, dead sudo,
-    broken python — and fails the check rather than passing vacuously.
+    The comparison runs as root on the host via sudo, and only the
+    violation lines ever leave the target — in this keyword's failure
+    message — so certificate identity data never enters Robot logs on a
+    pass. Exit 0 is a clean comparison; any nonzero exit fails the
+    keyword with the script's output, so a found violation, a dead
+    script, and a malformed snapshot all fail the test instead of
+    passing vacuously.
     """
     from libostree import remote_sudo_rc
     from robot.libraries.BuiltIn import BuiltIn
@@ -285,19 +297,10 @@ def compare_identity_snapshots(before, after, ca_renewal="False"):
     stdout, rc = remote_sudo_rc(
         f"python3 {_REMOTE_SCRIPT} compare {before} {after} {ca_renewal}"
     )
-    if rc not in (0, 1):
+    if rc != 0:
         BuiltIn().fail(
-            f"Snapshot comparison could not run (rc {rc}): {stdout.strip()}"
+            f"Snapshot comparison failed (rc {rc}): {stdout.strip()}"
         )
-    violations = [line for line in stdout.splitlines() if line.strip()]
-    if rc == 1 and not violations:
-        # Exit 1 means violations were found, and found violations are
-        # always printed. Empty output with code 1 means the script died
-        # (e.g. a traceback) — never accept that as a clean result.
-        BuiltIn().fail(
-            f"Snapshot comparison exited 1 with no violations listed: {stdout.strip()}"
-        )
-    return violations
 
 
 def scan_old_ca_trust(old_ca_patterns, kubeconfig):
@@ -340,9 +343,7 @@ def main(argv):
         except (OSError, ValueError) as err:
             # ValueError: malformed snapshot (e.g. an incomplete row from a
             # failed openssl). Unreadable or malformed input is unusable
-            # input — exit 3, which the keyword fails on. Letting it escape
-            # would exit 1 with empty stdout, which the keyword would accept
-            # as a clean result.
+            # input — exit 3; the keyword fails on any nonzero exit.
             print(f"cannot compare snapshots: {err}", file=sys.stderr)
             return 3
         print("\n".join(violations))
