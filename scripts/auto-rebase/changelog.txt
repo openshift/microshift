@@ -1,12 +1,72 @@
-- kubernetes embedded-component 1684819c7d9e1ac63ecee8563a6f5d5d08c7e652 to a78de5ffec67341307d621b04d7674af87258aca
-  - 395a96969 2026-11-17T05:15:57Z UPSTREAM: <carry>: OCPBUGS-103900: CVE-2026-33814: pin golang.org/x/net to sustaining fork v0.50.0-sec.4
+- kubernetes embedded-component a78de5ffec67341307d621b04d7674af87258aca to df3929a7d46c11c95a95eabead1b985654e1893a
+  - 97401108d 2026-12-08T17:42:57Z UPSTREAM: 144792: client-go/util/jsonpath: make FindResults safe for concurrent use
+  - 4f81fbc0e 2026-12-08T17:41:41Z UPSTREAM: 144791: Validate namespace and name in metadata client requests
 
-- machine-config-operator embedded-component 54c09119331aee1d76b1a3ef2fa3244f081d85fe to 052c8d7c7aa05f32c40f25e4b2b5dcaab2db44bf
-  - 17d04701 2026-11-03T15:44:41Z OCPBUGS-72554: on-prem: redispatch API VIP connections away from unreachable masters
+- machine-config-operator embedded-component 052c8d7c7aa05f32c40f25e4b2b5dcaab2db44bf to 8b4ea0fcbfce81d2589ae255c57ab32573a659a9
+  - 12f0f929 2026-12-03T11:56:44Z Strip irreconcilable storage sections from OCL revert MC
+  - 916ba690 2026-12-01T17:22:42Z chore: update AMIs
 
-- kubernetes image-amd64 1684819c7d9e1ac63ecee8563a6f5d5d08c7e652 to a78de5ffec67341307d621b04d7674af87258aca
-  - 395a96969 2026-11-17T05:15:57Z UPSTREAM: <carry>: OCPBUGS-103900: CVE-2026-33814: pin golang.org/x/net to sustaining fork v0.50.0-sec.4
+- operator-framework-olm embedded-component fe6fa07eeec7fd97d8294b2d28ac8b2eb4e9df37 to be6339172b7661827670927793c7f07d7fcf512b
+  - 28d98117 2026-12-09T12:19:12+05:30 [root] Replace github.com/klauspost/compress with github.com/openshift-sustaining/compress@v1.19.2-sec.1 to address CVE-2026-116591
+  - 57d70b4b 2026-12-09T12:19:02+05:30 [staging/operator-registry] Replace github.com/klauspost/compress with github.com/openshift-sustaining/compress@v1.19.2-sec.1 to address CVE-2026-116591 Upstream-repository: operator-registry Upstream-commit: c5471a33b0d0ead922f12613d1b0a3237b3affeb
+  - d78f1bdf 2026-12-09T12:18:51+05:30 [staging/operator-lifecycle-manager] Replace github.com/klauspost/compress with github.com/openshift-sustaining/compress@v1.19.2-sec.1 to address CVE-2026-116591 Upstream-repository: operator-lifecycle-manager Upstream-commit: 9ef11aa6312f28c943434954e702f29ddaf1273e
+  - 91c8669e 2026-12-08T15:03:06-05:00 [release-4.20]: Replace k8s.io/client-go with local patched copy
+  - 66613501 2026-12-08T13:00:57-05:00 [release-4.20]: Validate namespace and name in vendored client-go metadata client
+  - 591480d4 2026-12-03T11:01:14-06:00 [CARRY]: regenerate vendor and manifests
+  - c2a81c6d 2026-12-03T09:06:50-06:00 [CARRY]: staging/*/go.mod: replace github.com/operator-framework/* => ./staging/*
+  - df2e989a 2026-12-03T09:03:35-06:00 cluster-scoped governing cluster role aggregation (#3974)
+  - f99f163d 2026-12-03T09:03:25-06:00 switch to map list for CEL enforcement (#542)
+  - 7895beb2 2026-12-03T09:03:00-06:00 chore: fine-grained role aggregation controls (#538)
 
-- kubernetes image-arm64 1684819c7d9e1ac63ecee8563a6f5d5d08c7e652 to a78de5ffec67341307d621b04d7674af87258aca
-  - 395a96969 2026-11-17T05:15:57Z UPSTREAM: <carry>: OCPBUGS-103900: CVE-2026-33814: pin golang.org/x/net to sustaining fork v0.50.0-sec.4
+- service-ca-operator embedded-component 37e0c31790b6a954214817974a56c9a699d0cf78 to d6888a68a727c1dd8a475d1e8fbd946f14016f29
+  - 47b1da2 2026-08-24T17:53:35+02:00 UPSTREAM: <carry>: OCPBUGS-103954: Bump golang.org/x/net to v0.50.0-sec.3
+  - 3830858 2026-08-24T17:53:35+02:00 UPSTREAM: <drop>: OCPBUGS-103954: Bump golang.org/x/net to v0.50.0-sec.3
+
+- oc image-amd64 ef515cfbef680d4040becc4a180afb7a195270a4 to 40353603e8e879ab0112586ed7ee335a667f12af
+  - f146b93f 2026-11-30T17:26:59+05:30 Add sustaining fork for CVE-2026-116591 mitigation in release-4.20
+
+- ovn-kubernetes image-amd64 a2289adba7a0d2abd707ddc62b3d474b61827be9 to 1d4c8a3a44795f93351b9e58ee15ff048faa08bf
+  - 738027ef 2026-12-08T15:23:57-08:00 test/e2e: move primary UDN subnets out of the cluster network range
+  - 9e5a8700 2026-12-08T15:23:28-08:00 test/e2e: select worker nodes dynamically in the UDN policy tests
+  - fce83878 2026-12-08T15:22:41-08:00 Dockerfile: build and ship the tests extension binary
+  - 28aa6412 2026-12-08T15:22:41-08:00 openshift: add generated test annotations
+  - 8969c5a6 2026-12-08T15:22:36-08:00 openshift: add the ovn-kubernetes tests extension
+  - 51222e2a 2026-12-08T14:30:20-08:00 test/e2e: allow the infra provider and deployment config to be injected
+  - a8ffd306 2026-12-08T14:30:20-08:00 test/e2e: fix compilation on release-4.20
+  - c31eb154 2026-12-08T14:30:20-08:00 Skip service tests to "other node"
+  - 80c297ac 2026-12-03T17:31:56Z Improve ACL logging file metrics monitor
+  - 3244367d 2026-12-02T16:42:28Z fix(egressip): recover failed CloudPrivateIPConfigs on reassignment
+  - 9ed13404 2026-12-01T11:25:31Z ovn: use a single advertisement snapshot per node sync
+  - 9159d76c 2026-12-01T11:25:14Z ovn: fix node reconciliation retry race
+  - a26145e8 2026-11-25T10:44:58+01:00 kubevirt: refresh IPv4 gateways after default network migration
+  - 41816c47 2026-11-25T10:44:57+01:00 kubevirt: isolate layer2 gateway reconciliation
+  - 761b63b7 2026-11-25T10:44:57+01:00 kubevirt: introduce default-network reconciliation entry point
+
+- kubernetes image-amd64 a78de5ffec67341307d621b04d7674af87258aca to df3929a7d46c11c95a95eabead1b985654e1893a
+  - 97401108d 2026-12-08T17:42:57Z UPSTREAM: 144792: client-go/util/jsonpath: make FindResults safe for concurrent use
+  - 4f81fbc0e 2026-12-08T17:41:41Z UPSTREAM: 144791: Validate namespace and name in metadata client requests
+
+- service-ca-operator image-amd64 37e0c31790b6a954214817974a56c9a699d0cf78 to d6888a68a727c1dd8a475d1e8fbd946f14016f29
+  - 47b1da2 2026-08-24T17:53:35+02:00 UPSTREAM: <carry>: OCPBUGS-103954: Bump golang.org/x/net to v0.50.0-sec.3
+  - 3830858 2026-08-24T17:53:35+02:00 UPSTREAM: <drop>: OCPBUGS-103954: Bump golang.org/x/net to v0.50.0-sec.3
+
+- oc image-arm64 ef515cfbef680d4040becc4a180afb7a195270a4 to 40353603e8e879ab0112586ed7ee335a667f12af
+  - f146b93f 2026-11-30T17:26:59+05:30 Add sustaining fork for CVE-2026-116591 mitigation in release-4.20
+
+- ovn-kubernetes image-arm64 a2289adba7a0d2abd707ddc62b3d474b61827be9 to b4f450cc6c0de37d53c95a6b954ded0e753dc6c2
+  - 80c297ac 2026-12-03T17:31:56Z Improve ACL logging file metrics monitor
+  - 3244367d 2026-12-02T16:42:28Z fix(egressip): recover failed CloudPrivateIPConfigs on reassignment
+  - 9ed13404 2026-12-01T11:25:31Z ovn: use a single advertisement snapshot per node sync
+  - 9159d76c 2026-12-01T11:25:14Z ovn: fix node reconciliation retry race
+  - a26145e8 2026-11-25T10:44:58+01:00 kubevirt: refresh IPv4 gateways after default network migration
+  - 41816c47 2026-11-25T10:44:57+01:00 kubevirt: isolate layer2 gateway reconciliation
+  - 761b63b7 2026-11-25T10:44:57+01:00 kubevirt: introduce default-network reconciliation entry point
+
+- kubernetes image-arm64 a78de5ffec67341307d621b04d7674af87258aca to df3929a7d46c11c95a95eabead1b985654e1893a
+  - 97401108d 2026-12-08T17:42:57Z UPSTREAM: 144792: client-go/util/jsonpath: make FindResults safe for concurrent use
+  - 4f81fbc0e 2026-12-08T17:41:41Z UPSTREAM: 144791: Validate namespace and name in metadata client requests
+
+- service-ca-operator image-arm64 37e0c31790b6a954214817974a56c9a699d0cf78 to d6888a68a727c1dd8a475d1e8fbd946f14016f29
+  - 47b1da2 2026-08-24T17:53:35+02:00 UPSTREAM: <carry>: OCPBUGS-103954: Bump golang.org/x/net to v0.50.0-sec.3
+  - 3830858 2026-08-24T17:53:35+02:00 UPSTREAM: <drop>: OCPBUGS-103954: Bump golang.org/x/net to v0.50.0-sec.3
 
