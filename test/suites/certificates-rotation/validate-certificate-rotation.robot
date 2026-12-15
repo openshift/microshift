@@ -104,13 +104,16 @@ Renewal Recovers From An Expired CA    # robocop: off=LEN04
     Should Be Equal    ${result}[status]    pending
 
     Start MicroShift
-    # Gate on the full cluster healthcheck, run on the target: it covers
-    # everything the readyz/livez endpoints did (API up) plus the state of
-    # the deployments, and the target's clock matches the renewed
-    # certificates while the CI controller's real-time clock does not.
+    # Gate on the recovery contract itself, polled on the target: every
+    # certificate Healthy and the active files exactly the ones the renewal
+    # prepared - a stronger claim than the readyz/livez endpoints (which
+    # only prove the API answers), and one already proven to hold while
+    # the clock is ten years from real time. The cluster-wide healthcheck
+    # stays in the teardown sweep, where the clock is back to real time:
+    # mid-window it can demand workload health that the clock step itself
+    # disturbs.
     Wait For MicroShift Service
-    Wait For MicroShift Healthcheck Success
-    Renewed Chain Should Be Active And Healthy    ${result}
+    Wait Until Keyword Succeeds    30x    10s    Renewed Chain Should Be Active And Healthy    ${result}
     # Restore the clock first: a Run Keywords chain stops at the first
     # failure, and leaving the date two days past CA expiry poisons every
     # later test in the suite. The date restore does not need MicroShift.
@@ -218,8 +221,7 @@ Capture Running Pods Before Clock Step
     ...    of every not-ready pod in the cluster. Only namespace/name lines
     ...    cross the SSH channel.
     ${pods}=    Oc Get On Host
-    ...    pods -A --field-selector=status.phase=Running --no-headers
-    ...    | awk '{print $1 "/" $2}'
+    ...    pods -A --field-selector=status.phase=Running --no-headers | awk '{print $1 "/" $2}'
     ${names}=    Evaluate    [ln.strip() for ln in $pods.splitlines() if ln.strip()]
     VAR    ${PODS_BEFORE_CLOCK_STEP}=    ${names}    scope=TEST
 
@@ -246,8 +248,7 @@ Workloads Should Recover From Clock Step
     # Let freshly rolled pods pass their probes first; only stragglers are swept.
     Sleep    30s
     ${stuck}=    Oc Get On Host
-    ...    pods -A --field-selector=status.phase=Running --no-headers
-    ...    | awk '{split($3, a, "/"); if (a[1] < a[2]) print $1 "/" $2}'
+    ...    pods -A --field-selector=status.phase=Running --no-headers | awk '{split($3, a, "/"); if (a[1] < a[2]) print $1 "/" $2}'
     ${affected}=    Evaluate
     ...    [ln.strip() for ln in $stuck.splitlines() if ln.strip() and ln.strip() in $PODS_BEFORE_CLOCK_STEP]
     Log    Workloads not ready after the clock step: ${affected}
