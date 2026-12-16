@@ -1,7 +1,7 @@
 https://github.com/openshift/api embedded-component 0310bd2fdb3be99215d3e09812630d9eccb03c81
 https://github.com/openshift/cluster-csi-snapshot-controller-operator embedded-component 41e9a6ccf361de2b37c0e91c2e03fb7fec31a634
 https://github.com/openshift/cluster-dns-operator embedded-component 09e58b646c01e9ab8a3615dfeefcde6d291b621e
-https://github.com/openshift/cluster-ingress-operator embedded-component 45600c7be3377c6bef192afa5b89076385d7c0a3
+https://github.com/openshift/cluster-ingress-operator embedded-component e4089c2e8fb35102a896c42109d6d5faa3eb52b6
 https://github.com/openshift/cluster-kube-apiserver-operator embedded-component b963b3d37b7563c066ecc223ad6345fb56e60ca4
 https://github.com/openshift/cluster-kube-controller-manager-operator embedded-component 47571e0e3eebc0994b7df6e4e335b269839d2d19
 https://github.com/openshift/cluster-kube-scheduler-operator embedded-component 449df20e3d95bd0f337be913880fab40f131e51f
@@ -13,9 +13,9 @@ https://github.com/openshift/etcd embedded-component f2df44534da01f0352ef8eb3bc4
 https://github.com/openshift/kubernetes embedded-component 271d73d084dceec046417a0fe3f5fa7fbb8cce1d
 https://github.com/openshift/kubernetes-kube-storage-version-migrator embedded-component c67b43a2519e63f02e4be27ae6c8d4edcbc75950
 https://github.com/openshift/machine-config-operator embedded-component e9c9c326bb331f9a50fdc078bedcb99f443be92f
-https://github.com/openshift/openshift-controller-manager embedded-component d97293bf7728df5e0599945dbcb53f7b71a316b0
+https://github.com/openshift/openshift-controller-manager embedded-component 85ff3b2f27f87848db905d77fae1b100c24b3526
 https://github.com/openshift/operator-framework-olm embedded-component 336dbd7beb2e2e3f30c01f4aaf3ebb6485aaacc0
-https://github.com/openshift/route-controller-manager embedded-component 84dbde5a58d94f9f9831d41b1aeecba661cf5da7
+https://github.com/openshift/route-controller-manager embedded-component e15fbc10e5e770c771b2d1364c3c2b08121e3e7a
 https://github.com/openshift/service-ca-operator embedded-component b7704309af8f904a85e43a0f68bf480f539f1bb3
 https://github.com/openshift/oc image-amd64 9c3a5426f288a380dc1cc3c148317c15b3787a74
 https://github.com/openshift/coredns image-amd64 9d47fee71d861a739e943c2481815d6fcab25ee2

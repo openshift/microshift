@@ -1,0 +1,11 @@
+- cluster-ingress-operator embedded-component 45600c7be3377c6bef192afa5b89076385d7c0a3 to e4089c2e8fb35102a896c42109d6d5faa3eb52b6
+  - f37ddb5f 2026-12-03T23:33:21-05:00 OCPBUGS-148334: Derive test VPC ID from node instance
+
+- openshift-controller-manager embedded-component d97293bf7728df5e0599945dbcb53f7b71a316b0 to 85ff3b2f27f87848db905d77fae1b100c24b3526
+  - f4a2b11 2026-12-11T14:26:36+05:30 OCPBUGS-60635: register image import metrics with all callbacks set
+
+- route-controller-manager embedded-component 84dbde5a58d94f9f9831d41b1aeecba661cf5da7 to e15fbc10e5e770c771b2d1364c3c2b08121e3e7a
+  - 9bc7ff4 2026-10-22T04:59:17Z Normalize preserved passthrough policies
+  - a307dfa 2026-10-21T22:18:20Z Document the insecure policy annotation
+  - 91b7fd6 2026-10-21T05:00:03Z Support Ingress insecure traffic policy
+
