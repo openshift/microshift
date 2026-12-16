@@ -229,7 +229,7 @@ Capture Running Pods Before Clock Step
     # reader of this list.
     VAR    ${PODS_BEFORE_CLOCK_STEP}=    ${names}    scope=SUITE
 
-Workloads Should Recover From Clock Step
+Workloads Should Recover From Clock Step    # robocop: off=LEN01
     [Documentation]    Reap what a ten-year backward clock step leaves behind and prove
     ...    the cluster is usable for the remaining tests. A pod carrying containers
     ...    created in the future can wedge permanently: CRI-O keeps the container
@@ -256,10 +256,15 @@ Workloads Should Recover From Clock Step
     # Normalize the pre-step list into a local variable first: the sweep must
     # not depend on cross-scope $name lookups inside Evaluate, and an unset
     # variable (capture never ran) degrades to an empty list instead of a
-    # teardown cascade.
+    # teardown cascade. The expression uses normal ${var} substitution, not
+    # the special $name syntax: RF replaces the values (as reprs) before
+    # evaluation, which sidesteps the $name decoration machinery entirely
+    # (that machinery failed in CI on this very line with "is used in a scope
+    # where it cannot be seen" despite the variable being assigned - a
+    # VM-Python-dependent behavior that no local RF 7.3 run reproduces).
     ${before}=    Get Variable Value    $PODS_BEFORE_CLOCK_STEP    ${EMPTY}
     ${affected}=    Evaluate
-    ...    [ln.strip() for ln in $stuck.splitlines() if ln.strip() and ln.strip() in $before]
+    ...    [ln.strip() for ln in ${stuck}.splitlines() if ln.strip() and ln.strip() in ${before}]
     Log    Workloads not ready after the clock step: ${affected}
     FOR    ${pod}    IN    @{affected}
         ${namespace}    ${name}=    Evaluate    $pod.split("/")
