@@ -1,17 +1,17 @@
 {
   "release": {
-    "base": "5.1.0-0.nightly-arm64-2026-11-27-114140"
+    "base": "5.1.0-0.nightly-arm64-2026-12-16-032637"
   },
   "images": {
-    "cli": "quay.io/openshift-release-dev/ocp-v5.0-art-dev@sha256:93a4379d7b7f05df9afdbdbc9363cd4b5cc253c8b1ce8104ade2e3500c18c8f7",
-    "coredns": "quay.io/openshift-release-dev/ocp-v5.0-art-dev@sha256:a182593a81f3bdbd9ea0bda862af95985b1b2650fc03fc6f27df65232eab9b6a",
-    "haproxy-router": "quay.io/openshift-release-dev/ocp-v5.0-art-dev@sha256:9f3433d9e8e30049b6f14544165d92d4855a7d5ccc21204f8ebc86a1d66e8241",
-    "haproxy-router-haproxy32": "quay.io/openshift-release-dev/ocp-v5.0-art-dev@sha256:309298298b040034eaa33184de2092f871278ab34c33255b74ce449abe17a744",
-    "kube-rbac-proxy": "quay.io/openshift-release-dev/ocp-v5.0-art-dev@sha256:3d487d6e1db11a4ce4af92413d29d262a2eef097ab3ca2e5421885211662d8b6",
-    "ovn-kubernetes-microshift": "quay.io/openshift-release-dev/ocp-v5.0-art-dev@sha256:134f610c11cbef573efff2d99beb235205f9df26140defec85afa41a6ca0ee42",
-    "pod": "quay.io/openshift-release-dev/ocp-v5.0-art-dev@sha256:5b1af58d769be862f8ca2724dd80bea5ff68e851cf604cbfea1cd8aa2144620b",
-    "service-ca-operator": "quay.io/openshift-release-dev/ocp-v5.0-art-dev@sha256:397a76c75cf98bd7d0572355216c4b86c9fd1a289af8727e9ceb3c039f8d1906",
+    "cli": "quay.io/openshift-release-dev/ocp-v5.0-art-dev@sha256:a361dddeaf73d925fffae3a29b38e5c5d98ac16d140bb5c1c73bb912f37d4aaf",
+    "coredns": "quay.io/openshift-release-dev/ocp-v5.0-art-dev@sha256:5f13f2b23e0e303a762d1b8dc871b1acd0f6321827d079b60b2a865e70568363",
+    "haproxy-router": "quay.io/openshift-release-dev/ocp-v5.0-art-dev@sha256:4ab6b96920685ef9d0a7fef82c232d8d373d5e4b4406fd6ab040fe6fcd4ec8cf",
+    "haproxy-router-haproxy32": "quay.io/openshift-release-dev/ocp-v5.0-art-dev@sha256:5d946900627039352086cc9fc3f9d99e1f190d2a66cf74c3e4a8279712ff9ed3",
+    "kube-rbac-proxy": "quay.io/openshift-release-dev/ocp-v5.0-art-dev@sha256:6f834aae3fd56808313503551fbd627375d0c408a1c899cb50e2b5708bc0c971",
+    "ovn-kubernetes-microshift": "quay.io/openshift-release-dev/ocp-v5.0-art-dev@sha256:6a9cb49a1ea30607dc13faa8833c1ee389d0fec6d593d5d33d0ccb2b316d09c4",
+    "pod": "quay.io/openshift-release-dev/ocp-v5.0-art-dev@sha256:f43e4bef7bf99023c991b1b488f8120a6619f05bd90f61d08fcd27b3146d7052",
+    "service-ca-operator": "quay.io/openshift-release-dev/ocp-v5.0-art-dev@sha256:0afde53e4d56fa12bd6bc391d6dfc78e4a74c2b379a46340b1102098fbbb876e",
     "lvms_operator": "registry.redhat.io/lvms4/lvms-rhel9-operator@sha256:cfa6840ade306d4ac9a386d9a111871caa61a7e57fa9cdd2ca69b1ce5b188b3f",
-    "csi-snapshot-controller": "quay.io/openshift-release-dev/ocp-v5.0-art-dev@sha256:5e2c86820b59387dc5a1aecba8aa5c33301a5128c4e5a87cc13d301683ae5374"
+    "csi-snapshot-controller": "quay.io/openshift-release-dev/ocp-v5.0-art-dev@sha256:312bc75b574139c16fd2a901de597f42edab86de685b2133ad8ccb122ce1974a"
   }
 }
