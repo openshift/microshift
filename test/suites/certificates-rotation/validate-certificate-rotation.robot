@@ -223,7 +223,11 @@ Capture Running Pods Before Clock Step
     ${pods}=    Oc Get On Host
     ...    pods -A --field-selector=status.phase=Running --no-headers | awk '{print $1 "/" $2}'
     ${names}=    Evaluate    [ln.strip() for ln in $pods.splitlines() if ln.strip()]
-    VAR    ${PODS_BEFORE_CLOCK_STEP}=    ${names}    scope=TEST
+    # Suite scope: the teardown sweep runs through a Run Keywords chain whose
+    # test-scope variable lookups proved unreliable in CI (suite-scoped
+    # variables resolve fine in the same chain). TC-24 is the only writer and
+    # reader of this list.
+    VAR    ${PODS_BEFORE_CLOCK_STEP}=    ${names}    scope=SUITE
 
 Workloads Should Recover From Clock Step
     [Documentation]    Reap what a ten-year backward clock step leaves behind and prove
@@ -249,8 +253,13 @@ Workloads Should Recover From Clock Step
     Sleep    30s
     ${stuck}=    Oc Get On Host
     ...    pods -A --field-selector=status.phase=Running --no-headers | awk '{split($3, a, "/"); if (a[1] < a[2]) print $1 "/" $2}'
+    # Normalize the pre-step list into a local variable first: the sweep must
+    # not depend on cross-scope $name lookups inside Evaluate, and an unset
+    # variable (capture never ran) degrades to an empty list instead of a
+    # teardown cascade.
+    ${before}=    Get Variable Value    $PODS_BEFORE_CLOCK_STEP    ${EMPTY}
     ${affected}=    Evaluate
-    ...    [ln.strip() for ln in $stuck.splitlines() if ln.strip() and ln.strip() in $PODS_BEFORE_CLOCK_STEP]
+    ...    [ln.strip() for ln in $stuck.splitlines() if ln.strip() and ln.strip() in $before]
     Log    Workloads not ready after the clock step: ${affected}
     FOR    ${pod}    IN    @{affected}
         ${namespace}    ${name}=    Evaluate    $pod.split("/")
