@@ -77,7 +77,7 @@ fi
 rhoai_release="registry.redhat.io/rhoai/odh-operator-bundle:v2.25"
 # SR-IOV Operator is available through OLM and is not part of the OCP release.
 sriov_release="registry.redhat.io/openshift4/ose-sriov-network-operator-bundle:v4.21"
-opm_release="registry.redhat.io/redhat/redhat-operator-index:v4.22"
+opm_release="registry.redhat.io/redhat/redhat-operator-index:v5.0"
 
 # LVMS is not tracked in the OCP release image. Use the latest z-stream
 # for this X.Y version, which needs manual updating between releases.
