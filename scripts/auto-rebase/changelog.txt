@@ -1,0 +1,27 @@
+- cluster-ingress-operator embedded-component 89b28e0e723b2713d0a8337e2221d70b4752e968 to ce896bc98d5506d4409c69b946b1e96ff624b33c
+  - 463c69b0 2026-12-12T02:49:57Z OCPBUGS-153262: Fix Prometheus query callers
+  - b967ccd9 2026-12-12T02:49:57Z NE-2842: Include OpenShift SCC reads in Sail RBAC
+  - 459c3990 2026-12-12T02:49:57Z OCPBUGS-153262: Bump OSSM to 3.4.5
+  - abfca4ac 2026-12-04T09:48:05-03:00 refactor(gatewayapi): migrate operator Ingress consumers to v1
+  - 034ef14a 2026-12-02T18:10:36-03:00 OCPBUGS-148547: Gate GatewayClass list on OLM
+  - 02318f62 2026-11-18T11:31:24-03:00 OCPBUGS-137008: fix startup conditions after rebase
+  - deb9662f 2026-11-18T10:49:47-03:00 OCPBUGS-141883: Fix takeover check on upgrade
+  - 701ba2a7 2026-11-18T10:07:46-03:00 fix(manifests): use the feature gate to add the Ingress resource
+  - 04d2c953 2026-11-18T10:07:46-03:00 feat(gatewayapi): manage Gateway API CRD admission policy from the operator
+  - 2f9b2b37 2026-11-18T10:07:46-03:00 fix(manifests): remove duplicate operator Ingress CRD from CIO payload
+  - 0f7149f4 2026-11-18T10:07:46-03:00 fix(gatewayapi): retry partial GatewayClass index registration during bootstrap
+  - 83750190 2026-11-18T10:07:46-03:00 build(deps): vendor dependencies for Gateway API management mode
+  - 3e368c74 2026-11-18T10:07:46-03:00 build(manifests): export Gateway API CRDs on the operator image
+  - 21ccc783 2026-11-18T10:07:43-03:00 feat(gatewayapi): add Gateway API management mode
+  - b345a36c 2026-11-18T10:06:28-03:00 build(deps): bump openshift/api to release-5.0 latest
+
+- oc image-amd64 4cf66c9b8237608099e8a758b4193a4b65d8f556 to 3e165b43986c425ff6261bfee33ab366e635053b
+  - 0d554ff1 2026-12-03T11:51:51+05:30 Bump go-jose/go-jose/v4 to v4.1.6 to address CVE-2026-116587 (go-jose JWK DoS)
+
+- oc image-arm64 4cf66c9b8237608099e8a758b4193a4b65d8f556 to 3e165b43986c425ff6261bfee33ab366e635053b
+  - 0d554ff1 2026-12-03T11:51:51+05:30 Bump go-jose/go-jose/v4 to v4.1.6 to address CVE-2026-116587 (go-jose JWK DoS)
+
+- service-ca-operator image-arm64 ed872ba14b615ca5726ae90e987268877a0b0b20 to e686512bb7ed4c2dce4a221478c0b0d836ea45f9
+  - a70c28f 2026-11-22T14:33:13Z Address CVE-2026-78661
+  - 061d846 2026-11-22T14:33:13Z Address CVE-2026-78661 (vendor changes)
+
