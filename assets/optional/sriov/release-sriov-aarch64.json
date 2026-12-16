@@ -1,17 +1,17 @@
 {
   "release": {
-    "base": "4.21.0-202611202020"
+    "base": "4.21.0-202612101525"
   },
   "images": {
-    "metrics-exporter-image": "registry.redhat.io/openshift4/ose-sriov-network-metrics-exporter-rhel9@sha256:6dae078ca572ba95eabab39bd52eb22f007b097672349f39a8a4970a40dace8d",
-    "metrics-exporter-kube-rbac-proxy-image": "registry.redhat.io/openshift4/ose-kube-rbac-proxy-rhel9@sha256:3f014ad951623eaa74e32c90c10f341b3b2ce52943857c213151898c2bd5c026",
-    "network-resources-injector-image": "registry.redhat.io/openshift4/ose-sriov-dp-admission-controller-rhel9@sha256:918d9b4cf60389c796670eefc6bc97b94f9920ac757d34b788282f2a08e4c9d9",
-    "rdma-cni-image": "registry.redhat.io/openshift4/ose-sriov-rdma-cni-rhel9@sha256:28a9fe4dcf31bec05163fa79a41f0e24870135eff3b568bf2acfe9c2103c776b",
-    "sriov-cni-image": "registry.redhat.io/openshift4/sriov-cni-rhel9@sha256:1c616d8978e96846638bb22cb791aa98b9abed79abeb6f411960c2b8ffaec1a2",
-    "sriov-device-plugin-image": "registry.redhat.io/openshift4/ose-sriov-network-device-plugin-rhel9@sha256:d02310a0c383c87241f8ff070a346ae5096fa947a9edb6ea7f1aeb44a604fe76",
-    "sriov-infiniband-cni-image": "registry.redhat.io/openshift4/ose-sriov-infiniband-cni-rhel9@sha256:c9afecd81eef065d82596ce392b7888552a8251d6b24a9cc9ec6ae930790343b",
-    "sriov-network-config-daemon-image": "registry.redhat.io/openshift4/ose-sriov-network-config-daemon-rhel9@sha256:7925f6b21d12241196b3be6aa81577d99dc4e336907f3c6b0763e5b4f78ab58d",
-    "sriov-network-operator": "registry.redhat.io/openshift4/ose-sriov-network-rhel9-operator@sha256:a70d1bd3aae9d1c2fc519c774beca9cf87ea801937022838f368710fdf99adc9",
-    "sriov-network-webhook-image": "registry.redhat.io/openshift4/ose-sriov-network-webhook-rhel9@sha256:03c424e48265c91f3a8cf54f276a561df115d42be03726b30321ccbe43646190"
+    "metrics-exporter-image": "registry.redhat.io/openshift4/ose-sriov-network-metrics-exporter-rhel9@sha256:5ebecc935d7ef6ae129d87fe915d22b564d5a2453ca357b216d83ff43564a9c8",
+    "metrics-exporter-kube-rbac-proxy-image": "registry.redhat.io/openshift4/ose-kube-rbac-proxy-rhel9@sha256:834934f12a8d3cc647fac83e0875412988c96dc2427d1a45364571c612257357",
+    "network-resources-injector-image": "registry.redhat.io/openshift4/ose-sriov-dp-admission-controller-rhel9@sha256:f6057490ff80ddaba4f0ccacf1cb2b068d7f9fc86e58fcfe8a6864a87912e40e",
+    "rdma-cni-image": "registry.redhat.io/openshift4/ose-sriov-rdma-cni-rhel9@sha256:b987d466cb63ffd4321049b5d684b5d3d824d583bd57b33dd2d37de5a24a00fc",
+    "sriov-cni-image": "registry.redhat.io/openshift4/sriov-cni-rhel9@sha256:09f16c5d9b93bea984788a1d1d07d87724bc59ad7bd087f08a1884f8ff9ebde1",
+    "sriov-device-plugin-image": "registry.redhat.io/openshift4/ose-sriov-network-device-plugin-rhel9@sha256:cadb98337cf9f6672bf32599e71867ab9f8f4ba37c07173e667a0e8cf1abfc31",
+    "sriov-infiniband-cni-image": "registry.redhat.io/openshift4/ose-sriov-infiniband-cni-rhel9@sha256:49a6dd3c7016df8080095210203cbcee2b2d0257e0daa8a8fca29ed4c5445b07",
+    "sriov-network-config-daemon-image": "registry.redhat.io/openshift4/ose-sriov-network-config-daemon-rhel9@sha256:ee48d8129ce9e8098dceb0ae68ff8ac8df34e61d3eb8314f322aa0745d9ae66e",
+    "sriov-network-operator": "registry.redhat.io/openshift4/ose-sriov-network-rhel9-operator@sha256:1628bd0d6be14efe76a2282ac8b822d38f4a1e5b458da5fceddbc48e8fbe796a",
+    "sriov-network-webhook-image": "registry.redhat.io/openshift4/ose-sriov-network-webhook-rhel9@sha256:c19af1e3e258ca5d3284613d3ec104edbfee5c4b7de544993ab8f1f68afeb64d"
   }
 }
