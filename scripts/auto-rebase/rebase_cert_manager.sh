@@ -129,7 +129,7 @@ download_cert_manager(){
     fi
 
     # get the whole operator yaml
-    ${BIN_DIR}/opm render "${operator_manifest}" -o yaml  >${OPERATOR_INDEX}
+    ${BIN_DIR}/opm render "${operator_manifest}" -o yaml  >${OPERATOR_INDEX} || return 1
 
     if "${clear_docker_config}"; then
         rm "${HOME}/.docker/config.json"
@@ -236,11 +236,22 @@ EOF
          fi)
 }
 
+commit_cert_manager_changes() {
+    if [[ -n "$(git status -s assets/optional/cert-manager)" ]]; then
+        title "## Committing changes to cert-manager"
+        git add assets/optional/cert-manager
+        git commit -m "Update cert-manager assets"
+    else
+        echo "No changes to cert-manager assets."
+    fi
+}
+
 rebase_cert_manager_to(){
     local -r operator_bundle="${1}"
     download_cert_manager "${operator_bundle}"
     copy_manifests
     update_cert_manager_images
+    commit_cert_manager_changes
     update_last_cert_manager_rebase "${operator_bundle}"
 }
 
