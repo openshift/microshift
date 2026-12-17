@@ -256,15 +256,18 @@ Workloads Should Recover From Clock Step    # robocop: off=LEN01
     # Normalize the pre-step list into a local variable first: the sweep must
     # not depend on cross-scope $name lookups inside Evaluate, and an unset
     # variable (capture never ran) degrades to an empty list instead of a
-    # teardown cascade. The expression uses ${var} substitution only, quoted
-    # where the value is a string: RF substitutes list values as Python list
-    # literals but strings AS-IS (unquoted - observed in CI 2026-12-17 as
-    # "NameError: name 'openshift' is not defined"), and pod namespace/name
-    # values are DNS-1123-safe so single-quoting them is exact. The default
-    # is an empty LIST (@{EMPTY}) so the unset case substitutes a valid [].
+    # teardown cascade. The expression substitutes ONLY list values: RF
+    # inserts lists as Python list literals (repr), while string values are
+    # inserted AS-IS (observed 2026-12-17: an unquoted string produced
+    # NameError, and a quoted string with an embedded newline - two stuck
+    # pods - produced SyntaxError). Both operands are therefore converted to
+    # lists before the Evaluate: ${stuck_lines} via Split String, ${before}
+    # via Get Variable Value with an empty-LIST default (@{EMPTY}) so the
+    # unset case substitutes a valid [].
+    ${stuck_lines}=    Split String    ${stuck}    ${\n}
     ${before}=    Get Variable Value    $PODS_BEFORE_CLOCK_STEP    @{EMPTY}
     ${affected}=    Evaluate
-    ...    [ln.strip() for ln in '${stuck}'.splitlines() if ln.strip() and ln.strip() in ${before}]
+    ...    [ln.strip() for ln in ${stuck_lines} if ln.strip() and ln.strip() in ${before}]
     Log    Workloads not ready after the clock step: ${affected}
     FOR    ${pod}    IN    @{affected}
         ${namespace}    ${name}=    Evaluate    $pod.split("/")
