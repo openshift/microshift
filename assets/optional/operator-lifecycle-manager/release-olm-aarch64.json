@@ -1,6 +1,6 @@
 {
   "release": {
-    "base": "5.2.0-0.nightly-arm64-2026-12-15-224950"
+    "base": "5.2.0-0.nightly-arm64-2026-12-16-115350"
   },
   "images": {
     "operator-lifecycle-manager": "quay.io/openshift-release-dev/ocp-v5.0-art-dev@sha256:9dc63061b0c843311b740d480dd91ce76127ba54772728cadff1f8fe9cc78fff",
