@@ -133,8 +133,7 @@ func TestBootStartsIndependentBranchWhileDependencyWaits(t *testing.T) {
 		synctest.Wait()
 		require.True(t, sigchannel.IsClosed(blocked))
 		require.True(t, sigchannel.IsClosed(ready))
-		cancel()
-		require.ErrorIs(t, <-result, context.Canceled)
+		require.NoError(t, <-result)
 	})
 }
 
@@ -184,8 +183,7 @@ func TestBootWaitsForAllPrerequisites(t *testing.T) {
 				synctest.Wait()
 				require.True(t, sigchannel.IsClosed(entered), "completed one-shot prerequisites still satisfy readiness")
 				require.True(t, sigchannel.IsClosed(ready))
-				cancel()
-				require.ErrorIs(t, <-result, context.Canceled)
+				require.NoError(t, <-result)
 			})
 		})
 	}
@@ -252,6 +250,7 @@ func TestBootDoesNotEnterRunnerAfterPrerequisiteFails(t *testing.T) {
 			select {
 			case <-lastReady:
 				close(ready)
+				<-ctx.Done()
 			case <-ctx.Done():
 			}
 			return ctx.Err()
