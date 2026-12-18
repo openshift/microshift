@@ -1,6 +1,7 @@
 package config
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -8,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 	"k8s.io/utils/ptr"
 )
 
@@ -169,9 +171,9 @@ func TestGetActiveConfigFromYAML(t *testing.T) {
 				c.Network.ClusterNetwork = []string{"10.20.30.40/16"}
 				c.Network.ServiceNetwork = []string{"40.30.20.10/16"}
 				c.Network.ServiceNodePortRange = "1024-32767"
-				c.ApiServer.AdvertiseAddress = ""           // force value to be recomputed
-				c.Ingress.ListenAddress = nil               // force value to be recomputed
-				assert.NoError(t, c.updateComputedValues()) // recomputes DNS field
+				c.ApiServer.AdvertiseAddress = ""                          // force value to be recomputed
+				c.Ingress.ListenAddress = nil                              // force value to be recomputed
+				assert.NoError(t, c.updateComputedValues(getAllHostnames)) // recomputes DNS field
 				return c
 			}(),
 		},
@@ -245,7 +247,7 @@ func TestGetActiveConfigFromYAML(t *testing.T) {
 				c.ApiServer.AdvertiseAddress = "127.0.0.1"
 				c.ApiServer.SkipInterface = true
 				c.Ingress.ListenAddress = nil
-				assert.NoError(t, c.updateComputedValues()) // recomputes ingress listenAddress field
+				assert.NoError(t, c.updateComputedValues(getAllHostnames)) // recomputes ingress listenAddress field
 				return c
 			}(),
 		},
@@ -285,7 +287,7 @@ func TestGetActiveConfigFromYAML(t *testing.T) {
 			expected: func() *Config {
 				c := mkDefaultConfig()
 				c.Etcd.MemoryLimitMB = 129
-				assert.NoError(t, c.updateComputedValues())
+				assert.NoError(t, c.updateComputedValues(getAllHostnames))
 				return c
 			}(),
 		},
@@ -295,7 +297,7 @@ func TestGetActiveConfigFromYAML(t *testing.T) {
             `),
 			expected: func() *Config {
 				c := mkDefaultConfig()
-				assert.NoError(t, c.updateComputedValues())
+				assert.NoError(t, c.updateComputedValues(getAllHostnames))
 				return c
 			}(),
 		},
@@ -307,7 +309,7 @@ func TestGetActiveConfigFromYAML(t *testing.T) {
             `),
 			expected: func() *Config {
 				c := mkDefaultConfig()
-				assert.NoError(t, c.updateComputedValues())
+				assert.NoError(t, c.updateComputedValues(getAllHostnames))
 				return c
 			}(),
 		},
@@ -321,7 +323,7 @@ func TestGetActiveConfigFromYAML(t *testing.T) {
             `),
 			expected: func() *Config {
 				c := mkDefaultConfig()
-				assert.NoError(t, c.updateComputedValues())
+				assert.NoError(t, c.updateComputedValues(getAllHostnames))
 				return c
 			}(),
 		},
@@ -334,7 +336,7 @@ func TestGetActiveConfigFromYAML(t *testing.T) {
 			expected: func() *Config {
 				c := mkDefaultConfig()
 				c.Manifests.KustomizePaths = []string{}
-				assert.NoError(t, c.updateComputedValues())
+				assert.NoError(t, c.updateComputedValues(getAllHostnames))
 				return c
 			}(),
 		},
@@ -348,7 +350,7 @@ func TestGetActiveConfigFromYAML(t *testing.T) {
 			expected: func() *Config {
 				c := mkDefaultConfig()
 				c.Manifests.KustomizePaths = []string{"/tmp/some/other/directory"}
-				assert.NoError(t, c.updateComputedValues())
+				assert.NoError(t, c.updateComputedValues(getAllHostnames))
 				return c
 			}(),
 		},
@@ -1244,6 +1246,38 @@ func TestMicroshiftConfigNodeNameValidationBadName(t *testing.T) {
 
 	if err := c.validateNodeName(IS_DEFAULT_NODENAME, dataDir); err == nil {
 		t.Errorf("failed to validate node name.")
+	}
+}
+
+func TestAPIServerSubjectAltNameDiscovery(t *testing.T) {
+	explicit := []byte(`apiServer: {subjectAltNames: [api.config.example.test]}`)
+	discoveryErr := errors.New("hostname discovery unavailable")
+	unavailable := func() ([]string, error) { return nil, discoveryErr }
+
+	t.Run("explicit drop-in works without discovery", func(t *testing.T) {
+		files := [][]byte{[]byte(`apiServer: {subjectAltNames: [old.example.test]}`), explicit}
+		cfg, err := loadConfig(files, unavailable)
+		require.NoError(t, err)
+		require.Equal(t, []string{"api.config.example.test"}, cfg.ApiServer.SubjectAltNames)
+	})
+
+	for _, tc := range []struct {
+		name  string
+		files [][]byte
+	}{
+		{"omitted SANs", nil},
+		{"empty SANs replace the explicit list", [][]byte{explicit, []byte(`apiServer: {subjectAltNames: []}`)}},
+		{"null SANs remove the explicit list", [][]byte{explicit, []byte(`apiServer: {subjectAltNames: null}`)}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			discovered := []string{"discovered.example.test"}
+			cfg, err := loadConfig(tc.files, func() ([]string, error) { return discovered, nil })
+			require.NoError(t, err)
+			require.Equal(t, discovered, cfg.ApiServer.SubjectAltNames)
+
+			_, err = loadConfig(tc.files, unavailable)
+			require.ErrorIs(t, err, discoveryErr)
+		})
 	}
 }
 

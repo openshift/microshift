@@ -27,6 +27,10 @@ import (
 )
 
 const (
+	// Allow an initial GET plus CREATE or UPDATE for every built-in CRD
+	// without raising the sustained request rate.
+	bootstrapCRDBurst = 32
+
 	customResourceReadyInterval = time.Second
 	customResourceReadyTimeout  = 10 * time.Minute
 )
@@ -81,13 +85,18 @@ func isEstablished(ctx context.Context, cs *apiextclientv1.ApiextensionsV1Client
 	return false, err
 }
 
+func newBootstrapCRDClient(cfg *rest.Config) *apiextclientv1.ApiextensionsV1Client {
+	cfg.Burst = bootstrapCRDBurst
+	return apiextclientv1.NewForConfigOrDie(cfg)
+}
+
 func WaitForCrdsEstablished(ctx context.Context, cfg *config.Config) error {
 	restConfig, err := clientcmd.BuildConfigFromFlags("", cfg.KubeConfigPath(config.KubeAdmin))
 	if err != nil {
 		return err
 	}
 
-	clientSet := apiextclientv1.NewForConfigOrDie(restConfig)
+	clientSet := newBootstrapCRDClient(restConfig)
 	for _, crd := range crds {
 		klog.Infof("Waiting for crd %s condition.type: established", crd)
 		var crdBytes []byte
@@ -168,7 +177,7 @@ func ApplyCRDs(ctx context.Context, cfg *config.Config) error {
 		}
 	}
 
-	client := apiextclientv1.NewForConfigOrDie(restConfig)
+	client := newBootstrapCRDClient(restConfig)
 
 	for _, crd := range crds {
 		klog.Infof("Applying openshift CRD %s", crd)

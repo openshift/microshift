@@ -9,6 +9,7 @@ import (
 	"github.com/openshift/microshift/pkg/config"
 	microshiftclient "github.com/openshift/microshift/pkg/generated/clientset/versioned/typed/microshift/v1alpha1"
 	"github.com/ovn-kubernetes/libovsdb/client"
+	"k8s.io/apimachinery/pkg/util/wait"
 	"k8s.io/client-go/kubernetes"
 	"k8s.io/client-go/tools/clientcmd"
 	"k8s.io/klog/v2"
@@ -52,9 +53,13 @@ func (c *C2CCRouteManager) Run(ctx context.Context, ready chan<- struct{}, stopp
 	if !c.cfg.C2CC.IsEnabled() {
 		klog.Infof("C2CC is disabled - attempting best effort cleanup")
 		close(ready)
-		closeCleanup := c.initForCleanup(ctx)
-		defer closeCleanup()
-		c.cleanupAll(ctx)
+		c.initForCleanup()
+		c.cleanupState(ctx)
+		// OVN may not be running yet. Retry without gating service readiness
+		// when MicroShift manages the network.
+		if err := retryOVNCleanup(ctx, c.cfg.Network.IsEnabled(), c.cleanupOVNRoutes); err != nil && ctx.Err() == nil {
+			klog.Warningf("Could not clean up OVN routes: %v", err)
+		}
 		return ctx.Err()
 	}
 
@@ -178,22 +183,10 @@ func (c *C2CCRouteManager) initSubsystems(nbClient client.Client) error {
 	return nil
 }
 
-func (c *C2CCRouteManager) initForCleanup(ctx context.Context) func() {
+func (c *C2CCRouteManager) initForCleanup() {
 	if err := c.initKubeClient(); err != nil {
 		klog.Warningf("Could not init kube client for cleanup, Kubernetes C2CC state will not be removed: %v", err)
 	}
-
-	var closers []func()
-
-	cleanupCtx, cancel := context.WithTimeout(ctx, connectTimeout)
-	defer cancel()
-	if nbClient, err := connectOVNNB(cleanupCtx); err == nil {
-		c.ovn = newOVNRouteManager(nbClient, c.nodeName, nil)
-		closers = append(closers, func() { nbClient.Close() })
-	} else {
-		klog.Warningf("Could not connect to OVN NB for cleanup, OVN routes will not be removed: %v", err)
-	}
-
 	c.routes = newLinuxRouteManager(c.cfg)
 	c.svcRoutes = newServiceRouteManager(c.cfg)
 
@@ -206,12 +199,30 @@ func (c *C2CCRouteManager) initForCleanup(ctx context.Context) func() {
 	if c.kubeClient != nil {
 		c.annotation = newAnnotationManager(c.kubeClient, c.nodeName, nil)
 	}
+}
 
-	return func() {
-		for _, fn := range closers {
-			fn()
-		}
+func (c *C2CCRouteManager) cleanupOVNRoutes(ctx context.Context) error {
+	nbClient, err := connectOVNNB(ctx)
+	if err != nil {
+		return err
 	}
+	defer nbClient.Close()
+	return newOVNRouteManager(nbClient, c.nodeName, nil).cleanup(ctx)
+}
+
+func retryOVNCleanup(ctx context.Context, managedNetwork bool, cleanup func(context.Context) error) error {
+	return wait.PollUntilContextCancel(ctx, socketPollInterval, true, func(ctx context.Context) (bool, error) {
+		attemptCtx, cancel := context.WithTimeout(ctx, connectTimeout)
+		defer cancel()
+		if err := cleanup(attemptCtx); err != nil {
+			if !managedNetwork {
+				return false, err
+			}
+			klog.V(2).Infof("OVN route cleanup not yet complete, retrying: %v", err)
+			return false, nil
+		}
+		return true, nil
+	})
 }
 
 func (c *C2CCRouteManager) fullReconcile(ctx context.Context) {
@@ -234,7 +245,7 @@ func (c *C2CCRouteManager) fullReconcile(ctx context.Context) {
 	}
 }
 
-func (c *C2CCRouteManager) cleanupAll(ctx context.Context) {
+func (c *C2CCRouteManager) cleanupState(ctx context.Context) {
 	klog.V(2).Infof("Cleaning up any leftover C2CC state")
 
 	type cleanable struct {
@@ -244,9 +255,6 @@ func (c *C2CCRouteManager) cleanupAll(ctx context.Context) {
 
 	var cleanups []cleanable
 
-	if c.ovn != nil {
-		cleanups = append(cleanups, cleanable{"ovn-routes", c.ovn.cleanup})
-	}
 	if c.annotation != nil {
 		cleanups = append(cleanups, cleanable{"node-annotation", c.annotation.cleanup})
 	}

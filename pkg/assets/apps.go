@@ -3,19 +3,26 @@ package assets
 import (
 	"context"
 	"fmt"
+	"maps"
 
 	embedded "github.com/openshift/microshift/assets"
 
 	appsv1 "k8s.io/api/apps/v1"
 	corev1 "k8s.io/api/core/v1"
+	apiequality "k8s.io/apimachinery/pkg/api/equality"
+	apierrors "k8s.io/apimachinery/pkg/api/errors"
+	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/runtime/serializer"
 	appsclientv1 "k8s.io/client-go/kubernetes/typed/apps/v1"
 	"k8s.io/client-go/rest"
 	"k8s.io/client-go/tools/clientcmd"
 	"k8s.io/klog/v2"
+	appdefaults "k8s.io/kubernetes/pkg/apis/apps/v1"
 
 	"github.com/openshift/library-go/pkg/operator/resource/resourceapply"
+	"github.com/openshift/library-go/pkg/operator/resource/resourcehelper"
+	"github.com/openshift/library-go/pkg/operator/resource/resourcemerge"
 )
 
 var (
@@ -55,13 +62,79 @@ func (d *dpApplier) Read(objBytes []byte, render RenderFunc, params RenderParams
 }
 
 func (d *dpApplier) Handle(ctx context.Context) error {
-	obj, changed, err := resourceapply.ApplyDeployment(ctx, d.Client, assetsEventRecorder, d.dp, 0)
+	obj, changed, err := applyDeployment(ctx, d.Client.Deployments(d.dp.Namespace), d.dp)
 	if err != nil {
 		klog.ErrorS(err, "Failed to apply deployment asset", "actual", obj, "new", d.dp)
 	} else if changed && len(d.podAnnotations) > 0 {
 		klog.InfoS("Reconciled deployment pod annotations", "deployment", klog.KObj(d.dp), "annotations", d.podAnnotations)
 	}
 	return err
+}
+
+func applyDeployment(ctx context.Context, deployments appsclientv1.DeploymentInterface, desired *appsv1.Deployment) (*appsv1.Deployment, bool, error) {
+	return applyAppsWorkload(ctx, deployments, desired, "Deployment",
+		func(obj *appsv1.Deployment) (*metav1.ObjectMeta, *appsv1.DeploymentSpec) {
+			return &obj.ObjectMeta, &obj.Spec
+		},
+		func(spec *appsv1.DeploymentSpec) appsv1.DeploymentSpec {
+			var comparison appsv1.Deployment
+			spec.DeepCopyInto(&comparison.Spec)
+			appdefaults.SetObjectDefaults_Deployment(&comparison)
+			return comparison.Spec
+		})
+}
+
+type appsWorkload[Object any] interface {
+	*Object
+	runtime.Object
+}
+
+type appsWorkloadClient[T runtime.Object] interface {
+	Get(context.Context, string, metav1.GetOptions) (T, error)
+	Create(context.Context, T, metav1.CreateOptions) (T, error)
+	Update(context.Context, T, metav1.UpdateOptions) (T, error)
+}
+
+func applyAppsWorkload[Object, Spec any, T appsWorkload[Object]](
+	ctx context.Context, client appsWorkloadClient[T], desired T, kind string,
+	fields func(T) (*metav1.ObjectMeta, *Spec), defaultedSpec func(*Spec) Spec,
+) (T, bool, error) {
+	required := *desired
+	requiredMeta, requiredSpec := fields(T(&required))
+	requiredMeta.Annotations = maps.Clone(requiredMeta.Annotations)
+	if err := resourceapply.SetSpecHashAnnotation(requiredMeta, *requiredSpec); err != nil {
+		return nil, false, err
+	}
+
+	live, err := client.Get(ctx, requiredMeta.Name, metav1.GetOptions{})
+	if apierrors.IsNotFound(err) {
+		created, err := client.Create(ctx, T(&required), metav1.CreateOptions{})
+		resourcehelper.ReportCreateEvent(assetsEventRecorder, T(&required), err)
+		return created, true, err
+	}
+	if err != nil {
+		return nil, false, err
+	}
+
+	liveMeta, liveSpec := fields(live)
+	candidate := *live
+	candidateMeta, candidateSpec := fields(T(&candidate))
+	liveMeta.DeepCopyInto(candidateMeta)
+	*candidateSpec = *requiredSpec
+	metadataChanged := false
+	resourcemerge.EnsureObjectMeta(&metadataChanged, candidateMeta, *requiredMeta)
+	// Compare with API defaults, but let the server default the original
+	// desired spec when an update is needed.
+	if !metadataChanged && apiequality.Semantic.DeepEqual(*liveSpec, defaultedSpec(requiredSpec)) {
+		return live, false, nil
+	}
+
+	if klog.V(2).Enabled() {
+		klog.Infof("%s %q changes: %v", kind, requiredMeta.Namespace+"/"+requiredMeta.Name, resourceapply.JSONPatchNoError(live, T(&candidate)))
+	}
+	updated, err := client.Update(ctx, T(&candidate), metav1.UpdateOptions{})
+	resourcehelper.ReportUpdateEvent(assetsEventRecorder, T(&required), err)
+	return updated, true, err
 }
 
 type dsApplier struct {
@@ -86,11 +159,24 @@ func (d *dsApplier) Read(objBytes []byte, render RenderFunc, params RenderParams
 	annotatePodTemplate(&d.ds.Spec.Template, d.podAnnotations)
 }
 func (d *dsApplier) Handle(ctx context.Context) error {
-	_, changed, err := resourceapply.ApplyDaemonSet(ctx, d.Client, assetsEventRecorder, d.ds, 0)
+	_, changed, err := applyDaemonSet(ctx, d.Client.DaemonSets(d.ds.Namespace), d.ds)
 	if err == nil && changed && len(d.podAnnotations) > 0 {
 		klog.InfoS("Reconciled daemonset pod annotations", "daemonset", klog.KObj(d.ds), "annotations", d.podAnnotations)
 	}
 	return err
+}
+
+func applyDaemonSet(ctx context.Context, daemonSets appsclientv1.DaemonSetInterface, desired *appsv1.DaemonSet) (*appsv1.DaemonSet, bool, error) {
+	return applyAppsWorkload(ctx, daemonSets, desired, "DaemonSet",
+		func(obj *appsv1.DaemonSet) (*metav1.ObjectMeta, *appsv1.DaemonSetSpec) {
+			return &obj.ObjectMeta, &obj.Spec
+		},
+		func(spec *appsv1.DaemonSetSpec) appsv1.DaemonSetSpec {
+			var comparison appsv1.DaemonSet
+			spec.DeepCopyInto(&comparison.Spec)
+			appdefaults.SetObjectDefaults_DaemonSet(&comparison)
+			return comparison.Spec
+		})
 }
 
 func applyApps(ctx context.Context, apps []string, handler resourceHandler, render RenderFunc, params RenderParams) error {

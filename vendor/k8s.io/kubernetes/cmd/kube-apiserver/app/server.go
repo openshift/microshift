@@ -74,7 +74,6 @@ func init() {
 // NewAPIServerCommand creates a *cobra.Command object with default parameters
 func NewAPIServerCommand() *cobra.Command {
 	s := options.NewServerRunOptions()
-	ctx := genericapiserver.SetupSignalContextNotExiting()
 	featureGate := s.GenericServerRunOptions.ComponentGlobalsRegistry.FeatureGateFor(basecompatibility.DefaultKubeComponent)
 	cmd := &cobra.Command{
 		Use: "kube-apiserver",
@@ -95,6 +94,7 @@ cluster's shared state through which all other components interact.`,
 			return nil
 		},
 		RunE: func(cmd *cobra.Command, args []string) error {
+			ctx := cmd.Context()
 			verflag.PrintAndExitIfRequested()
 			fs := cmd.Flags()
 			// Activate logging as soon as possible, after that
@@ -162,8 +162,6 @@ cluster's shared state through which all other components interact.`,
 			return nil
 		},
 	}
-
-	cmd.SetContext(ctx)
 
 	fs := cmd.Flags()
 	namedFlagSets := s.Flags()

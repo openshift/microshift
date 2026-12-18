@@ -24,6 +24,31 @@ type Node struct {
 	NodeIPV6 string `json:"nodeIPv6"`
 }
 
+func (n *Node) setIdentityDefaults() error {
+	if n.HostnameOverride == "" {
+		hostname, err := os.Hostname()
+		if err != nil {
+			return fmt.Errorf("failed to get hostname %v", err)
+		}
+		n.HostnameOverride = hostname
+	}
+	if n.NodeIP == "" {
+		nodeIP, err := util.GetHostIP("")
+		if err != nil {
+			return fmt.Errorf("failed to get host IP: %v", err)
+		}
+		n.NodeIP = nodeIP
+	}
+	return nil
+}
+
+func validateNodeIP(ip string) error {
+	if !isValidIPAddress(ip) {
+		return fmt.Errorf("error validating node.nodeIP (%q)", ip)
+	}
+	return nil
+}
+
 // Determine if the config file specified a NodeName (by default it's assigned the hostname)
 func (c *Config) isDefaultNodeName() bool {
 	hostname, err := os.Hostname()

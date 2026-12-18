@@ -29,6 +29,12 @@ API Server Rejects Requests During Startup
 
     [Teardown]    Restart MicroShift
 
+Built-In CRD APIs Are Served After Restart
+    [Documentation]    MicroShift reports ready only after its built-in CRDs are usable.
+    Restart MicroShift
+    Run With Kubeconfig    oc get --raw /apis/route.openshift.io/v1/routes
+    Run With Kubeconfig    oc get --raw /apis/snapshot.storage.k8s.io/v1/volumesnapshots
+
 
 *** Keywords ***
 Setup
