@@ -1,0 +1,30 @@
+assets:
+  - dir: optional/console/
+    no_clean: True
+    files:
+      - file: 00-namespace.yaml
+        ignore: "MicroShift-specific console manifest"
+      - file: 01-service-account.yaml
+        ignore: "MicroShift-specific console manifest"
+      - file: 01-rbac.yaml
+        ignore: "MicroShift-specific console manifest"
+      - file: 02-configmap-service-ca.yaml
+        ignore: "MicroShift-specific console manifest"
+      - file: 02-configmap-haproxy.yaml
+        ignore: "MicroShift-specific console manifest"
+      - file: 03-deployment.yaml
+        ignore: "MicroShift-specific console manifest"
+      - file: 04-service.yaml
+        ignore: "MicroShift-specific console manifest"
+      - file: 05-route.yaml
+        ignore: "MicroShift-specific console manifest"
+      - file: kustomization.yaml
+        ignore: "MicroShift-specific kustomization"
+      - file: kustomization.x86_64.yaml
+        ignore: "gets generated during image rebase"
+      - file: kustomization.aarch64.yaml
+        ignore: "gets generated during image rebase"
+      - file: release-console-x86_64.json
+        ignore: "gets generated during image rebase"
+      - file: release-console-aarch64.json
+        ignore: "gets generated during image rebase"

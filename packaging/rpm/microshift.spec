@@ -336,6 +336,24 @@ The microshift-sriov-release-info package provides release information files for
 release. These files contain the list of container image references used by SR-IOV Network Operator
 and can be used to embed those images into osbuilder blueprints or bootc containerfiles.
 
+%package console
+Summary: Web console for MicroShift
+ExclusiveArch: x86_64 aarch64
+Requires: microshift = %{version}
+
+%description console
+The microshift-console package provides an optional OpenShift web console for MicroShift.
+
+%package console-release-info
+Summary: Release information for web console for MicroShift
+BuildArch: noarch
+Requires: microshift-release-info = %{version}
+
+%description console-release-info
+The microshift-console-release-info package provides release information files for this
+release. These files contain the list of container image references used by the web console
+and can be used to embed those images into osbuilder blueprints or bootc containerfiles.
+
 %prep
 # Dynamic detection of the available golang version also works for non-RPM golang packages
 golang_detected=$(go version | awk '{print $3}' | tr -d '[a-z]' | cut -f1-2 -d.)
@@ -756,6 +774,30 @@ cat assets/optional/sriov/kustomization.x86_64.yaml >> %{buildroot}/%{_prefix}/l
 mkdir -p -m755 %{buildroot}%{_datadir}/microshift/release
 install -p -m644 assets/optional/sriov/release-sriov-{x86_64,aarch64}.json %{buildroot}%{_datadir}/microshift/release/
 
+# console
+install -d -m755 %{buildroot}/%{_prefix}/lib/microshift/manifests.d/090-microshift-console
+install -p -m644 assets/optional/console/00-namespace.yaml %{buildroot}/%{_prefix}/lib/microshift/manifests.d/090-microshift-console
+install -p -m644 assets/optional/console/01-service-account.yaml %{buildroot}/%{_prefix}/lib/microshift/manifests.d/090-microshift-console
+install -p -m644 assets/optional/console/01-rbac.yaml %{buildroot}/%{_prefix}/lib/microshift/manifests.d/090-microshift-console
+install -p -m644 assets/optional/console/02-configmap-service-ca.yaml %{buildroot}/%{_prefix}/lib/microshift/manifests.d/090-microshift-console
+install -p -m644 assets/optional/console/02-configmap-haproxy.yaml %{buildroot}/%{_prefix}/lib/microshift/manifests.d/090-microshift-console
+install -p -m644 assets/optional/console/03-deployment.yaml %{buildroot}/%{_prefix}/lib/microshift/manifests.d/090-microshift-console
+install -p -m644 assets/optional/console/04-service.yaml %{buildroot}/%{_prefix}/lib/microshift/manifests.d/090-microshift-console
+install -p -m644 assets/optional/console/05-route.yaml %{buildroot}/%{_prefix}/lib/microshift/manifests.d/090-microshift-console
+install -p -m644 assets/optional/console/kustomization.yaml %{buildroot}/%{_prefix}/lib/microshift/manifests.d/090-microshift-console
+
+%ifarch %{arm} aarch64
+cat assets/optional/console/kustomization.aarch64.yaml >> %{buildroot}/%{_prefix}/lib/microshift/manifests.d/090-microshift-console/kustomization.yaml
+%endif
+
+%ifarch x86_64
+cat assets/optional/console/kustomization.x86_64.yaml >> %{buildroot}/%{_prefix}/lib/microshift/manifests.d/090-microshift-console/kustomization.yaml
+%endif
+
+# console-release-info
+mkdir -p -m755 %{buildroot}%{_datadir}/microshift/release
+install -p -m644 assets/optional/console/release-console-{x86_64,aarch64}.json %{buildroot}%{_datadir}/microshift/release/
+
 %pre networking
 
 getent group hugetlbfs >/dev/null || groupadd -r hugetlbfs
@@ -980,6 +1022,13 @@ fi
 
 %files sriov-release-info
 %{_datadir}/microshift/release/release-sriov-{x86_64,aarch64}.json
+
+%files console
+%dir %{_prefix}/lib/microshift/manifests.d/090-microshift-console
+%{_prefix}/lib/microshift/manifests.d/090-microshift-console/*
+
+%files console-release-info
+%{_datadir}/microshift/release/release-console-{x86_64,aarch64}.json
 
 
 # Use Git command to generate the log and replace the VERSION string

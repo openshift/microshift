@@ -1,0 +1,9 @@
+{
+  "release": {
+    "base": "5.1.0-0.nightly-arm64-2026-11-26-234140"
+  },
+  "images": {
+    "console": "quay.io/openshift-release-dev/ocp-v4.0-art-dev@sha256:4981a06aba6b87eacf09ed5df41090e29f8d71cb88f28f95f8013ddcf32d9a59",
+    "haproxy-router-haproxy32": "quay.io/openshift-release-dev/ocp-v5.0-art-dev@sha256:309298298b040034eaa33184de2092f871278ab34c33255b74ce449abe17a744"
+  }
+}

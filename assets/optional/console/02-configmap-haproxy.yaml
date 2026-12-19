@@ -1,0 +1,126 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: console-auth-proxy
+  namespace: openshift-console
+data:
+  haproxy.cfg: |
+    global
+      nbthread 1
+      maxconn 256
+      log stdout format raw local0 info
+      ssl-default-bind-options ssl-min-ver TLSv1.2
+
+    defaults
+      mode http
+      log global
+      option httplog
+      timeout connect 10s
+      timeout client  60s
+      timeout server  60s
+      timeout tunnel  3600s
+
+    frontend console_https
+      bind *:8443 ssl crt /etc/tls/private/server.pem alpn h2,http/1.1
+      acl is_healthz path /healthz
+      acl bridge_up nbsrv(console_bridge) ge 1
+      http-request return status 200 content-type text/plain string "ok\n" if is_healthz bridge_up
+      http-request return status 503 content-type text/plain string "bridge not ready\n" if is_healthz !bridge_up
+      acl auth_ok http_auth(console_users)
+      http-request auth realm "MicroShift Console" unless auth_ok
+      http-request del-header Authorization
+      default_backend console_bridge
+
+    backend console_bridge
+      option httpchk GET /health
+      server bridge 127.0.0.1:9000 check inter 5s
+
+  init-auth.py: |
+    #!/usr/bin/env python3
+    """Ensure Secret/console-auth exists with a per-cluster random password
+    and render HAProxy's userlist fragment into tmpfs (/run/haproxy/users.cfg)."""
+    import base64
+    import json
+    import os
+    import secrets
+    import ssl
+    import string
+    import sys
+    import urllib.error
+    import urllib.request
+
+    NAMESPACE = "openshift-console"
+    SECRET_NAME = "console-auth"
+    API_BASE = f"https://kubernetes.default.svc/api/v1/namespaces/{NAMESPACE}/secrets"
+    SA_DIR = "/var/run/secrets/kubernetes.io/serviceaccount"
+    USERS_CFG = "/run/haproxy/users.cfg"
+
+    with open(os.path.join(SA_DIR, "token"), "r", encoding="utf-8") as f:
+        TOKEN = f.read().strip()
+    SSL_CTX = ssl.create_default_context(cafile=os.path.join(SA_DIR, "ca.crt"))
+
+
+    def k8s_request(method, url, body=None):
+        headers = {"Authorization": f"Bearer {TOKEN}", "Accept": "application/json"}
+        data = None
+        if body is not None:
+            data = json.dumps(body).encode("utf-8")
+            headers["Content-Type"] = "application/json"
+        req = urllib.request.Request(url, data=data, headers=headers, method=method)
+        with urllib.request.urlopen(req, context=SSL_CTX, timeout=15) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+
+
+    def get_or_create_secret():
+        secret_url = f"{API_BASE}/{SECRET_NAME}"
+        try:
+            return k8s_request("GET", secret_url)
+        except urllib.error.HTTPError as err:
+            if err.code != 404:
+                raise
+
+        alphabet = string.ascii_letters + string.digits
+        password = "".join(secrets.choice(alphabet) for _ in range(24))
+        payload = {
+            "apiVersion": "v1",
+            "kind": "Secret",
+            "metadata": {"name": SECRET_NAME, "namespace": NAMESPACE},
+            "type": "Opaque",
+            "stringData": {
+                "username": "admin",
+                "password": password,
+            },
+        }
+        try:
+            print(f"Creating per-cluster Secret/{SECRET_NAME} in namespace {NAMESPACE}")
+            return k8s_request("POST", API_BASE, payload)
+        except urllib.error.HTTPError as err:
+            if err.code == 409:
+                return k8s_request("GET", secret_url)
+            raise
+
+
+    def main():
+        secret = get_or_create_secret()
+        data = secret.get("data", {})
+        username = base64.b64decode(data["username"]).decode("utf-8").strip()
+        password = base64.b64decode(data["password"]).decode("utf-8").strip()
+
+        for field_name, value in (("username", username), ("password", password)):
+            if not value or any(ch in value for ch in ('"', "\n", "\r")):
+                print(f"ERROR: invalid {field_name} in Secret/{SECRET_NAME}", file=sys.stderr)
+                sys.exit(1)
+
+        cfg = f'userlist console_users\n  user "{username}" insecure-password "{password}"\n'
+        fd = os.open(USERS_CFG, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(cfg)
+
+        print(
+            f"Console auth ready (user={username}). Retrieve password with: "
+            f"oc get secret {SECRET_NAME} -n {NAMESPACE} -o jsonpath='{{.data.password}}' | base64 -d; echo"
+        )
+
+
+    if __name__ == "__main__":
+        main()

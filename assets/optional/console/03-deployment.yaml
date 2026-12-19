@@ -1,0 +1,176 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: console
+  namespace: openshift-console
+  labels:
+    app.kubernetes.io/component: console
+    app.kubernetes.io/name: console
+    app.kubernetes.io/part-of: microshift-console
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/component: console
+      app.kubernetes.io/name: console
+      app.kubernetes.io/part-of: microshift-console
+  template:
+    metadata:
+      annotations:
+        openshift.io/required-scc: restricted-v2
+        target.workload.openshift.io/management: '{"effect": "PreferredDuringScheduling"}'
+      labels:
+        app.kubernetes.io/component: console
+        app.kubernetes.io/name: console
+        app.kubernetes.io/part-of: microshift-console
+    spec:
+      serviceAccountName: console
+      nodeSelector:
+        kubernetes.io/os: linux
+      tolerations:
+        - effect: NoSchedule
+          key: node-role.kubernetes.io/master
+      initContainers:
+        - name: init-auth
+          image: haproxy-router-haproxy32
+          imagePullPolicy: IfNotPresent
+          command:
+            - python3
+            - /etc/haproxy/init-auth.py
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              memory: 64Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: haproxy-config
+              mountPath: /etc/haproxy
+              readOnly: true
+            - name: haproxy-runtime
+              mountPath: /run/haproxy
+      containers:
+        - name: console
+          image: console
+          imagePullPolicy: IfNotPresent
+          command:
+            - /opt/bridge/bin/bridge
+          args:
+            - --public-dir=/opt/bridge/static
+            - --listen=http://127.0.0.1:9000
+            - --k8s-mode=in-cluster
+            - --service-ca-file=/var/service-ca/service-ca.crt
+            - --branding=ocp
+            - --custom-product-name=MicroShift
+            - --control-plane-topology-mode=SingleReplica
+            - --user-settings-location=localstorage
+            - --user-auth=disabled
+          env:
+            - name: BRIDGE_K8S_AUTH_BEARER_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: console-token
+                  key: token
+          resources:
+            requests:
+              cpu: 25m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            capabilities:
+              drop:
+                - ALL
+          terminationMessagePolicy: FallbackToLogsOnError
+          volumeMounts:
+            - name: service-ca
+              mountPath: /var/service-ca
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+        - name: auth-proxy
+          image: haproxy-router-haproxy32
+          imagePullPolicy: IfNotPresent
+          command:
+            - haproxy
+          args:
+            - -f
+            - /etc/haproxy/haproxy.cfg
+            - -f
+            - /run/haproxy/users.cfg
+          ports:
+            - name: https
+              containerPort: 8443
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: https
+              scheme: HTTPS
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: https
+              scheme: HTTPS
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            capabilities:
+              drop:
+                - ALL
+              add:
+                - NET_BIND_SERVICE
+          terminationMessagePolicy: FallbackToLogsOnError
+          volumeMounts:
+            - name: secret-console-tls
+              mountPath: /etc/tls/private
+              readOnly: true
+            - name: haproxy-config
+              mountPath: /etc/haproxy
+              readOnly: true
+            - name: haproxy-runtime
+              mountPath: /run/haproxy
+              readOnly: true
+      volumes:
+        - name: secret-console-tls
+          secret:
+            secretName: console-tls
+            items:
+              - key: tls.crt
+                path: server.pem
+              - key: tls.key
+                path: server.pem.key
+        - name: service-ca
+          configMap:
+            name: service-ca
+        - name: haproxy-config
+          configMap:
+            name: console-auth-proxy
+        - name: haproxy-runtime
+          emptyDir:
+            medium: Memory
+        - name: tmp
+          emptyDir: {}
