@@ -73,20 +73,20 @@ func getActiveConfigFromYAMLDropins(yamlDropins [][]byte) (*Config, error) {
 // collectUserProvidedConfigs loads all the user provided yaml config files:
 // - main MicroShift config (/etc/microshift/config.yaml), and
 // - YAML files from config drop-in directory (/etc/microshift/config.d)
-func collectUserProvidedConfigs() ([][]byte, error) {
+func collectUserProvidedConfigs(configFile, configDropInDir string) ([][]byte, error) {
 	dropins := [][]byte{}
 
-	if exists, err := util.PathExists(ConfigFile); err != nil {
+	if exists, err := util.PathExists(configFile); err != nil {
 		return nil, err
 	} else if exists {
-		contents, err := os.ReadFile(ConfigFile)
+		contents, err := os.ReadFile(configFile)
 		if err != nil {
-			return nil, fmt.Errorf("error reading config file %q: %v", ConfigFile, err)
+			return nil, fmt.Errorf("error reading config file %q: %v", configFile, err)
 		}
 		dropins = append(dropins, contents)
 	}
 
-	dropInDirExists, err := util.PathExistsAndIsNotEmpty(ConfigDropInDir)
+	dropInDirExists, err := util.PathExistsAndIsNotEmpty(configDropInDir)
 	if err != nil {
 		return nil, err
 	}
@@ -95,7 +95,7 @@ func collectUserProvidedConfigs() ([][]byte, error) {
 		return dropins, nil
 	}
 
-	err = filepath.WalkDir(ConfigDropInDir, func(path string, info fs.DirEntry, err error) error {
+	err = filepath.WalkDir(configDropInDir, func(path string, info fs.DirEntry, err error) error {
 		if err != nil {
 			return err
 		}
@@ -109,7 +109,7 @@ func collectUserProvidedConfigs() ([][]byte, error) {
 		return nil
 	})
 	if err != nil {
-		return nil, fmt.Errorf("failed to walk the config drop-in dir %q: %w", ConfigDropInDir, err)
+		return nil, fmt.Errorf("failed to walk the config drop-in dir %q: %w", configDropInDir, err)
 	}
 
 	return dropins, nil
@@ -118,7 +118,12 @@ func collectUserProvidedConfigs() ([][]byte, error) {
 // ActiveConfig returns the active configuration which is default config with overrides
 // from user provided config files.
 func ActiveConfig() (*Config, error) {
-	dropins, err := collectUserProvidedConfigs()
+	return LoadConfig(ConfigFile, ConfigDropInDir)
+}
+
+// LoadConfig loads defaults with overrides from the main file and sorted YAML drop-ins.
+func LoadConfig(configFile, configDropInDir string) (*Config, error) {
+	dropins, err := collectUserProvidedConfigs(configFile, configDropInDir)
 	if err != nil {
 		return nil, err
 	}

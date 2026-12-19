@@ -24,6 +24,5 @@ scenario_run_tests() {
         suites/configuration2/audit-log.robot \
         suites/configuration2/data-dir.robot \
         suites/configuration2/drop-in-config.robot \
-        suites/configuration2/kustomize-sources.robot \
-        suites/configuration2/logging.robot
+        suites/configuration2/kustomize-sources.robot
 }

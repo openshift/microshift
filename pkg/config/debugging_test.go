@@ -80,3 +80,16 @@ func TestGetVerbosity(t *testing.T) {
 		})
 	}
 }
+
+func TestUnknownLogLevelFallsBackWithWarning(t *testing.T) {
+	cfg, err := getActiveConfigFromYAMLDropins([][]byte{
+		[]byte("debugging:\n  logLevel: unknown-value\n"),
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	assert.Equal(t, "Normal", cfg.Debugging.LogLevel)
+	assert.Equal(t, 2, cfg.GetVerbosity())
+	assert.Equal(t, []string{`Unrecognized log level "unknown-value", defaulting to "Normal"`}, cfg.Warnings)
+}
