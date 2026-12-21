@@ -12,7 +12,8 @@ import (
 )
 
 type ApiServer struct {
-	// SubjectAltNames added to API server certs
+	// Extra SANs added to API server certificates. An empty list discovers
+	// names from host interface addresses; explicit entries skip discovery.
 	SubjectAltNames []string `json:"subjectAltNames"`
 	// Kube apiserver advertise address to work around the certificates issue
 	// when requiring external access using the node IP. This will turn into

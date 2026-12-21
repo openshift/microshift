@@ -73,7 +73,7 @@ func (c *C2CCRouteManager) Run(ctx context.Context, ready chan<- struct{}, stopp
 		return fmt.Errorf("failed to create kube client: %w", err)
 	}
 
-	nbClient, err := connectOVNNB(ctx)
+	nbClient, err := connectOVNNB(ctx, true)
 	if err != nil {
 		return fmt.Errorf("failed to connect OVN NB: %w", err)
 	}
@@ -202,7 +202,8 @@ func (c *C2CCRouteManager) initForCleanup() {
 }
 
 func (c *C2CCRouteManager) cleanupOVNRoutes(ctx context.Context) error {
-	nbClient, err := connectOVNNB(ctx)
+	// retryOVNCleanup owns retries; a cleanup connection must not reconnect in the background.
+	nbClient, err := connectOVNNB(ctx, false)
 	if err != nil {
 		return err
 	}

@@ -147,7 +147,7 @@
           }
         },
         "subjectAltNames": {
-          "description": "SubjectAltNames added to API server certs",
+          "description": "Extra SANs added to API server certificates. An empty list discovers\nnames from host interface addresses; explicit entries skip discovery.",
           "type": "array",
           "items": {
             "type": "string"

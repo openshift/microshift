@@ -306,11 +306,12 @@ func (m *ServiceManager) asyncRun(parent context.Context, service Service, prere
 				} else {
 					run.outcome.Store(runUnsuccessful)
 				}
-				if r == nil && !sigchannel.IsClosed(runnerStopped) {
+				waitForTeardown := r == nil && !sigchannel.IsClosed(runnerStopped)
+				failed := err != nil && !errors.Is(err, context.Canceled)
+				if failed || waitForTeardown {
 					cancel()
-					<-runnerStopped
 				}
-				if err != nil && !errors.Is(err, context.Canceled) {
+				if failed {
 					klog.ErrorS(err, "SERVICE FAILED - stopping MicroShift", "service", name, "since-start", time.Since(start))
 					// One failure is enough to trigger shutdown. Other failures
 					// must not block teardown while the first is handled.
@@ -318,7 +319,11 @@ func (m *ServiceManager) asyncRun(parent context.Context, service Service, prere
 					case m.errChan <- fmt.Errorf("service %q failed: %w", name, err):
 					default:
 					}
-				} else {
+				}
+				if waitForTeardown {
+					<-runnerStopped
+				}
+				if !failed {
 					klog.InfoS("SERVICE COMPLETED", "service", name, "since-start", time.Since(start))
 				}
 				klog.InfoS("SERVICE STOPPED", "service", name, "since-start", time.Since(start))

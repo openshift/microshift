@@ -287,6 +287,41 @@ func TestBootDoesNotEnterRunnerAfterPrerequisiteFails(t *testing.T) {
 	})
 }
 
+func TestBootReportsFailureBeforeAsynchronousTeardown(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		m := NewServiceManager(startuprecorder.New())
+		tearingDown, releaseTeardown := make(chan struct{}), make(chan struct{})
+		finishTeardown := sync.OnceFunc(func() { close(releaseTeardown) })
+		defer finishTeardown()
+		startupErr := errors.New("startup failed")
+		require.NoError(t, m.AddService(NewGenericService("failing", nil, func(ctx context.Context, _ chan<- struct{}, stopped chan<- struct{}) error {
+			go func() {
+				<-ctx.Done()
+				close(tearingDown)
+				<-releaseTeardown
+				close(stopped)
+			}()
+			return startupErr
+		})))
+
+		ready, stopped := make(chan struct{}), make(chan struct{})
+		go func() { _ = m.Run(t.Context(), ready, stopped) }()
+
+		synctest.Wait()
+		require.True(t, sigchannel.IsClosed(tearingDown), "the failed runner must be canceled")
+		select {
+		case err := <-m.ErrChan():
+			require.ErrorIs(t, err, startupErr)
+		default:
+			t.Fatal("startup error was not reported while teardown was blocked")
+		}
+		require.False(t, sigchannel.IsClosed(stopped), "reporting an error must not signal teardown completion")
+		finishTeardown()
+		<-stopped
+		require.False(t, sigchannel.IsClosed(ready))
+	})
+}
+
 func TestBootAcceptsReadyOneShotDuringAsynchronousTeardown(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		m := NewServiceManager(startuprecorder.New())
