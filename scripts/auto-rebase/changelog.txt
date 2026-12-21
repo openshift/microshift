@@ -1,6 +1,124 @@
-- router image-arm64 e80c7e8bee61dcd8edd0f4fcf2163634af48c2e9 to 17b197008a67839a0d5a07e414f6e9fadfe1b51f
+- api embedded-component 22fdc63c3a3e1f59bfca88ef5e19316354fad953 to 4e7beddeee61a0d4e82a6addb576dfbba95b1575
+  - 6593ec76 2026-12-18T10:14:09-05:00 pki: updates based on working with the APIs
+  - 92c2d26d 2026-12-17T13:39:49+01:00 pki: add ML-DSA key configuration
+  - 24fded65 2026-12-16T10:40:59+01:00 Add FeatureGate: ConfigurablePKIWithMLDSA
+
+- cluster-ingress-operator embedded-component 32d960ad37b5a9353500910284dcbff66aa7c744 to 3c6f15e6de60757660e256077805920c51fd0a89
+  - 55a459dd 2026-12-19T08:11:12+01:00 OCPBUGS-160386: Wait for manager start in late-registration test
+  - b500b94c 2026-12-18T12:32:30+01:00 OCPBUGS-160386: Report fake manager start errors in tests
+  - 3f1f265d 2026-12-18T10:22:21+01:00 OCPBUGS-160386: Run Gateway API dependent controllers under the manager
+  - 781cd004 2026-12-17T15:32:08-05:00 Update the patch file with some additional comments
+  - 18fec78e 2026-12-17T12:37:49-05:00 Update review comments
+  - 71e76de7 2026-12-16T17:33:02-05:00 fix formatting
+  - 06f2f334 2026-12-16T17:22:38-05:00 update multiple routes test
+  - 1c133c00 2026-12-16T16:53:34-05:00 Update the patch file to only try connection after DNS name resolves to IP
+  - 50ed6a32 2026-12-16T16:53:22-05:00 Test patch file with the skipped TCPRoute tests
+  - 3c139e5c 2026-12-16T18:50:44Z Use test context for APIServer read
+  - 816d6420 2026-12-16T17:55:47Z Harden TestTLSSecurityProfile APIServer lookup
+  - 1c7b513e 2026-12-16T17:45:34Z Fix TestTLSSecurityProfile for Modern clusters
+  - 18a87454 2026-12-16T17:02:26+05:30 Restore router TLS checks and EIP quota handling
+
+- cluster-network-operator embedded-component 7ea1f33c94651edf7b45095098c86ef3369b28de to fc75767f68033c3a6b3bd4afd8ea11b2b0bb93d4
+  - bf5eefe 2026-12-17T14:21:43-05:00 multus: Grant DRA read permissions for network attachments
+  - 3c68d57 2026-12-09T09:10:10-05:00 tls: Add TLS group preferences e2e tests for CNO components
+  - 11fdf33 2026-12-01T16:41:15-05:00 OCPBUGS-140721: multus: prefer hostname anti-affinity
+  - 8b3aecb 2026-12-01T16:39:12-05:00 OCPBUGS-140721: network-node-identity: prefer hostname anti-affinity
+
+- machine-config-operator embedded-component b746d1954033014970a2b17d75ec7f4098e9f14c to 7ece68f59c03856fec433e5d0c6c7cd6860c4fed
+  - e0945e53 2026-12-17T20:24:23Z OCPBUGS-148280: Fix migrated MCO tests that fail on disconnected clusters
+  - 692b09b5 2026-12-17T15:08:27-05:00 server: bracket IPv6 in ignition host fallback
+  - 2388e8e7 2026-12-17T14:36:08Z NO-ISSUE: simplify test plan generation
+  - 3df93c82 2026-12-17T12:28:58Z OCPBUGS-151793: sanitize logs. Don't print proxy sensitive info
+  - 3e404352 2026-12-17T15:24:40+05:30 NO-ISSUE: fix ARO detection in Azure upgrade test
+  - c0dff7da 2026-12-16T16:40:38+01:00 Raise e2e-ocl-1of2 go test timeout to 150m to fit rebalanced shard
+  - 0c4c4a1e 2026-12-16T09:53:58-05:00 OCPBUGS-148281: Make MCO e2e tests CAPI-aware
+  - c7491bf8 2026-12-16T09:53:58-05:00 OCPBUGS-140590: Add managed secrets for CAPI
+  - e2a91de2 2026-12-16T09:26:07+01:00 NO-ISSUE: Rebalance OCL tests to fit in timeout
+  - 72a1d37e 2026-12-16T11:39:59+05:30 MCO-2387: Migrate MCO upgrade test cases
+  - 766c1eca 2026-12-15T20:20:29Z OCPBUGS-157792: certrotation: canonicalize IPs in cert hostnames
+  - 35e19c10 2026-12-15T17:04:06+01:00 MCO-2723: IT testig suite skeleton
+  - 01ceabc4 2026-12-14T15:44:25Z OCPBUGS-144172: operator: newline-separate user and proxy CA bundles
+  - 300095c1 2026-12-09T13:24:47Z OCPBUGS-153452: configure-ovs: don't escape ':' when listing cloned profiles
+
+- operator-framework-olm embedded-component 336dbd7beb2e2e3f30c01f4aaf3ebb6485aaacc0 to 68916cc3ed7e6892fca2d81f24a74ba37d023303
+  - ebdd58aa 2026-12-17T17:39:53+01:00 Add validation criteria
+  - 0d131d8c 2026-12-17T11:20:27-05:00 refine escalation review prompt
+  - e0354ed4 2026-12-17T10:15:46-05:00 Annotate all static admin ClusterRoles as escalating
+  - 057972c4 2026-12-17T15:16:04+01:00 Add escalation prompt for automated first pass evaluation of role aggregation
+  - a4b1ee52 2026-12-17T11:35:02+01:00 Add missing static ClusterRoles
+  - b986952d 2026-12-17T11:35:02+01:00 Fix static ClusterRoles for the NBDE TangServer API
+  - 7008154f 2026-12-17T11:35:02+01:00 Exempt static ClusterRole manifests from Git ignore rules
+  - edd38a7c 2026-12-16T14:15:34+01:00 Add static cluster role manifests for each resource of each package shipped in the red hat operator catalog
+  - af418b54 2026-12-15T13:43:26-05:00 Add static ClusterRoles for openshift-cert-manager-operator
+
+- service-ca-operator embedded-component b7704309af8f904a85e43a0f68bf480f539f1bb3 to 6e75572b6e6c5e3cafee060e4e4ecb93362291a2
+  - 783d5fd 2026-12-17T18:24:52+05:30 README: update dev guide link
+
+- router image-amd64 e80c7e8bee61dcd8edd0f4fcf2163634af48c2e9 to a1847159ae4fa383c8fb4f4afe955cd573302e73
+  - 8edc7278 2026-12-16T13:48:58Z Restrict HSTS annotation whitespace to spaces and tabs
+  - 8cb9551e 2026-12-14T16:26:26Z OCPBUGS-156278: Opt out of auto SNI on HAProxy 3.4 re-encrypt servers
+  - 626990e4 2026-12-14T16:21:29Z OCPBUGS-156278: Group the config manager server options
   - fd58ffbc 2026-12-14T21:39:54+05:30 test/qe: verify DCM scale-up is reload-free
 
-- router image-arm64 e80c7e8bee61dcd8edd0f4fcf2163634af48c2e9 to 17b197008a67839a0d5a07e414f6e9fadfe1b51f
+- router image-amd64 e80c7e8bee61dcd8edd0f4fcf2163634af48c2e9 to a1847159ae4fa383c8fb4f4afe955cd573302e73
+  - 8edc7278 2026-12-16T13:48:58Z Restrict HSTS annotation whitespace to spaces and tabs
+  - 8cb9551e 2026-12-14T16:26:26Z OCPBUGS-156278: Opt out of auto SNI on HAProxy 3.4 re-encrypt servers
+  - 626990e4 2026-12-14T16:21:29Z OCPBUGS-156278: Group the config manager server options
   - fd58ffbc 2026-12-14T21:39:54+05:30 test/qe: verify DCM scale-up is reload-free
+
+- ovn-kubernetes image-amd64 cad1bb84f3141bcccb7f53f986469d48440caf9d to 302bfd1610f40fef35060cc608ac725b27fab9c4
+  - 0a148be5 2026-12-08T11:04:49Z sync test annotations with upstream changes
+  - dbf4fd00 2026-12-07T10:34:22+01:00 ovnwebhook: accept legacy remote zone marker
+  - 0e59b0fc 2026-12-04T07:52:46-05:00 enable observability tests in CI lanes
+  - 0ef1c079 2026-12-03T12:38:30-05:00 Avoid churn for non-dyanmic l3 due to bug
+  - 40812f31 2026-12-03T09:00:53-05:00 e2etests for ovn-observ
+  - b847dd4d 2026-12-03T08:15:12-05:00 perf: update the perfscale jobs
+  - 6cce5ee7 2026-12-02T15:30:35+01:00 podadmission: add pod-networks check for UDNs in additions to CDN
+  - cf65be55 2026-12-02T08:59:13-05:00 ci: preserve E2E JUnit reports
+  - 4055e74a 2026-12-01T17:47:46-08:00 ovn: create the transit switch in controller init
+  - 6652ed53 2026-12-01T17:47:46-08:00 ovn: keep the layer3 UDN transit switch in syncNodes
+  - b3636e89 2026-12-01T13:32:31-08:00 docs: describe local OVS client ownership and readiness
+  - ce2207ee 2026-12-01T13:32:31-08:00 libovsdb: remove obsolete OVS command helpers
+  - 52a4d2bb 2026-12-01T13:32:31-08:00 node: finish migrating OVS operations to libovsdb
+  - 9e871e4d 2026-12-01T13:32:31-08:00 hybrid-overlay: configure OVS through libovsdb
+  - 6199a50d 2026-12-01T13:32:31-08:00 cni: finish migrating OVS operations to libovsdb
+  - 4709c107 2026-12-01T13:24:16-08:00 libovsdb: add local OVS configuration operations
+  - abdc87a8 2026-12-01T18:20:10+01:00 kubevirt: add a flag to disable live mirgation
+  - d8eb8434 2026-11-24T16:20:05Z e2e: stabilize external gateway netcat responses
+
+- service-ca-operator image-amd64 b7704309af8f904a85e43a0f68bf480f539f1bb3 to 6e75572b6e6c5e3cafee060e4e4ecb93362291a2
+  - 783d5fd 2026-12-17T18:24:52+05:30 README: update dev guide link
+
+- router image-arm64 17b197008a67839a0d5a07e414f6e9fadfe1b51f to a1847159ae4fa383c8fb4f4afe955cd573302e73
+  - 8edc7278 2026-12-16T13:48:58Z Restrict HSTS annotation whitespace to spaces and tabs
+  - 8cb9551e 2026-12-14T16:26:26Z OCPBUGS-156278: Opt out of auto SNI on HAProxy 3.4 re-encrypt servers
+  - 626990e4 2026-12-14T16:21:29Z OCPBUGS-156278: Group the config manager server options
+
+- router image-arm64 17b197008a67839a0d5a07e414f6e9fadfe1b51f to a1847159ae4fa383c8fb4f4afe955cd573302e73
+  - 8edc7278 2026-12-16T13:48:58Z Restrict HSTS annotation whitespace to spaces and tabs
+  - 8cb9551e 2026-12-14T16:26:26Z OCPBUGS-156278: Opt out of auto SNI on HAProxy 3.4 re-encrypt servers
+  - 626990e4 2026-12-14T16:21:29Z OCPBUGS-156278: Group the config manager server options
+
+- ovn-kubernetes image-arm64 cad1bb84f3141bcccb7f53f986469d48440caf9d to 302bfd1610f40fef35060cc608ac725b27fab9c4
+  - 0a148be5 2026-12-08T11:04:49Z sync test annotations with upstream changes
+  - dbf4fd00 2026-12-07T10:34:22+01:00 ovnwebhook: accept legacy remote zone marker
+  - 0e59b0fc 2026-12-04T07:52:46-05:00 enable observability tests in CI lanes
+  - 0ef1c079 2026-12-03T12:38:30-05:00 Avoid churn for non-dyanmic l3 due to bug
+  - 40812f31 2026-12-03T09:00:53-05:00 e2etests for ovn-observ
+  - b847dd4d 2026-12-03T08:15:12-05:00 perf: update the perfscale jobs
+  - 6cce5ee7 2026-12-02T15:30:35+01:00 podadmission: add pod-networks check for UDNs in additions to CDN
+  - cf65be55 2026-12-02T08:59:13-05:00 ci: preserve E2E JUnit reports
+  - 4055e74a 2026-12-01T17:47:46-08:00 ovn: create the transit switch in controller init
+  - 6652ed53 2026-12-01T17:47:46-08:00 ovn: keep the layer3 UDN transit switch in syncNodes
+  - b3636e89 2026-12-01T13:32:31-08:00 docs: describe local OVS client ownership and readiness
+  - ce2207ee 2026-12-01T13:32:31-08:00 libovsdb: remove obsolete OVS command helpers
+  - 52a4d2bb 2026-12-01T13:32:31-08:00 node: finish migrating OVS operations to libovsdb
+  - 9e871e4d 2026-12-01T13:32:31-08:00 hybrid-overlay: configure OVS through libovsdb
+  - 6199a50d 2026-12-01T13:32:31-08:00 cni: finish migrating OVS operations to libovsdb
+  - 4709c107 2026-12-01T13:24:16-08:00 libovsdb: add local OVS configuration operations
+  - abdc87a8 2026-12-01T18:20:10+01:00 kubevirt: add a flag to disable live mirgation
+  - d8eb8434 2026-11-24T16:20:05Z e2e: stabilize external gateway netcat responses
+
+- service-ca-operator image-arm64 b7704309af8f904a85e43a0f68bf480f539f1bb3 to 6e75572b6e6c5e3cafee060e4e4ecb93362291a2
+  - 783d5fd 2026-12-17T18:24:52+05:30 README: update dev guide link
 
