@@ -90,9 +90,9 @@ type appsWorkload[Object any] interface {
 }
 
 type appsWorkloadClient[T runtime.Object] interface {
-	Get(context.Context, string, metav1.GetOptions) (T, error)
-	Create(context.Context, T, metav1.CreateOptions) (T, error)
-	Update(context.Context, T, metav1.UpdateOptions) (T, error)
+	Get(ctx context.Context, name string, opts metav1.GetOptions) (T, error)
+	Create(ctx context.Context, obj T, opts metav1.CreateOptions) (T, error)
+	Update(ctx context.Context, obj T, opts metav1.UpdateOptions) (T, error)
 }
 
 func applyAppsWorkload[Object, Spec any, T appsWorkload[Object]](

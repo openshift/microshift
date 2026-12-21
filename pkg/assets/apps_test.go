@@ -153,9 +153,10 @@ func TestApplyDeployment(t *testing.T) {
 			if tc.wantWrite != "" {
 				wantVerbs = append(wantVerbs, tc.wantWrite)
 			}
-			var verbs []string
-			for _, action := range client.Actions() {
-				verbs = append(verbs, action.GetVerb())
+			actions := client.Actions()
+			verbs := make([]string, len(actions))
+			for i, action := range actions {
+				verbs[i] = action.GetVerb()
 			}
 			if !reflect.DeepEqual(verbs, wantVerbs) || changed != (tc.wantWrite != "") {
 				t.Fatalf("got requests %v and changed=%t, want requests %v", verbs, changed, wantVerbs)
@@ -237,9 +238,10 @@ func TestApplyDaemonSet(t *testing.T) {
 			if tc.wantWrite != "" {
 				wantVerbs = append(wantVerbs, tc.wantWrite)
 			}
-			var verbs []string
-			for _, action := range client.Actions() {
-				verbs = append(verbs, action.GetVerb())
+			actions := client.Actions()
+			verbs := make([]string, len(actions))
+			for i, action := range actions {
+				verbs[i] = action.GetVerb()
 			}
 			if !reflect.DeepEqual(verbs, wantVerbs) || changed != (tc.wantWrite != "") {
 				t.Fatalf("got requests %v and changed=%t, want requests %v", verbs, changed, wantVerbs)

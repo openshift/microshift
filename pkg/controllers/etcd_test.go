@@ -156,6 +156,7 @@ func TestEtcdReadinessBoundsStalledAttemptsAndOverallWait(t *testing.T) {
 type etcdReadinessTestServer struct {
 	etcdpb.UnimplementedMaintenanceServer
 	etcdpb.UnimplementedKVServer
+
 	learner     bool
 	checkStatus func(context.Context) error
 	checkRange  func(*etcdpb.RangeRequest) error

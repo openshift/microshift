@@ -21,7 +21,7 @@ const (
 )
 
 type serviceRun struct {
-	ctx     context.Context
+	done    <-chan struct{}
 	cancel  context.CancelFunc
 	ready   <-chan struct{}
 	stopped <-chan struct{}
@@ -32,7 +32,7 @@ func (run *serviceRun) isReady() bool {
 	if !sigchannel.IsClosed(run.ready) {
 		return false
 	}
-	canceled := run.ctx.Err() != nil
+	canceled := sigchannel.IsClosed(run.done)
 	switch run.outcome.Load() {
 	case runSucceeded:
 		// A ready one-shot remains ready while it tears down and after it exits.
@@ -124,35 +124,9 @@ func (m *ServiceManager) stopServices(ctx context.Context, names []string) error
 		return fmt.Errorf("services are not ready")
 	}
 
-	type stopState struct {
-		prerequisites []string
-		dependents    int
-		selected      bool
-	}
-	pending := make(map[string]stopState, len(m.services))
-	for _, service := range m.services {
-		prerequisites := service.Dependencies()
-		pending[service.Name()] = stopState{prerequisites: prerequisites, selected: names == nil}
-		for _, name := range prerequisites {
-			state := pending[name]
-			state.dependents++
-			pending[name] = state
-		}
-	}
-	for _, name := range names {
-		state, ok := pending[name]
-		if !ok {
-			return fmt.Errorf("unknown service %q", name)
-		}
-		state.selected = true
-		pending[name] = state
-	}
-
-	ready := make([]string, 0, len(pending))
-	for name, state := range pending {
-		if state.dependents == 0 {
-			ready = append(ready, name)
-		}
+	pending, ready, err := m.buildStopPlan(names)
+	if err != nil {
+		return err
 	}
 
 	// An unselected or already stopped service needs no cancellation, but must
@@ -213,6 +187,41 @@ func (m *ServiceManager) stopServices(ctx context.Context, names []string) error
 	return nil
 }
 
+type stopState struct {
+	prerequisites []string
+	dependents    int
+	selected      bool
+}
+
+func (m *ServiceManager) buildStopPlan(names []string) (map[string]stopState, []string, error) {
+	pending := make(map[string]stopState, len(m.services))
+	for _, service := range m.services {
+		prerequisites := service.Dependencies()
+		pending[service.Name()] = stopState{prerequisites: prerequisites, selected: names == nil}
+		for _, name := range prerequisites {
+			state := pending[name]
+			state.dependents++
+			pending[name] = state
+		}
+	}
+	for _, name := range names {
+		state, ok := pending[name]
+		if !ok {
+			return nil, nil, fmt.Errorf("unknown service %q", name)
+		}
+		state.selected = true
+		pending[name] = state
+	}
+
+	ready := make([]string, 0, len(pending))
+	for name, state := range pending {
+		if state.dependents == 0 {
+			ready = append(ready, name)
+		}
+	}
+	return pending, ready, nil
+}
+
 func (m *ServiceManager) Run(ctx context.Context, ready chan<- struct{}, stopped chan<- struct{}) error {
 	defer close(stopped)
 
@@ -271,7 +280,7 @@ func bootDependenciesReady(ctx context.Context, prerequisites []*serviceRun) boo
 func (m *ServiceManager) asyncRun(parent context.Context, service Service, prerequisites []*serviceRun) *serviceRun {
 	ctx, cancel := context.WithCancel(parent)
 	ready, runnerStopped, stopped := make(chan struct{}), make(chan struct{}), make(chan struct{})
-	run := &serviceRun{ctx: ctx, cancel: cancel, ready: ready, stopped: stopped}
+	run := &serviceRun{done: ctx.Done(), cancel: cancel, ready: ready, stopped: stopped}
 	name := service.Name()
 
 	klog.WithMicroshiftLoggerComponent(name, func() {

@@ -119,7 +119,7 @@ func RetryGet(ctx context.Context, url, additionalCAPath string) int {
 		if err != nil {
 			return false, err
 		}
-		resp, err := c.Do(req)
+		resp, err := c.Do(req) // #nosec G704 -- All callers construct localhost health probe URLs.
 		if err != nil {
 			return false, nil
 		}

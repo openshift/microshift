@@ -1251,8 +1251,11 @@ func TestMicroshiftConfigNodeNameValidationBadName(t *testing.T) {
 
 func TestAPIServerSubjectAltNameDiscovery(t *testing.T) {
 	explicit := []byte(`apiServer: {subjectAltNames: [api.config.example.test]}`)
+	discover := func(names []string, err error) func() ([]string, error) {
+		return func() ([]string, error) { return names, err }
+	}
 	discoveryErr := errors.New("hostname discovery unavailable")
-	unavailable := func() ([]string, error) { return nil, discoveryErr }
+	unavailable := discover(nil, discoveryErr)
 
 	t.Run("explicit drop-in works without discovery", func(t *testing.T) {
 		files := [][]byte{[]byte(`apiServer: {subjectAltNames: [old.example.test]}`), explicit}
@@ -1271,7 +1274,7 @@ func TestAPIServerSubjectAltNameDiscovery(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			discovered := []string{"discovered.example.test"}
-			cfg, err := loadConfig(tc.files, func() ([]string, error) { return discovered, nil })
+			cfg, err := loadConfig(tc.files, discover(discovered, nil))
 			require.NoError(t, err)
 			require.Equal(t, discovered, cfg.ApiServer.SubjectAltNames)
 

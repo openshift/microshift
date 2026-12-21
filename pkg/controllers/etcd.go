@@ -218,7 +218,11 @@ func waitForEtcdReady(ctx context.Context, endpoint string, tlsConfig *tls.Confi
 	if err != nil {
 		return fmt.Errorf("create etcd readiness client for %s: %w", endpoint, err)
 	}
-	defer conn.Close()
+	defer func() {
+		if err := conn.Close(); err != nil {
+			klog.V(2).InfoS("Failed to close etcd readiness connection", "endpoint", endpoint, "err", err)
+		}
+	}()
 
 	maintenance := etcdpb.NewMaintenanceClient(conn)
 	kv := etcdpb.NewKVClient(conn)
