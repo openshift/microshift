@@ -108,8 +108,83 @@ Test Wildcard With Names Cert
     MicroShift Is Live With Custom CA    ${TMPDIR}/ca.crt
     [Teardown]    Remove Entry From Local Hosts    ${hostname}
 
+Internal Renewal Leaves Named Certificates Alone
+    [Documentation]    Verify that when serving and CA certificates are renewed, a user-supplied
+    ...    namedCertificate is not changed on disk (same SHA-256 and modification time) and is
+    ...    still served to clients.
+    ...    OCPSTRAT-2899 TC-18
+    ...    Fulfills OCPSTRAT-2899 AC #6 (SHOULD, preparation half): renewal does
+    ...    not disturb namedCertificates.
+    [Tags]    qe    ocpstrat-2899
+    [Setup]    Setup Test
+    Create Keys
+    ${hostname}=    Generate Random HostName
+    Create Cert    TestCN    ${hostname}
+    Upload Certificates
+    Configure Named Certificates    ${TMPDIR}/server.crt    ${TMPDIR}/server.key
+    Restart MicroShift
+    Add Entry To Local Hosts    ${USHIFT_HOST}    ${hostname}
+    Setup Custom Kubeconfig    ${hostname}
+    MicroShift Is Live With Custom CA    ${TMPDIR}/ca.crt
+    ${before}=    Named Certificate Files State
+    # Capture the cursor before the renewals: the assertion must cover stop
+    # messages emitted while they run, not only afterwards.
+    ${cursor}=    Get Journal Cursor
+
+    FOR    ${mode}    IN    serving    ca
+        Renewal Should Not Disturb Named Certificates    ${mode}    ${before}    ${hostname}
+    END
+
+    No Rotation Restart During Observation Window    ${cursor}
+    # On failure, restart so an unconsumed pending renewal cannot activate
+    # inside a later randomized test (the renewal suite's cleanup rule).
+    [Teardown]    Run Keywords
+    ...    Remove Entry From Local Hosts    ${hostname}
+    ...    AND    Remove Drop In MicroShift Config    10-subjectAltNames
+    ...    AND    Run Keyword If Test Failed    Restart MicroShift
+
 
 *** Keywords ***
+No Rotation Restart During Observation Window
+    [Documentation]    Wait out a bounded tail window after the final activation and
+    ...    verify that neither the rotation message nor an automatic restart
+    ...    appeared in it. The per-mode MainPID checks cover each preparation
+    ...    window; after activation the pending material is consumed, so a
+    ...    restart here would mean rotation acting on nothing — still worth
+    ...    catching, cheaply: the journal keyword returns immediately when no
+    ...    match is found, so the window must be an explicit wait, and a
+    ...    crash-and-systemd-restart during it would never emit the rotation
+    ...    message, hence the counter check after the wait as well.
+    [Arguments]    ${cursor}
+    Sleep    20s
+    Pattern Should Not Appear In Log Output
+    ...    ${cursor}    Stopping services for certificate rotation    retries=6    wait=10
+    ${restarts}=    Get Systemd Setting    microshift.service    NRestarts
+    Should Be Equal As Integers    ${restarts}    0
+    ...    msg=MicroShift restarted during the observation window
+
+Renewal Should Not Disturb Named Certificates
+    [Documentation]    Prepare one renewal in the given mode and verify MicroShift does not
+    ...    restart by itself before the manual activation. The check anchors on the
+    ...    service MainPID rather than the restart counter: Restart MicroShift runs
+    ...    `systemctl reset-failed`, which erases NRestarts, so an automatic
+    ...    restart landing between an early counter read and the manual restart
+    ...    would be hidden; a restarted process always has a new PID. The settle
+    ...    after the preparation gives a delayed rotation restart time to appear
+    ...    where the PID still attributes it, before activation masks the window.
+    [Arguments]    ${mode}    ${before}    ${hostname}
+    ${pid}=    Get Systemd Setting    microshift.service    MainPID
+    Command Should Work    microshift certs renew --${mode} -o json
+    Sleep    20s
+    ${pid_after}=    Get Systemd Setting    microshift.service    MainPID
+    Should Be Equal As Integers    ${pid_after}    ${pid}
+    ...    msg=MicroShift restarted by itself after ${mode} renewal preparation
+    Restart MicroShift
+    ${after}=    Named Certificate Files State
+    Should Be Equal    ${before}    ${after}    msg=namedCertificate files changed after ${mode} renewal
+    Setup Custom Kubeconfig    ${hostname}
+    MicroShift Is Live With Custom CA    ${TMPDIR}/ca.crt
+
 Setup
     [Documentation]    Set up all of the tests in this suite
     Check Required Env Variables
@@ -197,3 +272,9 @@ MicroShift Is Live With Custom CA
     [Documentation]    Check the /livez endpoint with Custom CA
     [Arguments]    ${ca_path}
     MicroShift Is Live    --certificate-authority ${ca_path}
+
+Named Certificate Files State
+    [Documentation]    Return the SHA-256 and modification time of the namedCertificate files on the host.
+    ${hashes}=    Command Should Work    sha256sum ${TMPDIR}/server.crt ${TMPDIR}/server.key
+    ${mtimes}=    Command Should Work    stat -c '%Y %n' ${TMPDIR}/server.crt ${TMPDIR}/server.key
+    RETURN    ${hashes}\n${mtimes}
