@@ -1,16 +1,58 @@
-- kube-rbac-proxy image-arm64 c38f4734c6b6931c75d46674122fb4b838b6e64b to 7c842a18970f21066d1ccae2f665b525d21d5766
-  - e9502e1 2026-09-29T21:54:15+05:30 Replace golang.org/x/net with github.com/openshift-sustaining/net v0.35.0-sec.4 to resolve CVE-2026-39821
-  - 411d85e 2026-09-14T11:55:50+01:00 OCPBUGS-103019: Replace golang.org/x/net with sustaining fork
+- cluster-kube-scheduler-operator embedded-component 39dd141c918da30da848fdb87ee333f909a16b84 to f46e8fe45c42433184586509b3d82ca1688142d7
+  - f108640 2026-09-08T15:11:55+05:30 UPSTREAM: <carry>: Fix raised to bump golang.org/x/net to patched version to solve CVE-2026-33814 vulnerability
 
-- ovn-kubernetes image-arm64 5b9965d5d19411ac369126a15863210ed2cb4110 to 90efd58d38de682316431e2267052cc3a55f4862
-  - 83eb06d4 2026-11-05T06:28:17+00:00 UPSTREAM: <carry>: Bump golang.org/x/net to openshift-sustaining fork to fix CVE-2026-33814
+- cluster-network-operator embedded-component 69b8dae17be7eae9345b86a378a356f0f323f44f to f7496893fd76719affb719096004cc67ad60fede
+  - a63eb10 2026-09-10T13:20:57+05:30 UPSTREAM: <carry>: Fix raised to bump golang.org/x/net to patched version to solve CVE-2026-33814 vulnerability
 
-- kubernetes image-arm64 50f4c35af9b866bf81c1087151664d2a0b6ad4f9 to be668dc17cdd4c533da533bf109bcc5cc1c6dafd
+- kubernetes embedded-component 50f4c35af9b866bf81c1087151664d2a0b6ad4f9 to be668dc17cdd4c533da533bf109bcc5cc1c6dafd
   - 59de1e39f 2026-12-08T14:29:02-05:00 UPSTREAM: <carry>: Backport current downstream approver changes.
   - 961c17288 2026-12-08T17:42:40+00:00 UPSTREAM: 144792: client-go/util/jsonpath: make FindResults safe for concurrent use
   - 494af1d85 2026-12-08T17:41:06+00:00 UPSTREAM: 144791: Validate namespace and name in metadata client requests
 
-- service-ca-operator image-arm64 538c7b98a689e573b61e1abb1cb649da470c5fac to ffb9fa6351d34f3e143848628dc149d279d1a619
+- kubernetes-kube-storage-version-migrator embedded-component 6f2133209d90d822e79d679ed483eeb755ceaaf8 to 760cfddfe0e7615217a42aabf5c4621b98f13a0a
+  - aedb6e6 2026-11-04T18:57:56+00:00 UPSTREAM: <carry>: [release-4.16] OCPBUGS-103030: Replace golang.org/x/net with github.com/openshift-sustaining/net@v0.35.0-sec.4 to address CVE-2026-33814
+
+- operator-framework-olm embedded-component c6bdcdc0f8d54b42e0ee12ded744b0cd3914ba20 to 2681e66bd9028aa8f573a8605198019522f46c22
+  - 9e70fda3 2026-12-10T14:33:01-06:00 [CARRY]: regenerate vendor and manifests
+  - 8f99d8fd 2026-12-10T14:30:22-06:00 [CARRY]: staging/*/go.mod: replace github.com/operator-framework/* => ./staging/*
+  - 717164b4 2026-12-10T14:26:54-06:00 cluster-scoped governing cluster role aggregation (#3974)
+  - 0a454ebe 2026-12-10T14:26:41-06:00 switch to map list for CEL enforcement (#542)
+  - eda082f9 2026-12-10T14:24:35-06:00 chore: fine-grained role aggregation controls (#538)
+  - 614d67c1 2026-12-08T15:04:36-05:00 [release-4.16]: Replace k8s.io/client-go with local patched copy
+  - 570177fc 2026-12-01T11:51:55-05:00 [release-4.16]: Validate namespace and name in vendored client-go metadata client
+
+- service-ca-operator embedded-component 538c7b98a689e573b61e1abb1cb649da470c5fac to ffb9fa6351d34f3e143848628dc149d279d1a619
   - 956b5dc 2026-08-24T17:54:05+02:00 UPSTREAM: <carry>: OCPBUGS-103084: Bump golang.org/x/net to v0.35.0-sec.3
   - 889e09a 2026-08-24T17:54:04+02:00 UPSTREAM: <drop>: OCPBUGS-103084: Bump golang.org/x/net to v0.35.0-sec.3
+
+- oc image-amd64 cb89b608d4c8d322c5aa5d2776ec43936f1f47e3 to 942681d0623549ff46253068440d532bab1314be
+  - a7ed964b 2026-11-30T19:29:07+05:30 Add sustaining fork for CVE-2026-116591 mitigation in release-4.16
+
+- kube-rbac-proxy image-amd64 c38f4734c6b6931c75d46674122fb4b838b6e64b to 7c842a18970f21066d1ccae2f665b525d21d5766
+  - e9502e1 2026-09-29T21:54:15+05:30 Replace golang.org/x/net with github.com/openshift-sustaining/net v0.35.0-sec.4 to resolve CVE-2026-39821
+  - 411d85e 2026-09-14T11:55:50+01:00 OCPBUGS-103019: Replace golang.org/x/net with sustaining fork
+
+- ovn-kubernetes image-amd64 5b9965d5d19411ac369126a15863210ed2cb4110 to 90efd58d38de682316431e2267052cc3a55f4862
+  - 83eb06d4 2026-11-05T06:28:17+00:00 UPSTREAM: <carry>: Bump golang.org/x/net to openshift-sustaining fork to fix CVE-2026-33814
+
+- kubernetes image-amd64 50f4c35af9b866bf81c1087151664d2a0b6ad4f9 to be668dc17cdd4c533da533bf109bcc5cc1c6dafd
+  - 59de1e39f 2026-12-08T14:29:02-05:00 UPSTREAM: <carry>: Backport current downstream approver changes.
+  - 961c17288 2026-12-08T17:42:40+00:00 UPSTREAM: 144792: client-go/util/jsonpath: make FindResults safe for concurrent use
+  - 494af1d85 2026-12-08T17:41:06+00:00 UPSTREAM: 144791: Validate namespace and name in metadata client requests
+
+- service-ca-operator image-amd64 538c7b98a689e573b61e1abb1cb649da470c5fac to ffb9fa6351d34f3e143848628dc149d279d1a619
+  - 956b5dc 2026-08-24T17:54:05+02:00 UPSTREAM: <carry>: OCPBUGS-103084: Bump golang.org/x/net to v0.35.0-sec.3
+  - 889e09a 2026-08-24T17:54:04+02:00 UPSTREAM: <drop>: OCPBUGS-103084: Bump golang.org/x/net to v0.35.0-sec.3
+
+- ovn-kubernetes image-arm64 90efd58d38de682316431e2267052cc3a55f4862 to 93c5b1e30a9cbb936123a25b5196a2619efe3a52
+  - 67fcfc74 2026-12-04T13:46:52+01:00 CGO_ENABLED=0 for cross-platform windows build
+  - 6b2a1b17 2026-12-04T13:46:52+01:00 egressip: handle LinkNotFoundError gracefully in isEgressIPOnLink
+  - e4e37c16 2026-12-04T13:46:51+01:00 egressip: fix e2e IFA_PROTO check for Linux address cases
+  - f924c1c3 2026-12-04T13:46:51+01:00 egressip: extend e2e tests to verify IFA_PROTO on EgressIP addresses
+  - c847f291 2026-12-04T13:46:51+01:00 egressip: set IFA_PROTO on EgressIP addresses
+  - 5c103339 2026-12-04T13:46:50+01:00 Bump vishvananda/netlink
+  - 3cf2202d 2026-12-04T13:44:56+01:00 Bump Go to 1.23 in preparation for the netlink update
+
+- kubernetes image-arm64 be668dc17cdd4c533da533bf109bcc5cc1c6dafd to 4e5b43f56e240990ad04102d47cb8aec2d375c6d
+  - 6e25cbcd6 2026-12-08T06:32:00+00:00 UPSTREAM: <carry>: use openshift-sustaining x/net fork for CVE-2026-33814
 
