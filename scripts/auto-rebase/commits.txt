@@ -5,7 +5,7 @@ https://github.com/openshift/cluster-ingress-operator embedded-component 8e4c40f
 https://github.com/openshift/cluster-kube-apiserver-operator embedded-component 3915db668832c6d730f0ba4fe87604564204ff46
 https://github.com/openshift/cluster-kube-controller-manager-operator embedded-component da4be9f7565b625c60ceb7a95b1e14ada78fbd1f
 https://github.com/openshift/cluster-kube-scheduler-operator embedded-component 6a8f72baf4f6cce052fed660343de13854197cd2
-https://github.com/openshift/cluster-network-operator embedded-component 8186dacc5fe87d25dd90351375e37aabb13f8b00
+https://github.com/openshift/cluster-network-operator embedded-component ba81694767487f9af97aef292a7b63445c5e9dea
 https://github.com/openshift/cluster-openshift-controller-manager-operator embedded-component aa455c043152123595c2b4f72e02279aad9dd48a
 https://github.com/openshift/cluster-policy-controller embedded-component debe523c1edc20e080a44afc9e8699ce3ab15599
 https://github.com/openshift/csi-external-snapshotter embedded-component 3dd8a0f87f86529682b449a6b9e19e9ee8d2d5d4
@@ -17,7 +17,7 @@ https://github.com/openshift/openshift-controller-manager embedded-component b1b
 https://github.com/openshift/operator-framework-olm embedded-component be6339172b7661827670927793c7f07d7fcf512b
 https://github.com/openshift/route-controller-manager embedded-component f41c08505753958be4f829526e5a1a1b3eb9bbda
 https://github.com/openshift/service-ca-operator embedded-component d6888a68a727c1dd8a475d1e8fbd946f14016f29
-https://github.com/openshift/oc image-amd64 40353603e8e879ab0112586ed7ee335a667f12af
+https://github.com/openshift/oc image-amd64 2b8529baf3369545ec8e3ddb43e4ef2110e3ee3f
 https://github.com/openshift/coredns image-amd64 6c72c97daf9c64684998a255ae03bec0981c4ab8
 https://github.com/openshift/csi-external-snapshotter image-amd64 3dd8a0f87f86529682b449a6b9e19e9ee8d2d5d4
 https://github.com/openshift/router image-amd64 0fec034e28f1f44ed75dcc1ab96f7135fd9beb49
