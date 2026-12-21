@@ -1,3 +1,6 @@
-- machine-config-operator embedded-component 8b4ea0fcbfce81d2589ae255c57ab32573a659a9 to 9627fbce870126e443fde89d588c48a803127223
-  - 8c55045e 2026-12-11T14:33:09Z operator: add machineconfignode, pinnedimageset, machineosconfig, and machineosbuild resources to relatedObjects
+- cluster-network-operator embedded-component 8186dacc5fe87d25dd90351375e37aabb13f8b00 to ba81694767487f9af97aef292a7b63445c5e9dea
+  - f6c9726 2026-10-21T15:07:13Z multus: Refresh ignored namespaces on namespace changes
+
+- oc image-amd64 40353603e8e879ab0112586ed7ee335a667f12af to 2b8529baf3369545ec8e3ddb43e4ef2110e3ee3f
+  - f25aa068 2026-12-07T14:44:10+05:30 Bump go-jose/go-jose/v4 to v4.1.6 for CVE-2026-116587
 
