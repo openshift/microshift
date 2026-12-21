@@ -1,17 +1,6 @@
-- machine-config-operator embedded-component 8f31c143aee3aeeb26cb8787e2be06f0b08e554c to 9ac4e17bc2fad666c66fd1dc9aa68fc220033cfc
-  - ede4ea0a 2026-12-11T20:05:12Z test: clarify skopeo version comparison case names
-  - 6bfd5393 2026-12-11T20:05:12Z OCPBUGS-149748: compare skopeo release versions for Sigstore
-  - 16236fca 2026-12-01T20:07:18Z OCPBUGS-128502: order chrony-wait after ovs-configuration
-  - a943112e 2026-11-03T18:42:13Z Fix bootstrap keepalived liveness probe logic
-  - 68d41a4e 2026-11-03T18:42:13Z Apply disk-thrashing fixes to bootstrap keepalived manifest
-  - 3bde3140 2026-11-03T18:42:13Z Fix empty-dir typo in keepalived.yaml volume definitions
-  - 4fc9eb85 2026-11-03T18:42:13Z OCPBUGS-132798: Reduce disk thrashing from keepalived
+- router image-arm64 eb35a8aff38045e77800c8a3b10f9b3479098972 to bf1128efb63259244157a40ab87d833dd3adace7
+  - 2ff4a25 2026-10-29T18:06:40Z OCPBUGS-134714: Reuse the polled router test configuration
 
-- service-ca-operator embedded-component ed872ba14b615ca5726ae90e987268877a0b0b20 to e686512bb7ed4c2dce4a221478c0b0d836ea45f9
-  - a70c28f 2026-11-22T14:33:13Z Address CVE-2026-78661
-  - 061d846 2026-11-22T14:33:13Z Address CVE-2026-78661 (vendor changes)
-
-- service-ca-operator image-amd64 ed872ba14b615ca5726ae90e987268877a0b0b20 to e686512bb7ed4c2dce4a221478c0b0d836ea45f9
-  - a70c28f 2026-11-22T14:33:13Z Address CVE-2026-78661
-  - 061d846 2026-11-22T14:33:13Z Address CVE-2026-78661 (vendor changes)
+- router image-arm64 eb35a8aff38045e77800c8a3b10f9b3479098972 to bf1128efb63259244157a40ab87d833dd3adace7
+  - 2ff4a25 2026-10-29T18:06:40Z OCPBUGS-134714: Reuse the polled router test configuration
 

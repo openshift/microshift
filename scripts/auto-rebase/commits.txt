@@ -29,8 +29,8 @@ https://github.com/openshift/service-ca-operator image-amd64 e686512bb7ed4c2dce4
 https://github.com/openshift/oc image-arm64 3e165b43986c425ff6261bfee33ab366e635053b
 https://github.com/openshift/coredns image-arm64 5929cdc03ef425d1db05552589cac0fd4adbd96a
 https://github.com/openshift/csi-external-snapshotter image-arm64 a019d1a9d9e1d26ffd0b2e0d911733180fa608b2
-https://github.com/openshift/router image-arm64 eb35a8aff38045e77800c8a3b10f9b3479098972
-https://github.com/openshift/router image-arm64 eb35a8aff38045e77800c8a3b10f9b3479098972
+https://github.com/openshift/router image-arm64 bf1128efb63259244157a40ab87d833dd3adace7
+https://github.com/openshift/router image-arm64 bf1128efb63259244157a40ab87d833dd3adace7
 https://github.com/openshift/kube-rbac-proxy image-arm64 14b6905aa3accb8bb16cd92f3438a9868597bd52
 https://github.com/openshift/ovn-kubernetes image-arm64 e5c0cec27a0869e0f531a634e99233ae767ad500
 https://github.com/openshift/kubernetes image-arm64 7feca13e80a86f5e59370b36d76ae74c9d35cb01
