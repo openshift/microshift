@@ -1,3 +1,11 @@
-- oc image-arm64 07adbdf3c3ce98a00a419a4c3412f36834c4e70d to ecc284e733a82eda0df726bdf9e559f2dd670603
+- cluster-ingress-operator embedded-component 4605c76fc68b288c1007c3424c793088f8b3e9b5 to b23c84b355ff5078beaded76cf0c7efae8bcd5e8
+  - addc290 2026-12-15T11:27:13-05:00 make Istio alias test version-agnostic
+  - 4456579 2026-12-15T11:27:13-05:00 resolve Istio alias for Sail installer
+  - cc1e36e 2026-12-15T11:17:54-05:00 bump to sail-library 3.3.3 and Istio 1.27.9-ossm-3.3.8 for CVE fixes
+
+- cluster-network-operator embedded-component 2c97ba0679c4f5988e1b5166384a9e200e7ef635 to 11a1bf3a5386a44f7b896c5538e677c879280902
+  - 110d473 2026-10-21T14:36:48Z multus: Refresh ignored namespaces on namespace changes
+
+- oc image-amd64 07adbdf3c3ce98a00a419a4c3412f36834c4e70d to ecc284e733a82eda0df726bdf9e559f2dd670603
   - ee5f8646 2026-12-10T13:09:37+05:30 Bump go-jose/go-jose/v4 to v4.1.6 for CVE-2026-116587
 
