@@ -1,11 +1,11 @@
 https://github.com/openshift/api embedded-component aacf1d5a2320130508d041b09471684702c36745
 https://github.com/openshift/cluster-csi-snapshot-controller-operator embedded-component eb43a7a80d1b314eb8bbe63b6b73de91ba8cc7aa
 https://github.com/openshift/cluster-dns-operator embedded-component 0792200a88659a9db0394932e711bd3c1005204a
-https://github.com/openshift/cluster-ingress-operator embedded-component 4605c76fc68b288c1007c3424c793088f8b3e9b5
+https://github.com/openshift/cluster-ingress-operator embedded-component b23c84b355ff5078beaded76cf0c7efae8bcd5e8
 https://github.com/openshift/cluster-kube-apiserver-operator embedded-component 58a7dcc50c07c532f97d1114201bedd4a15cc435
 https://github.com/openshift/cluster-kube-controller-manager-operator embedded-component 938fd690c4ed9fbecdf1f712b37481689ca92961
 https://github.com/openshift/cluster-kube-scheduler-operator embedded-component 9f1b43ce1b85f11aabd3aa49f95b0746485bd14f
-https://github.com/openshift/cluster-network-operator embedded-component 2c97ba0679c4f5988e1b5166384a9e200e7ef635
+https://github.com/openshift/cluster-network-operator embedded-component 11a1bf3a5386a44f7b896c5538e677c879280902
 https://github.com/openshift/cluster-openshift-controller-manager-operator embedded-component 2617a201bb3607192a9f82faa18384676f611e3c
 https://github.com/openshift/cluster-policy-controller embedded-component 518afaed0d2d33607059f1f7cfdb6961cb7d76a6
 https://github.com/openshift/csi-external-snapshotter embedded-component d5255eb9b32130c684957e258bd1b2f40f0a70fa
@@ -17,7 +17,7 @@ https://github.com/openshift/openshift-controller-manager embedded-component be0
 https://github.com/openshift/operator-framework-olm embedded-component 748913e5e63a843fe2b806b2f6f835253f004c01
 https://github.com/openshift/route-controller-manager embedded-component 1a6da13c2e77f06d8a085184675d8fd13aac14ac
 https://github.com/openshift/service-ca-operator embedded-component 6422f3784687093f3b31d8d31b58f0770fcd02d5
-https://github.com/openshift/oc image-amd64 07adbdf3c3ce98a00a419a4c3412f36834c4e70d
+https://github.com/openshift/oc image-amd64 ecc284e733a82eda0df726bdf9e559f2dd670603
 https://github.com/openshift/coredns image-amd64 c3f32d7d058c93b17a5ba5d3a82245db7820bfc7
 https://github.com/openshift/csi-external-snapshotter image-amd64 d5255eb9b32130c684957e258bd1b2f40f0a70fa
 https://github.com/openshift/router image-amd64 22531cf0bb2435e73437be73c244913de4844812
