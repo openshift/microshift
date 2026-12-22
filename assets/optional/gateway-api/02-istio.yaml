@@ -1,13 +1,20 @@
-apiVersion: sailoperator.io/v1alpha1
+apiVersion: sailoperator.io/v1
 kind: Istio
 metadata:
   name: openshift-gateway-api
 spec:
-  version: v1.23.0
+  version: v1.31.5
   namespace: openshift-gateway-api
+  # The operator only detects OpenShift through an API that MicroShift does not serve,
+  # so the OpenShift profile must be selected explicitly.
+  profile: openshift
   values:
     pilot:
       autoscaleEnabled: false
+      # The OpenShift profile makes istiod depend on an IstioCNI resource, which is only needed
+      # for sidecar injection. MicroShift only uses the Gateway API controller.
+      cni:
+        enabled: false
       resources:
         requests:
           cpu: 50m
