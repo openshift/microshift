@@ -40,19 +40,39 @@ check_preconditions() {
         echo "ERROR: oc is not present on the system - please install"
         exit 1
     fi
+
+    if ! hash curl; then
+        echo "ERROR: curl is not present on the system - please install"
+        exit 1
+    fi
 }
 
+# Downloads the official Gateway API Standard channel release artifact. Besides the CRDs, it
+# includes the safe-upgrades ValidatingAdmissionPolicy (and binding) shipped by upstream.
 download_gateway_api_manifests() {
-    dest="$1"
-    version="$2"
+    local -r dest="$1"
+    local -r version="$2"
+    local -r url="https://github.com/kubernetes-sigs/gateway-api/releases/download/v${version}/standard-install.yaml"
+    local -r manifest_file="${dest}/gateway.networking.k8s.io_crds.yaml"
+    local -r download_file="${manifest_file}.download"
 
-    title "downloading Gateway API manifests ${version}"
-    local GATEWAY_API_STAGING="${STAGING_DIR}/gateway-api"
-    rm -rf "${GATEWAY_API_STAGING}"
-    mkdir -p "${GATEWAY_API_STAGING}"
+    title "downloading Gateway API Standard channel manifests v${version}"
+    curl -fsSL --retry 3 -o "${download_file}" "${url}"
 
-    crd_file="${dest}/gateway.networking.k8s.io_crds.yaml"
-    oc kustomize "github.com/kubernetes-sigs/gateway-api/config/crd?ref=v${version}" > "${crd_file}"
+    # The artifact must contain CRDs, and every resource in it must be annotated with the
+    # requested bundle version and the Standard channel.
+    local crd_count
+    local unexpected
+    crd_count=$(yq ea '[select(.kind == "CustomResourceDefinition")] | length' "${download_file}")
+    unexpected=$(BUNDLE_VERSION="v${version}" yq ea '[select(.kind != null) |
+        select(.metadata.annotations["gateway.networking.k8s.io/bundle-version"] != strenv(BUNDLE_VERSION) or
+               .metadata.annotations["gateway.networking.k8s.io/channel"] != "standard") |
+        .kind + "/" + .metadata.name] | join(" ")' "${download_file}")
+    if [[ "${crd_count}" -eq 0 || -n "${unexpected}" ]]; then
+        >&2 echo "ERROR: ${url} has ${crd_count} CRDs and resources not annotated as v${version} Standard channel: '${unexpected}'"
+        return 1
+    fi
+    mv "${download_file}" "${manifest_file}"
 }
 
 # Runs each OSSM rebase step in sequence, commiting the step's output to git

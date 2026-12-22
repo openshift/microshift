@@ -23,11 +23,16 @@ Once installed you should be able to see the gateway api resources in the api se
 # Available resources for gateway api functionality. Note that not all of these are used/supported.
 $ oc api-resources  | egrep "istio|gateway"
 wasmplugins                                             extensions.istio.io/v1alpha1        true         WasmPlugin
+backendtlspolicies                  btlspolicy          gateway.networking.k8s.io/v1        true         BackendTLSPolicy
 gatewayclasses                      gc                  gateway.networking.k8s.io/v1        false        GatewayClass
 gateways                            gtw                 gateway.networking.k8s.io/v1        true         Gateway
 grpcroutes                                              gateway.networking.k8s.io/v1        true         GRPCRoute
 httproutes                                              gateway.networking.k8s.io/v1        true         HTTPRoute
-referencegrants                     refgrant            gateway.networking.k8s.io/v1beta1   true         ReferenceGrant
+listenersets                        lset                gateway.networking.k8s.io/v1        true         ListenerSet
+referencegrants                     refgrant            gateway.networking.k8s.io/v1        true         ReferenceGrant
+tcproutes                                               gateway.networking.k8s.io/v1        true         TCPRoute
+tlsroutes                                               gateway.networking.k8s.io/v1        true         TLSRoute
+udproutes                                               gateway.networking.k8s.io/v1        true         UDPRoute
 destinationrules                    dr                  networking.istio.io/v1              true         DestinationRule
 envoyfilters                                            networking.istio.io/v1alpha3        true         EnvoyFilter
 gateways                            gw                  networking.istio.io/v1              true         Gateway
@@ -74,6 +79,15 @@ istiod-openshift-gateway-api   1/1     1            1           26h
 servicemesh-operator3          1/1     1            1           26h
 ```
 There are also additional roles and role bindings, not shown here for brevity.
+
+The Gateway API CRDs come from the upstream Standard channel release bundle. The installed bundle version is available in the CRD annotations:
+```bash
+$ oc get crd gateways.gateway.networking.k8s.io -o jsonpath='{.metadata.annotations.gateway\.networking\.k8s\.io/bundle-version}'
+v1.7.1
+```
+Not all the installed CRDs are handled by the bundled OpenShift Service Mesh 3 (Istio) controller: `BackendTLSPolicy`, `ListenerSet`, `TCPRoute`, `TLSRoute` and `UDPRoute` resources are accepted by the API server, but they are ignored and do not get any status.
+
+The bundle also includes the upstream `safe-upgrades.gateway.networking.k8s.io` `ValidatingAdmissionPolicy` and its binding. They reject installing Gateway API CRDs older than v1.7.0, as well as Experimental channel CRDs on top of the installed Standard channel CRDs. MicroShift creates them again on every start while the `microshift-gateway-api` RPM is installed, and while they exist, older Gateway API CRDs cannot be applied, including those shipped by older MicroShift releases.
 
 ## Configuring Gateways
 In order to use the feature we need an application that we want to expose through a gateway, a gateway, and some routes.
@@ -290,7 +304,7 @@ $ sudo dnf remove -y microshift-gateway-api-release-info microshift-gateway-api
 ```
 
 However, this is not enough because the resources remain installed in etcd. To completely remove Gateway API resources we need to do the following:
-* Remove the user defined `Gateway`, `HTTPRoute` and `GRPCRoute` resources. These depend on your application.
+* Remove the user defined Gateway API resources, such as `Gateway`, `HTTPRoute`, `GRPCRoute` and `ReferenceGrant`. These depend on your application.
 * Remove `openshift-gateway-api` namespace. This will remove all the namespaced resources.
   ```bash
   $ oc delete namespace openshift-gateway-api
@@ -303,5 +317,9 @@ However, this is not enough because the resources remain installed in etcd. To c
 * Remove CRD definitions.
   ```bash
   $ oc get crd | grep -E "gateway|istio" | awk '{print $1}' | xargs oc delete crd
+  ```
+* Remove the Gateway API `ValidatingAdmissionPolicy` and its binding.
+  ```bash
+  $ oc delete validatingadmissionpolicybinding,validatingadmissionpolicy safe-upgrades.gateway.networking.k8s.io
   ```
 

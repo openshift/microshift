@@ -1,6 +1,9 @@
 *** Settings ***
 Documentation       Test Gateway API functionality
 
+Library             Collections
+Library             String
+Library             ../../resources/journalctl.py
 Resource            ../../resources/microshift-network.resource
 Resource            ../../resources/microshift-process.resource
 Resource            ../../resources/optional-config.resource
@@ -19,9 +22,29 @@ ${GATEWAY_MANIFEST_TMPL}        ./assets/gateway-api/gateway.yaml.template
 ${HTTP_ROUTE_MANIFEST_TMPL}     ./assets/gateway-api/http-route.yaml.template
 ${GATEWAY_HOSTNAME}             gw1.microshift.local
 ${GATEWAY_PORT}                 9000
+${GATEWAY_API_OPTIONAL}         000-microshift-gateway-api
+${GATEWAY_API_MANIFESTS_DIR}    /usr/lib/microshift/manifests.d/${GATEWAY_API_OPTIONAL}
+${GATEWAY_API_CRDS_MANIFEST}    ${GATEWAY_API_MANIFESTS_DIR}/00-gateway.networking.k8s.io_crds.yaml
 
 
 *** Test Cases ***
+Test Gateway API Manifests Reapplied After Restart
+    [Documentation]    Restart MicroShift and verify that the Gateway API manifests are applied again on top
+    ...    of the existing resources, including the CRD updates evaluated by the safe-upgrades
+    ...    ValidatingAdmissionPolicy when the shipped bundle includes it, and that the cluster
+    ...    resources match the bundle shipped by the microshift-gateway-api RPM.
+    ${cursor}    Get Journal Cursor
+    Restart MicroShift
+    Pattern Should Appear In Log Output
+    ...    ${cursor}
+    ...    Applying kustomization at ${GATEWAY_API_MANIFESTS_DIR} was successful
+    ...    unit=microshift
+    ...    retries=30
+    ...    wait=10
+    Gateway API Resources Should Match Shipped Bundle
+    Gateway API CRDs Should Be Established
+    Wait For MicroShift Healthcheck Success
+
 Test Simple HTTP Route
     [Documentation]    Create a gateway and test it with Hello MicroShift application with HTTPRoute.
     [Setup]    Run Keywords
@@ -44,7 +67,7 @@ Test Simple HTTP Route
 Setup
     [Documentation]    Setup gateway-api suite with only its required optionals
     Setup Suite
-    Setup MicroShift With Optionals    000-microshift-gateway-api
+    Setup MicroShift With Optionals    ${GATEWAY_API_OPTIONAL}
     ${ns}    Create Unique Namespace
     VAR    ${NAMESPACE}    ${ns}    scope=SUITE
 
@@ -52,6 +75,26 @@ Teardown
     [Documentation]    Restore config and teardown suite
     Teardown MicroShift With Optionals
     Teardown Suite With Namespace
+
+Gateway API Resources Should Match Shipped Bundle
+    [Documentation]    Verify that every resource of the Gateway API CRDs manifest shipped by the
+    ...    microshift-gateway-api RPM exists in the cluster with the shipped bundle version.
+    ${shipped_version}    Command Should Work
+    ...    grep -o 'gateway.networking.k8s.io/bundle-version: .*' ${GATEWAY_API_CRDS_MANIFEST} | cut -d' ' -f2 | sort -u
+    Should Match Regexp    ${shipped_version}    ^v\\d+\\.\\d+\\.\\d+$
+    # Getting the resources by file fails if any of the shipped resources does not exist
+    ${applied}    Oc Get On Host
+    ...    -f ${GATEWAY_API_CRDS_MANIFEST} -o jsonpath='{range .items[*]}{.metadata.annotations.gateway\\.networking\\.k8s\\.io/bundle-version}{"\\n"}{end}'
+    @{applied_versions}    Split To Lines    ${applied}
+    ${unique_versions}    Remove Duplicates    ${applied_versions}
+    Length Should Be    ${unique_versions}    1
+    Should Be Equal As Strings    ${unique_versions}[0]    ${shipped_version}
+
+Gateway API CRDs Should Be Established
+    [Documentation]    Wait for all the Gateway API CRDs in the cluster to be established.
+    ${crds}    Run With Kubeconfig    oc get crd -o name | grep '\\.gateway\\.networking\\.k8s\\.io$'
+    ${crd_names}    Replace String    ${crds}    \n    ${SPACE}
+    Oc Wait    ${crd_names}    --for=condition=Established --timeout=${DEFAULT_WAIT_TIMEOUT}
 
 Deploy Hello MicroShift
     [Documentation]    Deploys the hello microshift application (service included)
