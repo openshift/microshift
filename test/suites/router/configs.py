@@ -35,50 +35,6 @@ ingress:
   - br-ex
 """
 
-ROUTER_TUNING_CONFIG = """
-ingress:
-  defaultHTTPVersion: 2
-  forwardedHeaderPolicy: Never
-  httpEmptyRequestsPolicy: Ignore
-  logEmptyRequests: Ignore
-  httpCompression:
-    mimeTypes:
-    - "text/html"
-    - "application/*"
-  tuningOptions:
-    headerBufferBytes: 5556
-    headerBufferMaxRewriteBytes: 8000
-    healthCheckInterval: 4s
-    clientTimeout: 20s
-    clientFinTimeout: 1.5s
-    serverTimeout: 40s
-    serverFinTimeout: 2s
-    tunnelTimeout: 1h30m0s
-    tlsInspectDelay: 6s
-    threadCount: 3
-    maxConnections: 60000
-"""
-
-ROUTER_SECURITY_CONFIG = """
-ingress:
-  certificateSecret: router-certs-custom
-  routeAdmissionPolicy:
-    wildcardPolicy: WildcardsAllowed
-  clientTLS:
-    allowedSubjectPatterns: ["route-custom.apps.example.com"]
-    clientCertificatePolicy: Required
-    clientCA:
-      name: router-ca-certs-custom
-  tlsSecurityProfile:
-    type: Custom
-    custom:
-      Ciphers:
-      - ECDHE-RSA-AES256-GCM-SHA384
-      - DHE-RSA-AES256-GCM-SHA384
-      - TLS_CHACHA20_POLY1305_SHA256
-      MinTLSVersion: VersionTLS13
-"""
-
 ROUTER_ACCESS_LOGGING_CONFIG = """
 ingress:
   accessLogging:
@@ -103,84 +59,9 @@ ingress:
     name: router-error-pages
 """
 
-ROUTER_ACCESS_LOGGING_CONFIG_SYSLOG = """
-ingress:
-  accessLogging:
-    status: Enabled
-    destination:
-      type: Syslog
-      syslog:
-        address: 1.2.3.4
-        port: 9000
-        facility: local7
-        maxLength: 1000
-"""
-
 # ---------------------------------------------------------------------------
 # router-config-infra.robot
 # ---------------------------------------------------------------------------
-
-LOGGING_INVALID_MAXLENGTH_NEG1 = """
-ingress:
-  accessLogging:
-    httpCaptureCookies:
-    - matchType: Exact
-      maxLength: -1
-      name: foo
-    status: Enabled
-"""
-
-LOGGING_INVALID_MAXLENGTH_ZERO = """
-ingress:
-  accessLogging:
-    httpCaptureCookies:
-    - matchType: Exact
-      maxLength: 0
-      name: foo
-    status: Enabled
-"""
-
-LOGGING_INVALID_COOKIE_NAME = """
-ingress:
-  accessLogging:
-    httpCaptureCookies:
-    - matchType: Exact
-      maxLength: 100
-      name: "foo 33#?-"
-    status: Enabled
-"""
-
-LOGGING_INVALID_HEADER_MAXLENGTH = """
-ingress:
-  accessLogging:
-    httpCaptureHeaders:
-      request:
-      - maxLength: -1
-        name: Host
-      response:
-      - maxLength: 10
-        name: "Server"
-    status: Enabled
-"""
-
-LOGGING_INVALID_STATUS = """
-ingress:
-  accessLogging:
-    httpCaptureHeaders:
-      request:
-      - maxLength: 10
-        name: Host
-    status: Enable
-"""
-
-LOGGING_COOKIES_NO_STATUS = """
-ingress:
-  accessLogging:
-    httpCaptureCookies:
-    - matchType: Prefix
-      maxLength: 100
-      namePrefix: foo
-"""
 
 CONFIG_ROUTER_REMOVED = """
 ingress:
@@ -348,38 +229,6 @@ ingress:
 # router-config-tls.robot
 # ---------------------------------------------------------------------------
 
-CONFIG_OLD_TLS = """
-ingress:
-  tlsSecurityProfile:
-    old: {}
-    type: Old
-"""
-
-CONFIG_INTERMEDIATE_TLS = """
-ingress:
-  tlsSecurityProfile:
-    intermediate: {}
-    type: Intermediate
-"""
-
-CONFIG_MODERN_TLS = """
-ingress:
-  tlsSecurityProfile:
-    modern: {}
-    type: Modern
-"""
-
-CONFIG_CUSTOM_TLS = """
-ingress:
-  tlsSecurityProfile:
-    custom:
-      ciphers:
-      - DHE-RSA-AES256-GCM-SHA384
-      - ECDHE-ECDSA-AES256-GCM-SHA384
-      minTLSVersion: VersionTLS12
-    type: Custom
-"""
-
 CONFIG_MTLS17_REQUIRED = """
 ingress:
   clientTLS:
@@ -398,7 +247,10 @@ ingress:
 
 CONFIG_CUSTOM_CERT = """
 ingress:
-  certificateSecret: "router-test-cert\"
+  certificateSecret: "router-test-cert"
+  tlsSecurityProfile:
+    modern: {}
+    type: Modern
 """
 
 

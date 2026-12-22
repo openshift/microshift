@@ -990,11 +990,14 @@ func TestValidateKubeletCredentialProviderSemantics(t *testing.T) {
 			mkExecProvider(t, binDir, n)
 		}
 		own, _ := newOwnership(nil)
-		c := &testConfig{
-			kubeletImageCredentialProviderConfigPathRaw: cfgFile,
-			kubeletImageCredentialProviderBinDirRaw:     binDir,
+		configPath, canonicalBinDir, enabled, err := validateWith(cfgFile, binDir, own)
+		if err != nil {
+			// Rejected provider semantics must not expose usable paths to kubelet.
+			assert.Empty(t, configPath)
+			assert.Empty(t, canonicalBinDir)
+			assert.False(t, enabled)
 		}
-		return c.validateKubeletCredentialProviderWith(own)
+		return err
 	}
 
 	t.Run("missing provider apiVersion", func(t *testing.T) {

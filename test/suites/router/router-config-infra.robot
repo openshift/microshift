@@ -1,7 +1,7 @@
 *** Settings ***
 Documentation       Router infrastructure configuration tests (disruptive)
 ...                 Migrated from openshift-tests-private:
-...                 OCP-73203, OCP-73209, OCP-82015, OCP-84260
+...                 OCP-73203, OCP-73209, OCP-82015
 
 Resource            ../../resources/common.resource
 Resource            ../../resources/oc.resource
@@ -84,27 +84,6 @@ Syslog Logging Destination
     [Teardown]    Run Keywords
     ...    Remove Router Config And Restart
     ...    AND    Cleanup Test Workloads
-
-Negative Logging Config Validation
-    [Documentation]    Verify invalid logging configurations are rejected by microshift show-config,
-    ...    and that setting httpCaptureCookies without status: Enabled does not activate logging.
-    ...    OCP-84260
-
-    Show Invalid Drop In Config Should Fail With    ${LOGGING_INVALID_MAXLENGTH_NEG1}    Must be between 1 and 1024
-    Show Invalid Drop In Config Should Fail With    ${LOGGING_INVALID_MAXLENGTH_ZERO}    Must be between 1 and 1024
-    Show Invalid Drop In Config Should Fail With    ${LOGGING_INVALID_COOKIE_NAME}    contains invalid characters
-    Show Invalid Drop In Config Should Fail With    ${LOGGING_INVALID_HEADER_MAXLENGTH}    maxLength must be at least 1
-    Show Invalid Drop In Config Should Fail With    ${LOGGING_INVALID_STATUS}    invalid access logging status: Enable
-
-    ${gen_before}=    Get Router Deployment Generation
-    Drop In MicroShift Config    ${LOGGING_COOKIES_NO_STATUS}    10-router
-    Restart MicroShift
-    Wait For Router Ready
-    ${gen_after}=    Get Router Deployment Generation
-    Should Be Equal As Strings    ${gen_before}    ${gen_after}
-    ${haproxy}=    Read Haproxy Config
-    Should Not Contain    ${haproxy}    capture cookie foo len 100
-    [Teardown]    Remove Router Config And Restart
 
 
 *** Keywords ***

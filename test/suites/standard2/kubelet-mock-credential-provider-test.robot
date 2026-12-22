@@ -1,7 +1,7 @@
 *** Settings ***
 Documentation       End-to-end image pull tests for the kubelet image credential provider.
-...                 Exercises real pulls from local authenticated registries using the same
-...                 exec-contract mock provider as kubelet-credential-provider.robot, covering:
+...                 Exercises real pulls from local authenticated registries using an
+...                 exec-contract mock provider, covering:
 ...                 F3 pull without pre-populated CRI-O auth, F4 pull with pre-populated CRI-O auth,
 ...                 and F5 mixed registries working independently.
 

@@ -25,6 +25,7 @@ import (
 
 const (
 	haproxyMaxTimeoutMilliseconds = 2147483647 * time.Millisecond
+	clientCABundleFilename        = "ca-bundle.pem"
 )
 
 var (
@@ -349,17 +350,7 @@ func startDNSController(ctx context.Context, cfg *config.Config, kubeconfigPath 
 		return err
 	}
 
-	hostsEnabled := cfg.DNS.Hosts.Status == config.HostsStatusEnabled
-	extraParams := assets.RenderParams{
-		"ClusterIP":     cfg.Network.DNS,
-		"HostsEnabled":  hostsEnabled,
-		"DNSRequests":   cfg.DNS.Resources.Requests,
-		"DNSLimits":     cfg.DNS.Resources.Limits,
-		"C2CCDNSBlocks": "",
-	}
-	if cfg.C2CC.IsEnabled() {
-		extraParams["C2CCDNSBlocks"] = config.RenderC2CCDNSBlocks(cfg.C2CC.Resolved, *cfg.C2CC.DNS.CacheTTL, *cfg.C2CC.DNS.CacheNegativeTTL)
-	}
+	extraParams := generateDNSParams(cfg)
 
 	if err := assets.ApplyServices(ctx, svc, renderTemplate, renderParamsFromConfig(cfg, extraParams), kubeconfigPath); err != nil {
 		klog.Warningf("Failed to apply service %v %v", svc, err)
@@ -593,7 +584,6 @@ func generateIngressParams(cfg *config.Config, fipsEnabled bool) (assets.RenderP
 	}
 
 	clientAuthPolicy := ""
-	clientCABundleFilename := "ca-bundle.pem"
 	clientCAMountPath := "/etc/pki/tls/client-ca"
 	clientCAMapName := ""
 	clientAuthCAPath := ""

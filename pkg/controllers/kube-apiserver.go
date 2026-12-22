@@ -179,14 +179,15 @@ func (s *KubeAPIServer) configure(ctx context.Context, cfg *config.Config) error
 		enabledRequiredFGs.Insert(fg + "=true")
 	}
 	featureGateArgs = sets.New(featureGateArgs...).Union(enabledRequiredFGs).UnsortedList()
+	auditMaxAge, auditMaxBackup, auditMaxSize := auditLogArgumentValues(cfg.ApiServer.AuditLog)
 
 	overrides := &kubecontrolplanev1.KubeAPIServerConfig{
 		APIServerArguments: map[string]kubecontrolplanev1.Arguments{
 			"advertise-address":             {s.advertiseAddress},
 			"audit-policy-file":             {filepath.Join(config.DataDir, "/resources/kube-apiserver-audit-policies/default.yaml")},
-			"audit-log-maxage":              {strconv.Itoa(cfg.ApiServer.AuditLog.MaxFileAge)},
-			"audit-log-maxbackup":           {strconv.Itoa(cfg.ApiServer.AuditLog.MaxFiles)},
-			"audit-log-maxsize":             {strconv.Itoa(cfg.ApiServer.AuditLog.MaxFileSize)},
+			"audit-log-maxage":              {auditMaxAge},
+			"audit-log-maxbackup":           {auditMaxBackup},
+			"audit-log-maxsize":             {auditMaxSize},
 			"client-ca-file":                {clientCABundlePath},
 			"etcd-cafile":                   {cryptomaterial.CACertPath(cryptomaterial.EtcdSignerDir(certsDir))},
 			"etcd-certfile":                 {cryptomaterial.ClientCertPath(etcdClientCertDir)},
@@ -305,6 +306,10 @@ func (s *KubeAPIServer) configure(ctx context.Context, cfg *config.Config) error
 	}
 
 	return nil
+}
+
+func auditLogArgumentValues(cfg config.AuditLog) (maxAge, maxBackup, maxSize string) {
+	return strconv.Itoa(cfg.MaxFileAge), strconv.Itoa(cfg.MaxFiles), strconv.Itoa(cfg.MaxFileSize)
 }
 
 func (s *KubeAPIServer) configureAuditPolicy(cfg *config.Config) error {

@@ -41,6 +41,7 @@ func TestKCMDefaultConfigAsset(t *testing.T) {
 	}
 }
 
+// OCP-56673: Verify KCM Runs With OpenShift Flavor Flags.
 func TestConfigure(t *testing.T) {
 	cfg := config.NewDefault()
 	kcm := NewKubeControllerManager(context.TODO(), cfg)

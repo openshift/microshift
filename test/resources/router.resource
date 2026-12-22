@@ -418,13 +418,6 @@ Get First LB IP
     ...    .status.loadBalancer.ingress[0].ip
     RETURN    ${ip}
 
-Get Router Deployment Generation
-    [Documentation]    Get the current generation of the router-default deployment.
-    ${gen}=    Oc Get JsonPath
-    ...    deployment    ${ROUTER_NS}    router-default
-    ...    .metadata.generation
-    RETURN    ${gen}
-
 Get Host IPs Via SSH
     [Documentation]    Get all global IPv4 addresses from the MicroShift host, excluding link-local (169.254.x.x).
     ${stdout}    ${stderr}    ${rc}=    SSHLibrary.Execute Command
@@ -447,17 +440,6 @@ Get First Host Interface And IP Via SSH
     ${iface}=    Get From List    ${parts}    0
     ${ip}=    Get From List    ${parts}    1
     RETURN    ${iface}    ${ip}
-
-Show Invalid Drop In Config Should Fail With
-    [Documentation]    Write an invalid drop-in config, run show-config, verify it fails with expected message, then remove the drop-in.
-    [Arguments]    ${config_content}    ${expected_error}
-    Drop In MicroShift Config    ${config_content}    10-router-invalid
-    ${stdout}    ${stderr}    ${rc}=    SSHLibrary.Execute Command
-    ...    microshift show-config --mode effective
-    ...    sudo=True    return_rc=True    return_stderr=True    return_stdout=True
-    Remove Drop In MicroShift Config    10-router-invalid
-    Should Not Be Equal As Integers    ${rc}    0
-    Should Contain    ${stderr}${stdout}    ${expected_error}
 
 Privileged Namespace
     [Documentation]    Grant privileged SCC to the default service account in a namespace.

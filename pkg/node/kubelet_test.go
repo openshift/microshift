@@ -1,6 +1,8 @@
 package node
 
 import (
+	"os"
+	"path/filepath"
 	"testing"
 
 	"github.com/openshift/microshift/pkg/config"
@@ -59,6 +61,30 @@ reservedMemory:
 	assert.NotContains(t, string(data), "imageCredentialProviderBinDir")
 }
 
+func Test_GenerateConfig_UncoreCache(t *testing.T) {
+	dir := t.TempDir()
+	configPath := filepath.Join(dir, "config.yaml")
+	require.NoError(t, os.WriteFile(configPath, []byte(`
+kubelet:
+  reservedSystemCPUs: "0"
+  cpuManagerPolicy: static
+  cpuManagerPolicyOptions:
+    prefer-align-cpus-by-uncorecache: "true"
+`), 0600))
+	cfg, err := config.LoadConfig(configPath, filepath.Join(dir, "config.d"))
+	require.NoError(t, err)
+
+	data, err := (&KubeletServer{}).generateConfig(cfg)
+	require.NoError(t, err)
+	kubeletConfigPath := filepath.Join(dir, "kubelet.yaml")
+	require.NoError(t, os.WriteFile(kubeletConfigPath, data, 0600))
+	kubeletConfig, err := loadConfigFile(kubeletConfigPath)
+	require.NoError(t, err)
+	assert.Equal(t, "static", kubeletConfig.CPUManagerPolicy)
+	assert.Equal(t, "0", kubeletConfig.ReservedSystemCPUs)
+	assert.Equal(t, map[string]string{"prefer-align-cpus-by-uncorecache": "true"}, kubeletConfig.CPUManagerPolicyOptions)
+}
+
 func Test_GenerateConfig_EmptyKubelet(t *testing.T) {
 	// An empty (or reserved-keys-only) kubelet map must not inject anything into
 	// the generated KubeletConfiguration: the output must match the nil-map case,
@@ -104,5 +130,7 @@ func Test_setImageCredentialProviderFlags(t *testing.T) {
 		err := setImageCredentialProviderFlags(flags, cfg)
 		require.Error(t, err)
 		assert.Contains(t, err.Error(), "must be set together")
+		assert.Empty(t, flags.ImageCredentialProviderConfigPath)
+		assert.Empty(t, flags.ImageCredentialProviderBinDir)
 	})
 }
