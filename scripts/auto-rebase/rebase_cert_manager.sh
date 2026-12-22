@@ -225,7 +225,7 @@ download_cert_manager(){
     operator_manifest="$1"
 
     # get the whole operator yaml
-    render_operator_index "${operator_manifest}" "${OPERATOR_INDEX}"
+    render_operator_index "${operator_manifest}" "${OPERATOR_INDEX}" || return 1
 
     # find the latest published cert-manager-operator ie: cert-manager-operator.v1.16.0
     operator="$(get_latest_bundle "${OPERATOR_INDEX}")"
