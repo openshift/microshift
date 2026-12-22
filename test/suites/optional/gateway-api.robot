@@ -1,7 +1,6 @@
 *** Settings ***
 Documentation       Test Gateway API functionality
 
-Library             Collections
 Library             String
 Library             ../../resources/journalctl.py
 Resource            ../../resources/microshift-network.resource
@@ -82,13 +81,17 @@ Gateway API Resources Should Match Shipped Bundle
     ${shipped_version}    Command Should Work
     ...    grep -o 'gateway.networking.k8s.io/bundle-version: .*' ${GATEWAY_API_CRDS_MANIFEST} | cut -d' ' -f2 | sort -u
     Should Match Regexp    ${shipped_version}    ^v\\d+\\.\\d+\\.\\d+$
-    # Getting the resources by file fails if any of the shipped resources does not exist
+    # Getting the resources by file fails if any of the shipped resources does not exist. Each line
+    # starts with the resource identity, so an empty version is not lost when trailing newlines are stripped.
     ${applied}    Oc Get On Host
-    ...    -f ${GATEWAY_API_CRDS_MANIFEST} -o jsonpath='{range .items[*]}{.metadata.annotations.gateway\\.networking\\.k8s\\.io/bundle-version}{"\\n"}{end}'
-    @{applied_versions}    Split To Lines    ${applied}
-    ${unique_versions}    Remove Duplicates    ${applied_versions}
-    Length Should Be    ${unique_versions}    1
-    Should Be Equal As Strings    ${unique_versions}[0]    ${shipped_version}
+    ...    -f ${GATEWAY_API_CRDS_MANIFEST} -o jsonpath='{range .items[*]}{.kind}/{.metadata.name}={.metadata.annotations.gateway\\.networking\\.k8s\\.io/bundle-version}{"\\n"}{end}'
+    @{applied_resources}    Split To Lines    ${applied}
+    Should Not Be Empty    ${applied_resources}
+    FOR    ${applied_resource}    IN    @{applied_resources}
+        ${resource}    ${version}    Split String    ${applied_resource}    separator==    max_split=1
+        Should Be Equal As Strings    ${version}    ${shipped_version}
+        ...    msg=${resource} has bundle version '${version}' instead of '${shipped_version}'    values=False
+    END
 
 Gateway API CRDs Should Be Established
     [Documentation]    Wait for all the Gateway API CRDs in the cluster to be established.
