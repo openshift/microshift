@@ -21,35 +21,37 @@ For the purpose of this document only the first RPM is required.
 Once installed you should be able to see the gateway api resources in the api server:
 ```bash
 # Available resources for gateway api functionality. Note that not all of these are used/supported.
-$ oc api-resources  | egrep "istio|gateway"
-wasmplugins                                             extensions.istio.io/v1alpha1        true         WasmPlugin
-backendtlspolicies                  btlspolicy          gateway.networking.k8s.io/v1        true         BackendTLSPolicy
-gatewayclasses                      gc                  gateway.networking.k8s.io/v1        false        GatewayClass
-gateways                            gtw                 gateway.networking.k8s.io/v1        true         Gateway
-grpcroutes                                              gateway.networking.k8s.io/v1        true         GRPCRoute
-httproutes                                              gateway.networking.k8s.io/v1        true         HTTPRoute
-listenersets                        lset                gateway.networking.k8s.io/v1        true         ListenerSet
-referencegrants                     refgrant            gateway.networking.k8s.io/v1        true         ReferenceGrant
-tcproutes                                               gateway.networking.k8s.io/v1        true         TCPRoute
-tlsroutes                                               gateway.networking.k8s.io/v1        true         TLSRoute
-udproutes                                               gateway.networking.k8s.io/v1        true         UDPRoute
-destinationrules                    dr                  networking.istio.io/v1              true         DestinationRule
-envoyfilters                                            networking.istio.io/v1alpha3        true         EnvoyFilter
-gateways                            gw                  networking.istio.io/v1              true         Gateway
-proxyconfigs                                            networking.istio.io/v1beta1         true         ProxyConfig
-serviceentries                      se                  networking.istio.io/v1              true         ServiceEntry
-sidecars                                                networking.istio.io/v1              true         Sidecar
-virtualservices                     vs                  networking.istio.io/v1              true         VirtualService
-workloadentries                     we                  networking.istio.io/v1              true         WorkloadEntry
-workloadgroups                      wg                  networking.istio.io/v1              true         WorkloadGroup
-istiocnis                                               sailoperator.io/v1alpha1            false        IstioCNI
-istiorevisions                      istiorev            sailoperator.io/v1alpha1            false        IstioRevision
-istios                                                  sailoperator.io/v1alpha1            false        Istio
-remoteistios                                            sailoperator.io/v1alpha1            false        RemoteIstio
-authorizationpolicies               ap                  security.istio.io/v1                true         AuthorizationPolicy
-peerauthentications                 pa                  security.istio.io/v1                true         PeerAuthentication
-requestauthentications              ra                  security.istio.io/v1                true         RequestAuthentication
-telemetries                         telemetry           telemetry.istio.io/v1               true         Telemetry
+$ oc api-resources | grep -E "istio|gateway|sailoperator"
+trafficextensions                                 extensions.istio.io/v1alpha1      true         TrafficExtension
+wasmplugins                                       extensions.istio.io/v1alpha1      true         WasmPlugin
+backendtlspolicies                  btlspolicy    gateway.networking.k8s.io/v1      true         BackendTLSPolicy
+gatewayclasses                      gc            gateway.networking.k8s.io/v1      false        GatewayClass
+gateways                            gtw           gateway.networking.k8s.io/v1      true         Gateway
+grpcroutes                                        gateway.networking.k8s.io/v1      true         GRPCRoute
+httproutes                                        gateway.networking.k8s.io/v1      true         HTTPRoute
+listenersets                        lset          gateway.networking.k8s.io/v1      true         ListenerSet
+referencegrants                     refgrant      gateway.networking.k8s.io/v1      true         ReferenceGrant
+tcproutes                                         gateway.networking.k8s.io/v1      true         TCPRoute
+tlsroutes                                         gateway.networking.k8s.io/v1      true         TLSRoute
+udproutes                                         gateway.networking.k8s.io/v1      true         UDPRoute
+destinationrules                    dr            networking.istio.io/v1            true         DestinationRule
+envoyfilters                                      networking.istio.io/v1alpha3      true         EnvoyFilter
+gateways                            gw            networking.istio.io/v1            true         Gateway
+proxyconfigs                                      networking.istio.io/v1beta1       true         ProxyConfig
+serviceentries                      se            networking.istio.io/v1            true         ServiceEntry
+sidecars                                          networking.istio.io/v1            true         Sidecar
+virtualservices                     vs            networking.istio.io/v1            true         VirtualService
+workloadentries                     we            networking.istio.io/v1            true         WorkloadEntry
+workloadgroups                      wg            networking.istio.io/v1            true         WorkloadGroup
+istiocnis                                         sailoperator.io/v1                false        IstioCNI
+istiorevisions                      istiorev      sailoperator.io/v1                false        IstioRevision
+istiorevisiontags                   istiorevtag   sailoperator.io/v1                false        IstioRevisionTag
+istios                                            sailoperator.io/v1                false        Istio
+ztunnels                                          sailoperator.io/v1                false        ZTunnel
+authorizationpolicies               ap            security.istio.io/v1              true         AuthorizationPolicy
+peerauthentications                 pa            security.istio.io/v1              true         PeerAuthentication
+requestauthentications              ra            security.istio.io/v1              true         RequestAuthentication
+telemetries                         telemetry     telemetry.istio.io/v1             true         Telemetry
 
 # A gateway class for applications to use gateways on
 $ oc get gatewayclass openshift-gateway-api -o yaml
@@ -85,7 +87,9 @@ The Gateway API CRDs come from the upstream Standard channel release bundle. The
 $ oc get crd gateways.gateway.networking.k8s.io -o jsonpath='{.metadata.annotations.gateway\.networking\.k8s\.io/bundle-version}'
 v1.7.1
 ```
-Not all the installed CRDs are handled by the bundled OpenShift Service Mesh 3 (Istio) controller: `BackendTLSPolicy`, `ListenerSet`, `TCPRoute`, `TLSRoute` and `UDPRoute` resources are accepted by the API server, but they are ignored and do not get any status.
+The Gateway API resources are handled by the Istio controller that the bundled OpenShift Service Mesh operator deploys. Not all the installed CRDs are handled by it: `UDPRoute` resources are accepted by the API server, but they are ignored and do not get any status.
+
+The `default` `IstioRevisionTag` makes the `openshift-gateway-api` control plane handle the gateways that do not select a control plane revision with the `istio.io/rev` label.
 
 The bundle also includes the upstream `safe-upgrades.gateway.networking.k8s.io` `ValidatingAdmissionPolicy` and its binding. They reject installing Gateway API CRDs older than v1.7.0, as well as Experimental channel CRDs on top of the installed Standard channel CRDs. MicroShift creates them again on every start while the `microshift-gateway-api` RPM is installed, and while they exist, older Gateway API CRDs cannot be applied, including those shipped by older MicroShift releases.
 
@@ -297,6 +301,11 @@ server: istio-envoy
 content-length: 0
 ```
 
+## Upgrading from a release based on OpenShift Service Mesh 3.0 Technology Preview
+> **Warning:** Upgrading in place from a MicroShift release whose `microshift-gateway-api` RPM is based on OpenShift Service Mesh 3.0 Technology Preview is not supported.
+
+Those releases install the `istios`, `istiorevisions` and `istiocnis` `sailoperator.io` CRDs with `v1alpha1` as their storage version, while this release, based on the current OpenShift Service Mesh operator, only defines their `v1` version. The API server rejects the update of a CRD that removes a version listed in its `status.storedVersions`, so the manifests of this release cannot be applied on top of those of a previous release, and the Service Mesh operator fails to start.
+
 ## Uninstall
 Gateway API is installed through RPM packages, therefore removing them will erase the files for all the new manifests.
 ```bash
@@ -305,6 +314,11 @@ $ sudo dnf remove -y microshift-gateway-api-release-info microshift-gateway-api
 
 However, this is not enough because the resources remain installed in etcd. To completely remove Gateway API resources we need to do the following:
 * Remove the user defined Gateway API resources, such as `Gateway`, `HTTPRoute`, `GRPCRoute` and `ReferenceGrant`. These depend on your application.
+* Remove the `IstioRevisionTag` and `Istio` resources. The Service Mesh operator removes the control plane, including its webhook configurations.
+  ```bash
+  $ oc delete istiorevisiontags.sailoperator.io default
+  $ oc delete istios.sailoperator.io openshift-gateway-api
+  ```
 * Remove `openshift-gateway-api` namespace. This will remove all the namespaced resources.
   ```bash
   $ oc delete namespace openshift-gateway-api
@@ -312,11 +326,11 @@ However, this is not enough because the resources remain installed in etcd. To c
 * Remove `ClusterRole` and `ClusterRoleBindings`.
   ```bash
   $ oc get clusterrole | grep -E "openshift-gateway-api|servicemesh-operator" | awk '{print $1}' | xargs oc delete clusterrole
-  $ oc delete clusterrolebinding | grep -E "openshift-gateway-api|servicemesh-operator" | awk '{print $1}' | xargs oc delete clusterrolebinding
+  $ oc get clusterrolebinding | grep -E "openshift-gateway-api|servicemesh-operator" | awk '{print $1}' | xargs oc delete clusterrolebinding
   ```
 * Remove CRD definitions.
   ```bash
-  $ oc get crd | grep -E "gateway|istio" | awk '{print $1}' | xargs oc delete crd
+  $ oc get crd | grep -E "gateway|istio|sailoperator" | awk '{print $1}' | xargs oc delete crd
   ```
 * Remove the Gateway API `ValidatingAdmissionPolicy` and its binding.
   ```bash
