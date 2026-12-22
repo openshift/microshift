@@ -2,9 +2,9 @@
 Documentation       Tests related to greenboot
 
 Resource            ../../resources/systemd.resource
-Resource            ../../resources/ostree.resource
 Resource            ../../resources/ostree-health.resource
 Resource            ../../resources/microshift-config.resource
+Library             ../../resources/journalctl.py
 
 Suite Setup         Setup Suite
 Suite Teardown      Teardown Suite
@@ -20,7 +20,7 @@ ${WAIT_TIMEOUT}                 180
 ${GREENBOOT_CONFIG_CONTENT}     MICROSHIFT_WAIT_TIMEOUT_SEC=${WAIT_TIMEOUT}
 ${MANIFEST_SOURCE_DIR}          ./assets/kustomizations/greenboot/
 ${MANIFEST_DIR}                 /etc/microshift/manifests
-${HOSTNAME_BIN_PATH}            /usr/bin/hostname
+${INVALID_NODE_IP_DROPIN}       99-greenboot-invalid-node-ip
 
 
 *** Test Cases ***
@@ -35,21 +35,24 @@ Run with User Workload
     ...    Cleanup And Start
 
 Simulate Service Failure
-    [Documentation]    Simulate Service failure
+    [Documentation]    Verify that an invalid node IP prevents startup and fails the Greenboot healthcheck.
     Wait Until Greenboot Health Check Exited
     Wait For MicroShift Healthcheck Success
-    Disrupt Service
-    Cleanup MicroShift    --all    --keep-images
-    # Not using the 'Start MicroShift' keyword because it retries
-    Run Keyword And Expect Error    0 != 1
-    ...    Systemctl    start    microshift
-    # Lower the default wait timeout to fail-fast tests
-    Run Keyword And Expect Error    0 != 1
-    ...    Wait For MicroShift Healthcheck Success    ${WAIT_TIMEOUT}s
+    Stop MicroShift
+    Drop In MicroShift Config    node: {nodeIP: not-an-ip}    ${INVALID_NODE_IP_DROPIN}
+    ${cursor}=    Get Journal Cursor
+    Command Should Fail    systemctl start microshift.service
+    Pattern Should Appear In Log Output
+    ...    ${cursor}
+    ...    error validating node[.]nodeIP.*not-an-ip
+    ...    retries=5
+    ...    wait=1
+    Command Should Fail    microshift healthcheck -v=2 --timeout=15s
 
     [Teardown]    Run Keywords
-    ...    Restore Service
-    ...    Cleanup And Start
+    ...    Remove Drop In MicroShift Config    ${INVALID_NODE_IP_DROPIN}
+    ...    AND    Reboot MicroShift Host
+    ...    AND    Wait Until Greenboot Health Check Exited
 
 Simulate Pod Failure
     [Documentation]    Simulate pod network failure
@@ -94,30 +97,6 @@ Cleanup User Workload
     [Documentation]    Remove User workload files from the MicroShift host
     ${stdout}    ${rc}=    Execute Command
     ...    rm -rf ${GREENBOOT_WORKLOAD_FILE} ${MANIFEST_DIR}/*
-    ...    sudo=True    return_rc=True
-    Should Be Equal As Integers    0    ${rc}
-
-Disrupt Service
-    [Documentation]    Prevent MicroShift service from starting correctly
-
-    ${stdout}    ${rc}=    Execute Command
-    ...    which hostname
-    ...    sudo=False    return_rc=True
-    IF    ${rc} == 0    VAR    ${HOSTNAME_BIN_PATH}=    ${stdout}    scope=SUITE
-
-    # This covers both ostree and bootc systems
-    ${is_ostree}=    Is System OSTree
-    IF    ${is_ostree}    Create Usr Directory Overlay
-
-    ${rc}=    Execute Command
-    ...    chmod 000 ${HOSTNAME_BIN_PATH}
-    ...    sudo=True    return_rc=True    return_stdout=False
-    Should Be Equal As Integers    0    ${rc}
-
-Restore Service
-    [Documentation]    Restore MicroShift service to the correct form
-    ${stdout}    ${rc}=    Execute Command
-    ...    chmod 755 ${HOSTNAME_BIN_PATH}
     ...    sudo=True    return_rc=True
     Should Be Equal As Integers    0    ${rc}
 
