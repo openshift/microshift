@@ -33,5 +33,5 @@ https://github.com/openshift/router image-arm64 97ee3f5ccc8a868bfc7273df15edc0b1
 https://github.com/openshift/router image-arm64 97ee3f5ccc8a868bfc7273df15edc0b120755164
 https://github.com/openshift/kube-rbac-proxy image-arm64 75554a0355eb0c9b25904102437a529703af89b8
 https://github.com/openshift/ovn-kubernetes image-arm64 ba12bbe7ab910ff3114f5518729fcfc195e20d9d
-https://github.com/openshift/kubernetes image-arm64 8c0071bac9b531608d47763db729713b9bd3699f
+https://github.com/openshift/kubernetes image-arm64 e19b06edc0f428a5a4fb6175090d677749e9a646
 https://github.com/openshift/service-ca-operator image-arm64 65de774e51f5a8e470b5392f1b9b4b17d9e2dd22

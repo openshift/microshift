@@ -1,12 +1,3 @@
-- router image-arm64 0fc483a028f693d602edbaaa9c1ecb41ba5d7448 to 97ee3f5ccc8a868bfc7273df15edc0b120755164
-  - 8558bc0f 2026-12-17T13:32:25Z OCPBUGS-159334: Continue with an unknown HAProxy version on detection failure
-  - 9195d232 2026-12-16T12:53:07Z OCPBUGS-156278: Opt out of auto SNI on HAProxy 3.4 re-encrypt servers
-  - 4419450a 2026-12-16T12:41:09Z OCPBUGS-156278: Group the config manager server options
-  - 8c7b8dd0 2026-12-16T07:56:36Z test/qe: verify DCM scale-up is reload-free
-
-- router image-arm64 0fc483a028f693d602edbaaa9c1ecb41ba5d7448 to 97ee3f5ccc8a868bfc7273df15edc0b120755164
-  - 8558bc0f 2026-12-17T13:32:25Z OCPBUGS-159334: Continue with an unknown HAProxy version on detection failure
-  - 9195d232 2026-12-16T12:53:07Z OCPBUGS-156278: Opt out of auto SNI on HAProxy 3.4 re-encrypt servers
-  - 4419450a 2026-12-16T12:41:09Z OCPBUGS-156278: Group the config manager server options
-  - 8c7b8dd0 2026-12-16T07:56:36Z test/qe: verify DCM scale-up is reload-free
+- kubernetes image-arm64 8c0071bac9b531608d47763db729713b9bd3699f to e19b06edc0f428a5a4fb6175090d677749e9a646
+  - d4abfbccb 2026-12-18T11:46:01-08:00 UPSTREAM: <carry>: Correct image tags for 5.1
 
