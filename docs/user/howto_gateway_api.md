@@ -379,14 +379,13 @@ Removing the Gateway API add-on permanently deletes the Gateway API and Istio re
    $ sudo dnf remove -y microshift-gateway-api-release-info microshift-gateway-api
    ```
 
-3. Delete the `IstioRevisionTag` and `Istio` resources, and wait until the Service Mesh operator removes the control plane, including its webhook configurations. Releases based on OpenShift Service Mesh 3.0 Technology Preview do not have the `IstioRevisionTag` resource: skip the first command on them.
+3. Delete the `IstioRevisionTag` and `Istio` resources, and wait until the Service Mesh operator removes the control plane, including its webhook configurations. Releases based on OpenShift Service Mesh 3.0 Technology Preview do not have the `IstioRevisionTag` resource: skip the first command on them. Run the commands one at a time. Each `oc delete` command waits up to five minutes for the resource to be gone, including the removal of its finalizers. Do not remove finalizers. If a deletion or a wait times out, stop, and do not continue with the later commands and steps: check the logs of the operator with `oc logs deployment/servicemesh-operator3 -n openshift-gateway-api`.
    ```bash
-   $ oc delete istiorevisiontags.sailoperator.io default
-   $ oc delete istios.sailoperator.io openshift-gateway-api
+   $ oc delete istiorevisiontags.sailoperator.io default --timeout=5m
+   $ oc delete istios.sailoperator.io openshift-gateway-api --timeout=5m
    $ oc wait --for=delete istiorevisions.sailoperator.io/openshift-gateway-api --timeout=5m
    $ oc wait --for=delete deployment/istiod-openshift-gateway-api -n openshift-gateway-api --timeout=5m
    ```
-   Do not remove finalizers. If a wait times out, do not continue: check the logs of the operator with `oc logs deployment/servicemesh-operator3 -n openshift-gateway-api`.
 
 4. Delete the CRDs of the add-on, with all of their resources, and the Gateway API `ValidatingAdmissionPolicy` and its binding. The lists include the CRDs of all releases, and `--ignore-not-found` skips the CRDs that a release does not have. If a deletion does not finish, do not remove finalizers.
    ```bash
