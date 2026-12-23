@@ -306,6 +306,116 @@ content-length: 0
 
 Those releases install the `istios`, `istiorevisions` and `istiocnis` `sailoperator.io` CRDs with `v1alpha1` as their storage version, while this release, based on the current OpenShift Service Mesh operator, only defines their `v1` version. The API server rejects the update of a CRD that removes a version listed in its `status.storedVersions`, so the manifests of this release cannot be applied on top of those of a previous release, and the Service Mesh operator fails to start.
 
+With the default manifest paths, MicroShift applies the `000-microshift-gateway-api` manifests before the manifests of the other optional RPMs in `/usr/lib/microshift/manifests.d`, and before the manifests in `/etc/microshift/manifests` and `/etc/microshift/manifests.d`. On every start, MicroShift retries the failing manifests every 10 seconds for up to 10 minutes, and only then applies those other manifests.
+
+### Manual transition
+The following steps apply to RPM-based systems where the previous release is still installed. They do not cover ostree and bootc systems, or systems where the new release is already installed. They remove the Service Mesh control plane and the `sailoperator.io` CRDs of the previous release while its Service Mesh operator is still running, so that the new release can install its own.
+
+The transition deletes:
+* The `openshift-gateway-api` `Istio` resource, its `IstioRevision`, and the istiod control plane that the Service Mesh operator created for it.
+* The `istios`, `istiorevisions`, `istiocnis` and `remoteistios` `sailoperator.io` CRDs, and every resource of those kinds.
+
+It keeps the Gateway API CRDs and the user resources, such as `Gateway`, `HTTPRoute`, `GRPCRoute` and `ReferenceGrant`, and the `Secret` and `Service` resources they reference. The new control plane takes over the existing gateways.
+
+From the deletion of the `Istio` resource until the new control plane is ready, there is no istiod control plane and no controller reconciles the Gateway API resources. Plan for a gateway traffic interruption until the verification step succeeds.
+
+1. Check that the previous release is installed, that the system is affected, that it only has the Service Mesh resources created by MicroShift, and that the Service Mesh operator of the previous release is running. These commands do not change anything:
+   ```bash
+   $ rpm -q microshift microshift-gateway-api
+   $ oc get crd istios.sailoperator.io istiorevisions.sailoperator.io istiocnis.sailoperator.io -o custom-columns=NAME:.metadata.name,STORED:.status.storedVersions
+   NAME                             STORED
+   istios.sailoperator.io           [v1alpha1]
+   istiorevisions.sailoperator.io   [v1alpha1]
+   istiocnis.sailoperator.io        [v1alpha1]
+   $ oc get istios.sailoperator.io,istiorevisions.sailoperator.io,istiocnis.sailoperator.io,remoteistios.sailoperator.io -o name
+   istio.sailoperator.io/openshift-gateway-api
+   istiorevision.sailoperator.io/openshift-gateway-api
+   $ oc get deployment servicemesh-operator3 -n openshift-gateway-api
+   NAME                    READY   UP-TO-DATE   AVAILABLE   AGE
+   servicemesh-operator3   1/1     1            1           26h
+   $ oc get gateways.gateway.networking.k8s.io,httproutes.gateway.networking.k8s.io,grpcroutes.gateway.networking.k8s.io,referencegrants.gateway.networking.k8s.io -A
+   $ oc get gateways.gateway.networking.k8s.io -A -o jsonpath='{range .items[*]}{.metadata.namespace}/{.metadata.name}:{range .spec.listeners[*].tls.certificateRefs[*]} {.namespace}/{.name}{end}{"\n"}{end}'
+   ```
+   The last command lists the `Secret` resources that each gateway references, as `<namespace>/<name>`, without their contents. An empty namespace is the namespace of the gateway.
+
+   Stop if the RPMs of the new release are already installed. Stop if the CRDs do not list `v1alpha1`, because the transition is not needed, or if there are other `sailoperator.io` resources. They would be deleted with their CRDs, and they cannot be restored unchanged because `v1alpha1` resources are not valid `v1` resources. Also stop if the `servicemesh-operator3` deployment is not ready, because step 3 needs it.
+
+2. Back up the system:
+   * Create a backup of the MicroShift data in a directory that does not exist yet. Backups require stopping MicroShift. If the backup command reports that MicroShift must be stopped, wait until `microshift-etcd.scope` is inactive and run the command again:
+     ```bash
+     $ sudo systemctl stop microshift
+     $ sudo microshift backup /var/lib/microshift-backups/<backup_name>
+     ```
+     After the new release is installed, this backup is the only way back to the previous release.
+   * Start MicroShift, and wait until it applies the Gateway API manifests again, so that it does not create the `Istio` resource again after step 3 deletes it:
+     ```bash
+     $ start=$(date '+%Y-%m-%d %H:%M:%S')
+     $ sudo systemctl start microshift
+     $ sudo journalctl -u microshift --since "${start}" | grep -E 'kustomization at /usr/lib/microshift/manifests.d/000-microshift-gateway-api (was successful|failed)'
+     ```
+     Repeat the last command until it prints a line. Continue only if the line ends with `was successful.`. If it reports that the kustomization failed, do not continue.
+   * Export the user Gateway API resources to a new file that only your user can read:
+     ```bash
+     $ (umask 077; oc get gateways.gateway.networking.k8s.io,httproutes.gateway.networking.k8s.io,grpcroutes.gateway.networking.k8s.io,referencegrants.gateway.networking.k8s.io -A -o yaml > gateway-api-backup.yaml)
+     ```
+     The export does not contain the `Secret` resources referenced by the gateways, which the transition does not delete. Do not add their contents to the export.
+
+3. With the previous release still running, delete the `Istio` resource, and wait until the Service Mesh operator of the previous release removes its control plane:
+   ```bash
+   $ oc delete istios.sailoperator.io openshift-gateway-api
+   $ oc wait --for=delete istiorevisions.sailoperator.io/openshift-gateway-api --timeout=5m
+   $ oc wait --for=delete deployment/istiod-openshift-gateway-api -n openshift-gateway-api --timeout=5m
+   ```
+   Do not remove finalizers. If a wait times out, do not continue: check the logs of the operator with `oc logs deployment/servicemesh-operator3 -n openshift-gateway-api`. The `servicemesh-operator3` deployment, and the deployments of the gateways, which are named `<gateway>-openshift-gateway-api`, remain. Do not delete them. When the istiod deployment is gone, delete the `sailoperator.io` CRDs of the previous release:
+   ```bash
+   $ oc delete crd istios.sailoperator.io istiorevisions.sailoperator.io istiocnis.sailoperator.io remoteistios.sailoperator.io
+   ```
+   Until the new release is installed, restarting MicroShift with the previous release creates the previous CRDs and control plane again. To go back to the previous release at this point, restart MicroShift. To continue after such a restart, wait until MicroShift applies the Gateway API manifests, as in step 2, and repeat this step.
+
+4. Install the new release, following the MicroShift update procedure for RPM-based systems, which describes the repositories to enable. Stop MicroShift before updating the RPMs: when the `microshift` RPM is updated, it restarts a running MicroShift, which can then apply manifests before the `microshift-gateway-api` RPM is updated.
+   ```bash
+   $ sudo systemctl stop microshift
+   $ sudo dnf update microshift microshift-gateway-api
+   $ rpm -q microshift microshift-gateway-api microshift-gateway-api-release-info
+   ```
+   Check that the `microshift-gateway-api` RPM, and the `microshift-gateway-api-release-info` RPM if it is installed, have the same version as the `microshift` RPM. Then start MicroShift, or reboot the host instead if the update procedure requires it, as it does for a minor-version update:
+   ```bash
+   $ sudo systemctl start microshift
+   ```
+
+5. Verify the new control plane and every gateway and route:
+   ```bash
+   $ oc get crd istios.sailoperator.io -o jsonpath='{.status.storedVersions}'
+   ["v1"]
+   $ sudo microshift healthcheck --namespace openshift-gateway-api --deployments servicemesh-operator3,istiod-openshift-gateway-api --timeout 300s
+   $ oc wait gateways.gateway.networking.k8s.io/<name> -n <namespace> --for=condition=Programmed --timeout=5m
+   $ oc get httproutes.gateway.networking.k8s.io <name> -n <namespace> -o jsonpath='{.status.parents[*].conditions[?(@.type=="Accepted")].status}'
+   True
+   ```
+   Check every `HTTPRoute` and `GRPCRoute` in the same way. Then send requests through each gateway, as shown in [Configuring Gateways](#configuring-gateways).
+
+6. If a resource from the export is missing, create it again from the export. `oc create` reports `AlreadyExists` for the resources that exist, does not change them, and exits with an error:
+   ```bash
+   $ yq '.items[] |= del(.metadata.uid, .metadata.resourceVersion, .metadata.creationTimestamp, .metadata.generation, .metadata.managedFields, .metadata.annotations["kubectl.kubernetes.io/last-applied-configuration"], .status)' gateway-api-backup.yaml > gateway-api-restore.yaml
+   $ oc create -f gateway-api-restore.yaml
+   ```
+
+After the new release is installed, the previous release cannot apply its manifests again: the API server rejects its `sailoperator.io` CRDs, and the `safe-upgrades.gateway.networking.k8s.io` policy rejects its Gateway API CRDs. The only way back is the MicroShift data backup from step 2. Restoring it discards every change made to the MicroShift data after the backup was created. Do not start MicroShift until all of these steps are done, because the new release would apply its manifests again:
+
+1. Stop MicroShift:
+   ```bash
+   $ sudo systemctl stop microshift
+   ```
+2. Install the RPMs of the previous release, at the version that created the backup.
+3. Restore the backup. If the restore command reports that MicroShift must be stopped, wait until `microshift-etcd.scope` is inactive and run the command again:
+   ```bash
+   $ sudo microshift restore /var/lib/microshift-backups/<backup_name>
+   ```
+4. Reboot the host:
+   ```bash
+   $ sudo systemctl reboot
+   ```
+
 ## Uninstall
 Gateway API is installed through RPM packages, therefore removing them will erase the files for all the new manifests.
 ```bash
