@@ -311,13 +311,15 @@ With the default manifest paths, MicroShift applies the `000-microshift-gateway-
 ### Manual transition
 The following steps apply to RPM-based systems where the previous release is still installed. They do not cover ostree and bootc systems, or systems where the new release is already installed. They remove the Service Mesh control plane and the `sailoperator.io` CRDs of the previous release while its Service Mesh operator is still running, so that the new release can install its own.
 
+> **Note:** These steps have only been validated in isolation. Their `oc` and `yq` commands were run on a test API server, with the manifests, Service Mesh operators and istiod of a release based on OpenShift Service Mesh 3.0 Technology Preview and of this release. That test did not include a MicroShift host, and it did not run the `rpm`, `dnf`, `systemctl`, `journalctl` and `microshift` commands. The complete transition on an RPM-based system, and the way back after the new release is installed, have not been validated end to end. Try the procedure on a test system before you use it on a production system.
+
 The transition deletes:
 * The `openshift-gateway-api` `Istio` resource, its `IstioRevision`, and the istiod control plane that the Service Mesh operator created for it.
 * The `istios`, `istiorevisions`, `istiocnis` and `remoteistios` `sailoperator.io` CRDs, and every resource of those kinds.
 
 It keeps the Gateway API CRDs and the user resources, such as `Gateway`, `HTTPRoute`, `GRPCRoute` and `ReferenceGrant`, and the `Secret` and `Service` resources they reference. The new control plane takes over the existing gateways.
 
-From the deletion of the `Istio` resource until the new control plane is ready, there is no istiod control plane and no controller reconciles the Gateway API resources. Plan for a gateway traffic interruption until the verification step succeeds.
+From the deletion of the `Istio` resource until the new control plane is ready, there is no istiod control plane and no controller reconciles the Gateway API resources. Plan for a gateway traffic interruption until the checks of step 7 succeed.
 
 1. Check that the previous release is installed, that the system is affected, that it only has the Service Mesh resources created by MicroShift, and that the Service Mesh operator of the previous release is running. These commands do not change anything:
    ```bash
@@ -383,24 +385,29 @@ From the deletion of the `Istio` resource until the new control plane is ready, 
    $ sudo systemctl start microshift
    ```
 
-5. Verify the new control plane and every gateway and route:
+5. Verify the new control plane:
    ```bash
    $ oc get crd istios.sailoperator.io -o jsonpath='{.status.storedVersions}'
    ["v1"]
    $ sudo microshift healthcheck --namespace openshift-gateway-api --deployments servicemesh-operator3,istiod-openshift-gateway-api --timeout 300s
+   ```
+   Do not continue until both checks succeed. If they fail, check the logs of the operator with `oc logs deployment/servicemesh-operator3 -n openshift-gateway-api`.
+
+6. Create again any resource from the export that is missing. `oc create` creates the missing resources, reports `AlreadyExists` for the resources that exist, does not change them, and exits with an error if any resource exists:
+   ```bash
+   $ yq '.items[] |= del(.metadata.uid, .metadata.resourceVersion, .metadata.creationTimestamp, .metadata.generation, .metadata.managedFields, .metadata.annotations["kubectl.kubernetes.io/last-applied-configuration"], .status)' gateway-api-backup.yaml > gateway-api-restore.yaml
+   $ oc create -f gateway-api-restore.yaml
+   ```
+
+7. Verify every gateway and route:
+   ```bash
    $ oc wait gateways.gateway.networking.k8s.io/<name> -n <namespace> --for=condition=Programmed --timeout=5m
    $ oc get httproutes.gateway.networking.k8s.io <name> -n <namespace> -o jsonpath='{.status.parents[*].conditions[?(@.type=="Accepted")].status}'
    True
    ```
    Check every `HTTPRoute` and `GRPCRoute` in the same way. Then send requests through each gateway, as shown in [Configuring Gateways](#configuring-gateways).
 
-6. If a resource from the export is missing, create it again from the export. `oc create` reports `AlreadyExists` for the resources that exist, does not change them, and exits with an error:
-   ```bash
-   $ yq '.items[] |= del(.metadata.uid, .metadata.resourceVersion, .metadata.creationTimestamp, .metadata.generation, .metadata.managedFields, .metadata.annotations["kubectl.kubernetes.io/last-applied-configuration"], .status)' gateway-api-backup.yaml > gateway-api-restore.yaml
-   $ oc create -f gateway-api-restore.yaml
-   ```
-
-After the new release is installed, the previous release cannot apply its manifests again: the API server rejects its `sailoperator.io` CRDs, and the `safe-upgrades.gateway.networking.k8s.io` policy rejects its Gateway API CRDs. The only way back is the MicroShift data backup from step 2. Restoring it discards every change made to the MicroShift data after the backup was created. Do not start MicroShift until all of these steps are done, because the new release would apply its manifests again:
+After the new release is installed, the previous release cannot apply its manifests again: the API server rejects its `sailoperator.io` CRDs, and the `safe-upgrades.gateway.networking.k8s.io` policy rejects its Gateway API CRDs. The only way back is the MicroShift data backup from step 2. Restoring it discards every change made to the MicroShift data after the backup was created. The following steps use the MicroShift backup and restore commands, but they have not been validated for this transition. Do not start MicroShift until all of these steps are done, because the new release would apply its manifests again:
 
 1. Stop MicroShift:
    ```bash
