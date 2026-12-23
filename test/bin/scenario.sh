@@ -1237,6 +1237,47 @@ configure_vm_firewall() {
     run_command_on_vm "${vmname}" "sudo firewall-cmd --reload"
 }
 
+# Configure ephemeral per-VM sigstore signing for the local loopback test
+# registries (127.0.0.1:5000 and 127.0.0.1:5001, used by
+# kubelet-mock-credential-provider-test) when sigstore verification is enabled.
+configure_local_registry_sigstore() {
+    local -r vmname="$1"
+
+    run_command_on_vm "${vmname}" "sudo bash -se" <<'EOF'
+rm -f /etc/containers/microshift-test-sigstore.private /etc/containers/microshift-test-sigstore.pub
+skopeo generate-sigstore-key \
+    --output-prefix /etc/containers/microshift-test-sigstore \
+    --passphrase-file /dev/null
+
+cat > /etc/containers/registries.d/microshift-test-registries.yaml <<'REGEOF'
+docker:
+    "127.0.0.1:5000":
+        use-sigstore-attachments: true
+    "127.0.0.1:5001":
+        use-sigstore-attachments: true
+REGEOF
+
+jq '
+    .transports.docker["127.0.0.1:5000"] = [{
+        "type": "sigstoreSigned",
+        "keyPath": "/etc/containers/microshift-test-sigstore.pub",
+        "signedIdentity": {"type": "matchRepoDigestOrExact"}
+    }]
+    | .transports.docker["127.0.0.1:5001"] = [{
+        "type": "sigstoreSigned",
+        "keyPath": "/etc/containers/microshift-test-sigstore.pub",
+        "signedIdentity": {"type": "matchRepoDigestOrExact"}
+    }]
+' /etc/containers/policy.json > /etc/containers/policy.json.tmp
+cp /etc/containers/policy.json.tmp /etc/containers/policy.json
+rm -f /etc/containers/policy.json.tmp
+
+if systemctl is-active --quiet crio ; then
+    systemctl restart crio
+fi
+EOF
+}
+
 #
 # RPM repository configuration helpers.
 # Used by RPM-based scenario scripts to configure yum/dnf repos on VMs.
