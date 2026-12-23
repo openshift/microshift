@@ -308,98 +308,31 @@ Those releases install the `istios`, `istiorevisions` and `istiocnis` `sailopera
 
 With the default manifest paths, MicroShift applies the `000-microshift-gateway-api` manifests before the manifests of the other optional RPMs in `/usr/lib/microshift/manifests.d`, and before the manifests in `/etc/microshift/manifests` and `/etc/microshift/manifests.d`. On every start, MicroShift retries the failing manifests every 10 seconds for up to 10 minutes, and only then applies those other manifests.
 
-### Manual transition
-The following steps apply to RPM-based systems where the previous release is still installed. They do not cover ostree and bootc systems, or systems where the new release is already installed. They remove the Service Mesh control plane and the `sailoperator.io` CRDs of the previous release while its Service Mesh operator is still running, so that the new release can install its own.
+### Reinstalling the Gateway API add-on
+On RPM-based systems, remove the Gateway API add-on of the previous release before you update MicroShift, then install the add-on of the new release. Run these steps while the previous release is still installed. They do not cover ostree and bootc systems, or systems where the new release is already installed.
 
-> **Note:** These steps have only been validated in isolation. Their `oc` and `yq` commands were run on a test API server, with the manifests, Service Mesh operators and istiod of a release based on OpenShift Service Mesh 3.0 Technology Preview and of this release. That test did not include a MicroShift host, and it did not run the `rpm`, `dnf`, `systemctl`, `journalctl` and `microshift` commands. The complete transition on an RPM-based system, and the way back after the new release is installed, have not been validated end to end. Try the procedure on a test system before you use it on a production system.
+> **Note:** These steps were checked on a test API server without a MicroShift host. They have not been validated end to end on an RPM-based system.
 
-The transition deletes:
-* The `openshift-gateway-api` `Istio` resource, its `IstioRevision`, and the istiod control plane that the Service Mesh operator created for it.
-* The `istios`, `istiorevisions`, `istiocnis` and `remoteistios` `sailoperator.io` CRDs, and every resource of those kinds.
+> **Warning:** Reinstalling permanently deletes the Gateway API and Istio resources, including the `Gateway`, `HTTPRoute`, `GRPCRoute` and `ReferenceGrant` resources that you created, and it does not keep a copy of them. Keep your own manifests of these resources to create them again. Gateway traffic can stop as soon as the control plane is deleted, and it only resumes after you create the gateways again with the new release. Updating MicroShift also restarts MicroShift or the host, which can interrupt other workloads.
 
-It keeps the Gateway API CRDs and the user resources, such as `Gateway`, `HTTPRoute`, `GRPCRoute` and `ReferenceGrant`, and the `Secret` and `Service` resources they reference. The new control plane takes over the existing gateways.
+1. With the previous release running, remove the Gateway API add-on as described in [Uninstall](#uninstall), including its checks and stop conditions.
 
-From the deletion of the `Istio` resource until the new control plane is ready, there is no istiod control plane and no controller reconciles the Gateway API resources. Plan for a gateway traffic interruption until the checks of step 7 succeed.
-
-1. Check that the previous release is installed, that the system is affected, that it only has the Service Mesh resources created by MicroShift, and that the Service Mesh operator of the previous release is running. These commands do not change anything:
+2. Update MicroShift, following the MicroShift update procedure for RPM-based systems. Before you restart MicroShift or reboot the host, as that procedure requires, install the add-on RPMs of the new release:
    ```bash
-   $ rpm -q microshift microshift-gateway-api
-   $ oc get crd istios.sailoperator.io istiorevisions.sailoperator.io istiocnis.sailoperator.io -o custom-columns=NAME:.metadata.name,STORED:.status.storedVersions
-   NAME                             STORED
-   istios.sailoperator.io           [v1alpha1]
-   istiorevisions.sailoperator.io   [v1alpha1]
-   istiocnis.sailoperator.io        [v1alpha1]
-   $ oc get istios.sailoperator.io,istiorevisions.sailoperator.io,istiocnis.sailoperator.io,remoteistios.sailoperator.io -o name
-   istio.sailoperator.io/openshift-gateway-api
-   istiorevision.sailoperator.io/openshift-gateway-api
-   $ oc get deployment servicemesh-operator3 -n openshift-gateway-api
-   NAME                    READY   UP-TO-DATE   AVAILABLE   AGE
-   servicemesh-operator3   1/1     1            1           26h
-   $ oc get gateways.gateway.networking.k8s.io,httproutes.gateway.networking.k8s.io,grpcroutes.gateway.networking.k8s.io,referencegrants.gateway.networking.k8s.io -A
-   $ oc get gateways.gateway.networking.k8s.io -A -o jsonpath='{range .items[*]}{.metadata.namespace}/{.metadata.name}:{range .spec.listeners[*].tls.certificateRefs[*]} {.namespace}/{.name}{end}{"\n"}{end}'
+   $ sudo dnf update microshift
+   $ sudo dnf install -y microshift-gateway-api microshift-gateway-api-release-info
+   $ sudo systemctl restart microshift
    ```
-   The last command lists the `Secret` resources that each gateway references, as `<namespace>/<name>`, without their contents. An empty namespace is the namespace of the gateway.
+   For a minor-version update, reboot the host instead of restarting MicroShift.
 
-   Stop if the RPMs of the new release are already installed. Stop if the CRDs do not list `v1alpha1`, because the transition is not needed, or if there are other `sailoperator.io` resources. They would be deleted with their CRDs, and they cannot be restored unchanged because `v1alpha1` resources are not valid `v1` resources. Also stop if the `servicemesh-operator3` deployment is not ready, because step 3 needs it.
-
-2. Back up the system:
-   * Create a backup of the MicroShift data in a directory that does not exist yet. Backups require stopping MicroShift. If the backup command reports that MicroShift must be stopped, wait until `microshift-etcd.scope` is inactive and run the command again:
-     ```bash
-     $ sudo systemctl stop microshift
-     $ sudo microshift backup /var/lib/microshift-backups/<backup_name>
-     ```
-     After the new release is installed, this backup is the only way back to the previous release.
-   * Start MicroShift, and wait until it applies the Gateway API manifests again, so that it does not create the `Istio` resource again after step 3 deletes it:
-     ```bash
-     $ start=$(date '+%Y-%m-%d %H:%M:%S')
-     $ sudo systemctl start microshift
-     $ sudo journalctl -u microshift --since "${start}" | grep -E 'kustomization at /usr/lib/microshift/manifests.d/000-microshift-gateway-api (was successful|failed)'
-     ```
-     Repeat the last command until it prints a line. Continue only if the line ends with `was successful.`. If it reports that the kustomization failed, do not continue.
-   * Export the user Gateway API resources to a new file that only your user can read:
-     ```bash
-     $ (umask 077; oc get gateways.gateway.networking.k8s.io,httproutes.gateway.networking.k8s.io,grpcroutes.gateway.networking.k8s.io,referencegrants.gateway.networking.k8s.io -A -o yaml > gateway-api-backup.yaml)
-     ```
-     The export does not contain the `Secret` resources referenced by the gateways, which the transition does not delete. Do not add their contents to the export.
-
-3. With the previous release still running, delete the `Istio` resource, and wait until the Service Mesh operator of the previous release removes its control plane:
-   ```bash
-   $ oc delete istios.sailoperator.io openshift-gateway-api
-   $ oc wait --for=delete istiorevisions.sailoperator.io/openshift-gateway-api --timeout=5m
-   $ oc wait --for=delete deployment/istiod-openshift-gateway-api -n openshift-gateway-api --timeout=5m
-   ```
-   Do not remove finalizers. If a wait times out, do not continue: check the logs of the operator with `oc logs deployment/servicemesh-operator3 -n openshift-gateway-api`. The `servicemesh-operator3` deployment, and the deployments of the gateways, which are named `<gateway>-openshift-gateway-api`, remain. Do not delete them. When the istiod deployment is gone, delete the `sailoperator.io` CRDs of the previous release:
-   ```bash
-   $ oc delete crd istios.sailoperator.io istiorevisions.sailoperator.io istiocnis.sailoperator.io remoteistios.sailoperator.io
-   ```
-   Until the new release is installed, restarting MicroShift with the previous release creates the previous CRDs and control plane again. To go back to the previous release at this point, restart MicroShift. To continue after such a restart, wait until MicroShift applies the Gateway API manifests, as in step 2, and repeat this step.
-
-4. Install the new release, following the MicroShift update procedure for RPM-based systems, which describes the repositories to enable. Stop MicroShift before updating the RPMs: when the `microshift` RPM is updated, it restarts a running MicroShift, which can then apply manifests before the `microshift-gateway-api` RPM is updated.
-   ```bash
-   $ sudo systemctl stop microshift
-   $ sudo dnf update microshift microshift-gateway-api
-   $ rpm -q microshift microshift-gateway-api microshift-gateway-api-release-info
-   ```
-   Check that the `microshift-gateway-api` RPM, and the `microshift-gateway-api-release-info` RPM if it is installed, have the same version as the `microshift` RPM. Then start MicroShift, or reboot the host instead if the update procedure requires it, as it does for a minor-version update:
-   ```bash
-   $ sudo systemctl start microshift
-   ```
-
-5. Verify the new control plane:
+3. Verify the new control plane. Do not continue until both checks succeed:
    ```bash
    $ oc get crd istios.sailoperator.io -o jsonpath='{.status.storedVersions}'
    ["v1"]
    $ sudo microshift healthcheck --namespace openshift-gateway-api --deployments servicemesh-operator3,istiod-openshift-gateway-api --timeout 300s
    ```
-   Do not continue until both checks succeed. If they fail, check the logs of the operator with `oc logs deployment/servicemesh-operator3 -n openshift-gateway-api`.
 
-6. Create again any resource from the export that is missing. `oc create` creates the missing resources, reports `AlreadyExists` for the resources that exist, does not change them, and exits with an error if any resource exists:
-   ```bash
-   $ yq '.items[] |= del(.metadata.uid, .metadata.resourceVersion, .metadata.creationTimestamp, .metadata.generation, .metadata.managedFields, .metadata.annotations["kubectl.kubernetes.io/last-applied-configuration"], .status)' gateway-api-backup.yaml > gateway-api-restore.yaml
-   $ oc create -f gateway-api-restore.yaml
-   ```
-
-7. Verify every gateway and route:
+4. Create your resources again from your own manifests: first the resources that you created in the `openshift-gateway-api` namespace, such as the `Secret` resources that your gateways reference, then your Gateway API resources. Verify every gateway and route:
    ```bash
    $ oc wait gateways.gateway.networking.k8s.io/<name> -n <namespace> --for=condition=Programmed --timeout=5m
    $ oc get httproutes.gateway.networking.k8s.io <name> -n <namespace> -o jsonpath='{.status.parents[*].conditions[?(@.type=="Accepted")].status}'
@@ -407,50 +340,66 @@ From the deletion of the `Istio` resource until the new control plane is ready, 
    ```
    Check every `HTTPRoute` and `GRPCRoute` in the same way. Then send requests through each gateway, as shown in [Configuring Gateways](#configuring-gateways).
 
-After the new release is installed, the previous release cannot apply its manifests again: the API server rejects its `sailoperator.io` CRDs, and the `safe-upgrades.gateway.networking.k8s.io` policy rejects its Gateway API CRDs. The only way back is the MicroShift data backup from step 2. Restoring it discards every change made to the MicroShift data after the backup was created. The following steps use the MicroShift backup and restore commands, but they have not been validated for this transition. Do not start MicroShift until all of these steps are done, because the new release would apply its manifests again:
-
-1. Stop MicroShift:
-   ```bash
-   $ sudo systemctl stop microshift
-   ```
-2. Install the RPMs of the previous release, at the version that created the backup.
-3. Restore the backup. If the restore command reports that MicroShift must be stopped, wait until `microshift-etcd.scope` is inactive and run the command again:
-   ```bash
-   $ sudo microshift restore /var/lib/microshift-backups/<backup_name>
-   ```
-4. Reboot the host:
-   ```bash
-   $ sudo systemctl reboot
-   ```
-
 ## Uninstall
-Gateway API is installed through RPM packages, therefore removing them will erase the files for all the new manifests.
-```bash
-$ sudo dnf remove -y microshift-gateway-api-release-info microshift-gateway-api
-```
+Removing the Gateway API add-on permanently deletes the Gateway API and Istio resources, including the `Gateway`, `HTTPRoute`, `GRPCRoute` and `ReferenceGrant` resources that you created, and the `openshift-gateway-api` namespace with everything in it. Gateway traffic stops. Your `Secret`, `Service` and application resources in other namespaces are kept, but the `Deployment` and `Service` that istiod created for each gateway are deleted with the gateway.
 
-However, this is not enough because the resources remain installed in etcd. To completely remove Gateway API resources we need to do the following:
-* Remove the user defined Gateway API resources, such as `Gateway`, `HTTPRoute`, `GRPCRoute` and `ReferenceGrant`. These depend on your application.
-* Remove the `IstioRevisionTag` and `Istio` resources. The Service Mesh operator removes the control plane, including its webhook configurations.
-  ```bash
-  $ oc delete istiorevisiontags.sailoperator.io default
-  $ oc delete istios.sailoperator.io openshift-gateway-api
-  ```
-* Remove `openshift-gateway-api` namespace. This will remove all the namespaced resources.
-  ```bash
-  $ oc delete namespace openshift-gateway-api
-  ```
-* Remove `ClusterRole` and `ClusterRoleBindings`.
-  ```bash
-  $ oc get clusterrole | grep -E "openshift-gateway-api|servicemesh-operator" | awk '{print $1}' | xargs oc delete clusterrole
-  $ oc get clusterrolebinding | grep -E "openshift-gateway-api|servicemesh-operator" | awk '{print $1}' | xargs oc delete clusterrolebinding
-  ```
-* Remove CRD definitions.
-  ```bash
-  $ oc get crd | grep -E "gateway|istio|sailoperator" | awk '{print $1}' | xargs oc delete crd
-  ```
-* Remove the Gateway API `ValidatingAdmissionPolicy` and its binding.
-  ```bash
-  $ oc delete validatingadmissionpolicybinding,validatingadmissionpolicy safe-upgrades.gateway.networking.k8s.io
-  ```
+1. Check that removing the add-on does not delete resources that other software manages. These commands do not change anything:
+   ```bash
+   $ oc get $(oc api-resources --api-group=sailoperator.io -o name | paste -sd, -) -o name
+   istiorevision.sailoperator.io/openshift-gateway-api
+   istio.sailoperator.io/openshift-gateway-api
+   $ oc get gatewayclasses.gateway.networking.k8s.io -o custom-columns=NAME:.metadata.name,CONTROLLER:.spec.controllerName
+   NAME                    CONTROLLER
+   istio                   openshift.io/gateway-controller
+   istio-remote            istio.io/unmanaged-gateway
+   openshift-gateway-api   openshift.io/gateway-controller
+   $ oc get $(oc api-resources --api-group=gateway.networking.k8s.io --namespaced -o name | paste -sd, -) -A -o custom-columns=KIND:.kind,NAMESPACE:.metadata.namespace,NAME:.metadata.name,OWNER:.metadata.ownerReferences[*].kind
+   $ oc get $(oc api-resources -o name | grep -E '\.istio\.io$' | paste -sd, -) -A
+   No resources found
+   $ oc get deployments -A | grep -E 'NAMESPACE|istiod|servicemesh-operator|sail-operator|istio-operator'
+   NAMESPACE               NAME                           READY   UP-TO-DATE   AVAILABLE   AGE
+   openshift-gateway-api   istiod-openshift-gateway-api   1/1     1            1           26h
+   openshift-gateway-api   servicemesh-operator3          1/1     1            1           26h
+   ```
+   The `sailoperator.io` resources of the add-on are the `openshift-gateway-api` `Istio` and `IstioRevision` resources, and, in releases based on the current OpenShift Service Mesh operator, the `default` `IstioRevisionTag` resource. Stop, and do not remove the add-on, if:
+   * There are other `sailoperator.io` resources, or an istiod or Service Mesh, Sail or Istio operator deployment outside the `openshift-gateway-api` namespace. Another Service Mesh installation uses the same CRDs.
+   * A `GatewayClass` has a controller other than `openshift.io/gateway-controller` or `istio.io/unmanaged-gateway`. Another Gateway API implementation uses the Gateway API CRDs, and deleting them deletes its resources.
+   * A Gateway API resource has an owner. Another controller, such as the KServe controller of AI Model Serving, manages it, and deleting the Gateway API CRDs deletes it.
+   * There are Istio resources, such as `VirtualService` or `DestinationRule` resources. The add-on does not create them, and deleting the Istio CRDs deletes them.
+   * You created resources other than Gateway API resources in the `openshift-gateway-api` namespace, such as the `Secret` resources that your gateways reference, and you cannot create them again. Deleting the namespace deletes them.
+   * The `servicemesh-operator3` deployment is not ready. It must remove the control plane in step 3.
 
+2. Remove the RPM packages, so that MicroShift no longer applies the add-on manifests. The resources remain in the cluster until you delete them in the next steps.
+   ```bash
+   $ sudo dnf remove -y microshift-gateway-api-release-info microshift-gateway-api
+   ```
+
+3. Delete the `IstioRevisionTag` and `Istio` resources, and wait until the Service Mesh operator removes the control plane, including its webhook configurations. Releases based on OpenShift Service Mesh 3.0 Technology Preview do not have the `IstioRevisionTag` resource: skip the first command on them.
+   ```bash
+   $ oc delete istiorevisiontags.sailoperator.io default
+   $ oc delete istios.sailoperator.io openshift-gateway-api
+   $ oc wait --for=delete istiorevisions.sailoperator.io/openshift-gateway-api --timeout=5m
+   $ oc wait --for=delete deployment/istiod-openshift-gateway-api -n openshift-gateway-api --timeout=5m
+   ```
+   Do not remove finalizers. If a wait times out, do not continue: check the logs of the operator with `oc logs deployment/servicemesh-operator3 -n openshift-gateway-api`.
+
+4. Delete the `openshift-gateway-api` namespace, with the Service Mesh operator and the gateways in it, and the cluster role and binding of the operator:
+   ```bash
+   $ oc delete namespace openshift-gateway-api
+   $ oc delete clusterrolebinding servicemesh-operator3 --ignore-not-found
+   $ oc delete clusterrole servicemesh-operator3 --ignore-not-found
+   ```
+
+5. Delete the CRDs of the add-on, with all of their resources, and the Gateway API `ValidatingAdmissionPolicy` and its binding. The lists include the CRDs of all releases, and `--ignore-not-found` skips the CRDs that a release does not have. If a deletion does not finish, do not remove finalizers.
+   ```bash
+   $ oc delete crd --ignore-not-found {backendtlspolicies,gatewayclasses,gateways,grpcroutes,httproutes,listenersets,referencegrants,tcproutes,tlsroutes,udproutes}.gateway.networking.k8s.io
+   $ oc delete crd --ignore-not-found {destinationrules,envoyfilters,gateways,proxyconfigs,serviceentries,sidecars,virtualservices,workloadentries,workloadgroups}.networking.istio.io {authorizationpolicies,peerauthentications,requestauthentications}.security.istio.io telemetries.telemetry.istio.io {trafficextensions,wasmplugins}.extensions.istio.io
+   $ oc delete crd --ignore-not-found {istiocnis,istiorevisions,istiorevisiontags,istios,remoteistios,ztunnels}.sailoperator.io
+   $ oc delete validatingadmissionpolicybinding,validatingadmissionpolicy safe-upgrades.gateway.networking.k8s.io --ignore-not-found
+   ```
+
+6. Optionally, delete the `istio-ca-root-cert` ConfigMaps that istiod created in other namespaces. A new installation of the add-on updates them.
+   ```bash
+   $ oc get configmaps -A --field-selector metadata.name=istio-ca-root-cert
+   $ oc delete configmap istio-ca-root-cert -n <namespace>
+   ```
