@@ -315,7 +315,7 @@ On RPM-based systems, remove the Gateway API add-on of the previous release befo
 
 > **Warning:** Reinstalling permanently deletes the Gateway API and Istio resources, including the `Gateway`, `HTTPRoute`, `GRPCRoute` and `ReferenceGrant` resources that you created, and it does not keep a copy of them. Keep your own manifests of these resources to create them again. Gateway traffic can stop as soon as the control plane is deleted, and it only resumes after you create the gateways again with the new release. Updating MicroShift also restarts MicroShift or the host, which can interrupt other workloads.
 
-1. With the previous release running, remove the Gateway API add-on as described in [Uninstall](#uninstall), including its checks and stop conditions.
+1. With the previous release running, remove the Gateway API add-on as described in [Uninstall](#uninstall), including its checks and stop conditions. You can keep the `openshift-gateway-api` namespace.
 
 2. Update MicroShift, following the MicroShift update procedure for RPM-based systems. Before you restart MicroShift or reboot the host, as that procedure requires, install the add-on RPMs of the new release:
    ```bash
@@ -332,7 +332,7 @@ On RPM-based systems, remove the Gateway API add-on of the previous release befo
    $ sudo microshift healthcheck --namespace openshift-gateway-api --deployments servicemesh-operator3,istiod-openshift-gateway-api --timeout 300s
    ```
 
-4. Create your resources again from your own manifests: first the resources that you created in the `openshift-gateway-api` namespace, such as the `Secret` resources that your gateways reference, then your Gateway API resources. Verify every gateway and route:
+4. Create your Gateway API resources again from your own manifests, and verify every gateway and route:
    ```bash
    $ oc wait gateways.gateway.networking.k8s.io/<name> -n <namespace> --for=condition=Programmed --timeout=5m
    $ oc get httproutes.gateway.networking.k8s.io <name> -n <namespace> -o jsonpath='{.status.parents[*].conditions[?(@.type=="Accepted")].status}'
@@ -341,9 +341,9 @@ On RPM-based systems, remove the Gateway API add-on of the previous release befo
    Check every `HTTPRoute` and `GRPCRoute` in the same way. Then send requests through each gateway, as shown in [Configuring Gateways](#configuring-gateways).
 
 ## Uninstall
-Removing the Gateway API add-on permanently deletes the Gateway API and Istio resources, including the `Gateway`, `HTTPRoute`, `GRPCRoute` and `ReferenceGrant` resources that you created, and the `openshift-gateway-api` namespace with everything in it. Gateway traffic stops. Your `Secret`, `Service` and application resources in other namespaces are kept, but the `Deployment` and `Service` that istiod created for each gateway are deleted with the gateway.
+Removing the Gateway API add-on permanently deletes the Gateway API and Istio resources in all namespaces, including the `Gateway`, `HTTPRoute`, `GRPCRoute` and `ReferenceGrant` resources that you created. Gateway traffic stops. Your `Secret`, `Service` and application resources are kept, but the `Deployment` and `Service` that istiod created for each gateway are deleted with the gateway.
 
-1. Check that removing the add-on does not delete resources that other software manages. These commands do not change anything:
+1. Check that the add-on is the only user of the Gateway API, Istio and Service Mesh APIs, because their CRDs are deleted for the whole cluster. These commands do not change anything:
    ```bash
    $ oc get $(oc api-resources --api-group=sailoperator.io -o name | paste -sd, -) -o name
    istiorevision.sailoperator.io/openshift-gateway-api
@@ -356,17 +356,22 @@ Removing the Gateway API add-on permanently deletes the Gateway API and Istio re
    $ oc get $(oc api-resources --api-group=gateway.networking.k8s.io --namespaced -o name | paste -sd, -) -A -o custom-columns=KIND:.kind,NAMESPACE:.metadata.namespace,NAME:.metadata.name,OWNER:.metadata.ownerReferences[*].kind
    $ oc get $(oc api-resources -o name | grep -E '\.istio\.io$' | paste -sd, -) -A
    No resources found
-   $ oc get deployments -A | grep -E 'NAMESPACE|istiod|servicemesh-operator|sail-operator|istio-operator'
-   NAMESPACE               NAME                           READY   UP-TO-DATE   AVAILABLE   AGE
-   openshift-gateway-api   istiod-openshift-gateway-api   1/1     1            1           26h
-   openshift-gateway-api   servicemesh-operator3          1/1     1            1           26h
+   $ oc get clusterroles,roles -A --no-headers -o custom-columns=KIND:.kind,NAMESPACE:.metadata.namespace,NAME:.metadata.name,API_GROUPS:.rules[*].apiGroups | grep -E 'gateway\.networking\.k8s\.io|\.istio\.io|sailoperator\.io' | awk '{print $1, $2, $3}'
+   ClusterRole <none> istio-reader-clusterrole-openshift-gateway-api-openshift-gateway-api
+   ClusterRole <none> istiod-clusterrole-openshift-gateway-api-openshift-gateway-api
+   ClusterRole <none> servicemesh-operator3
+   Role openshift-gateway-api istiod-openshift-gateway-api
+   $ oc get deployment servicemesh-operator3 -n openshift-gateway-api
+   NAME                    READY   UP-TO-DATE   AVAILABLE   AGE
+   servicemesh-operator3   1/1     1            1           26h
    ```
-   The `sailoperator.io` resources of the add-on are the `openshift-gateway-api` `Istio` and `IstioRevision` resources, and, in releases based on the current OpenShift Service Mesh operator, the `default` `IstioRevisionTag` resource. Stop, and do not remove the add-on, if:
-   * There are other `sailoperator.io` resources, or an istiod or Service Mesh, Sail or Istio operator deployment outside the `openshift-gateway-api` namespace. Another Service Mesh installation uses the same CRDs.
-   * A `GatewayClass` has a controller other than `openshift.io/gateway-controller` or `istio.io/unmanaged-gateway`. Another Gateway API implementation uses the Gateway API CRDs, and deleting them deletes its resources.
-   * A Gateway API resource has an owner. Another controller, such as the KServe controller of AI Model Serving, manages it, and deleting the Gateway API CRDs deletes it.
-   * There are Istio resources, such as `VirtualService` or `DestinationRule` resources. The add-on does not create them, and deleting the Istio CRDs deletes them.
-   * You created resources other than Gateway API resources in the `openshift-gateway-api` namespace, such as the `Secret` resources that your gateways reference, and you cannot create them again. Deleting the namespace deletes them.
+   The `sailoperator.io` resources of the add-on are the `openshift-gateway-api` `Istio` and `IstioRevision` resources, and, in releases based on the current OpenShift Service Mesh operator, the `default` `IstioRevisionTag` resource. Stop, and do not remove the add-on, if a command fails, if you are not sure about a result, or if:
+   * There are other `sailoperator.io` resources. Another Service Mesh installation uses the same CRDs.
+   * A `GatewayClass` has a controller other than `openshift.io/gateway-controller` or `istio.io/unmanaged-gateway`. Another Gateway API implementation uses the Gateway API CRDs.
+   * A Gateway API resource has an owner. Another controller manages it.
+   * There are Istio resources, such as `VirtualService` or `DestinationRule` resources. The add-on does not create them.
+   * A role other than the four roles in the example grants access to these APIs. Other software is allowed to use them, such as the AI Model Serving, cert-manager or kube-state-metrics add-ons.
+   * You installed other software that uses these APIs.
    * The `servicemesh-operator3` deployment is not ready. It must remove the control plane in step 3.
 
 2. Remove the RPM packages, so that MicroShift no longer applies the add-on manifests. The resources remain in the cluster until you delete them in the next steps.
@@ -383,14 +388,7 @@ Removing the Gateway API add-on permanently deletes the Gateway API and Istio re
    ```
    Do not remove finalizers. If a wait times out, do not continue: check the logs of the operator with `oc logs deployment/servicemesh-operator3 -n openshift-gateway-api`.
 
-4. Delete the `openshift-gateway-api` namespace, with the Service Mesh operator and the gateways in it, and the cluster role and binding of the operator:
-   ```bash
-   $ oc delete namespace openshift-gateway-api
-   $ oc delete clusterrolebinding servicemesh-operator3 --ignore-not-found
-   $ oc delete clusterrole servicemesh-operator3 --ignore-not-found
-   ```
-
-5. Delete the CRDs of the add-on, with all of their resources, and the Gateway API `ValidatingAdmissionPolicy` and its binding. The lists include the CRDs of all releases, and `--ignore-not-found` skips the CRDs that a release does not have. If a deletion does not finish, do not remove finalizers.
+4. Delete the CRDs of the add-on, with all of their resources, and the Gateway API `ValidatingAdmissionPolicy` and its binding. The lists include the CRDs of all releases, and `--ignore-not-found` skips the CRDs that a release does not have. If a deletion does not finish, do not remove finalizers.
    ```bash
    $ oc delete crd --ignore-not-found {backendtlspolicies,gatewayclasses,gateways,grpcroutes,httproutes,listenersets,referencegrants,tcproutes,tlsroutes,udproutes}.gateway.networking.k8s.io
    $ oc delete crd --ignore-not-found {destinationrules,envoyfilters,gateways,proxyconfigs,serviceentries,sidecars,virtualservices,workloadentries,workloadgroups}.networking.istio.io {authorizationpolicies,peerauthentications,requestauthentications}.security.istio.io telemetries.telemetry.istio.io {trafficextensions,wasmplugins}.extensions.istio.io
@@ -398,7 +396,29 @@ Removing the Gateway API add-on permanently deletes the Gateway API and Istio re
    $ oc delete validatingadmissionpolicybinding,validatingadmissionpolicy safe-upgrades.gateway.networking.k8s.io --ignore-not-found
    ```
 
-6. Optionally, delete the `istio-ca-root-cert` ConfigMaps that istiod created in other namespaces. A new installation of the add-on updates them.
+5. Delete the Service Mesh operator and its permissions:
+   ```bash
+   $ oc delete deployment/servicemesh-operator3 service/servicemesh-operator3-metrics-service serviceaccount/servicemesh-operator3 role/servicemesh-operator3 rolebinding/servicemesh-operator3 -n openshift-gateway-api --ignore-not-found
+   $ oc delete clusterrolebinding/servicemesh-operator3 clusterrole/servicemesh-operator3 --ignore-not-found
+   ```
+
+6. Optionally, delete the `openshift-gateway-api` namespace. List the objects that remain in it. The list only shows their kinds and names:
+   ```bash
+   $ oc api-resources --verbs=list --namespaced -o name | xargs -n 1 oc get --show-kind --ignore-not-found -o name -n openshift-gateway-api
+   ```
+   Delete the namespace only if every object in the list was created by Kubernetes or by the add-on:
+   * The `kube-root-ca.crt`, `istio-ca-root-cert`, `istio-ca-crl`, `istio-gateway-status-leader`, `istio-ip-autoallocate`, `istio-leader` and `istio-namespace-controller-election` ConfigMaps.
+   * The `istio-ca-secret` and `serving-cert` Secrets.
+   * The `default` service account.
+   * The `istio-gateway-deployment-openshift-gateway-api`, `istio-gateway-status-leader-openshift-gateway-api` and `sail-operator-lock` leases.
+   * Events.
+
+   If the namespace contains any other object, keep the namespace, even if you can create the object again. A new installation of the add-on uses the namespace again, including the certificate authority of istiod in the `istio-ca-secret` Secret.
+   ```bash
+   $ oc delete namespace openshift-gateway-api
+   ```
+
+7. Optionally, delete the `istio-ca-root-cert` ConfigMaps that istiod created in other namespaces. A new installation of the add-on updates them.
    ```bash
    $ oc get configmaps -A --field-selector metadata.name=istio-ca-root-cert
    $ oc delete configmap istio-ca-root-cert -n <namespace>
