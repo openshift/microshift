@@ -1,6 +1,6 @@
 {
   "release": {
-    "base": "2.25.14"
+    "base": "2.25.15"
   },
   "images": {
     "ray-tls-generator-image": "registry.redhat.io/ubi9/ubi-minimal:latest",

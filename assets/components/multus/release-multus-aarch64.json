@@ -1,9 +1,9 @@
 {
   "release": {
-    "base": "4.22.0-0.nightly-arm64-2026-12-21-032819"
+    "base": "4.22.0-0.nightly-arm64-2026-12-24-015825"
   },
   "images": {
-    "multus-cni-microshift": "quay.io/openshift-release-dev/ocp-v4.0-art-dev@sha256:5a710afc23ed61b1767b6883f7db67985ed9131b687704ae1000f3538145a476",
-    "containernetworking-plugins-microshift": "quay.io/openshift-release-dev/ocp-v4.0-art-dev@sha256:0ceb788036213ef491f3d7c84cfd5bd05f113b02b4def6681407f56aec7790a0"
+    "multus-cni-microshift": "quay.io/openshift-release-dev/ocp-v4.0-art-dev@sha256:e4dd2d7a805798650bed8fce55bbea83b55e4a795beecd4082a94b2ff91d4718",
+    "containernetworking-plugins-microshift": "quay.io/openshift-release-dev/ocp-v4.0-art-dev@sha256:cccbc12c08010fb79030e590a04ea60aad9b0d3580cc812db94ec7dd5e221b55"
   }
 }
