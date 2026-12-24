@@ -20,6 +20,7 @@ scenario_create_vms() {
     # images. We need to do this step before running the RF suite so that suite
     # can assume it can reach all of the same ports as for any other test.
     configure_vm_firewall host1
+    configure_local_registry_sigstore host1
 }
 
 scenario_remove_vms() {

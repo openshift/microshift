@@ -47,6 +47,7 @@ ${TEST_IMAGE_REPO}          busybox:1.36
 
 ${CRIO_PULL_SECRET}         /etc/crio/openshift-pull-secret
 ${CRIO_REG_DROPIN}          /etc/containers/registries.conf.d/99-microshift-cp-test.conf
+${CP_SIGSTORE_KEY}          /etc/containers/microshift-test-sigstore.private
 
 ${CP_VALID}                 SEPARATOR=\n
 ...                         ---
@@ -214,8 +215,12 @@ Start Auth Registry
 Push Test Image
     [Documentation]    Copy the test image into a local registry using its credentials.
     [Arguments]    ${host}    ${user}    ${pass}
-    Command Should Work
-    ...    skopeo copy --dest-tls-verify=false --dest-creds ${user}:${pass} docker://${CP_TEST_IMAGE} docker://${host}/${TEST_IMAGE_REPO}
+    ${sigstore}=    Get Variable Value    \${IMAGE_SIGSTORE_ENABLED}    False
+    VAR    ${cmd}=    skopeo copy --dest-tls-verify=false --dest-creds ${user}:${pass}
+    IF    ${sigstore}
+        VAR    ${cmd}=    ${cmd} --sign-by-sigstore-private-key ${CP_SIGSTORE_KEY} --sign-passphrase-file /dev/null
+    END
+    Command Should Work    ${cmd} docker://${CP_TEST_IMAGE} docker://${host}/${TEST_IMAGE_REPO}
 
 Install Good Mock Provider And Restart
     [Documentation]    Install the valid-credentials mock provider and apply the config, restarting
