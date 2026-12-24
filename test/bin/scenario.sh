@@ -36,6 +36,9 @@ GREENBOOT_TIMEOUT=${GREENBOOT_TIMEOUT:-600}  # may be overridden in scenario fil
 # Container image signature verification should be disabled by default in the
 # main branch because not all the images are signed
 IMAGE_SIGSTORE_ENABLED=false # may be overridden in scenario file
+# Adapt the containers-common 6.0 configuration for the EL9-built CRI-O
+# during the bootc installation of CentOS Stream 10 VMs
+CRIO_CONFIG_COMPAT=false # may be overridden in scenario file
 VNC_CONSOLE=${VNC_CONSOLE:-false}  # may be overridden in global settings file
 TEST_RANDOMIZATION="all"  # may be overridden in scenario file
 TEST_EXCLUDES="none"  # may be overridden in scenario file
@@ -559,6 +562,7 @@ prepare_kickstart() {
             -e "s|REPLACE_MIRROR_PORT|${MIRROR_REGISTRY_PORT}|g" \
             -e "s|REPLACE_VM_BRIDGE_IP|${VM_BRIDGE_IP}|g" \
             -e "s|REPLACE_IMAGE_SIGSTORE_ENABLED|${IMAGE_SIGSTORE_ENABLED}|g" \
+            -e "s|REPLACE_CRIO_CONFIG_COMPAT|${CRIO_CONFIG_COMPAT}|g" \
             -e "s|REPLACE_GREENBOOT_TIMEOUT|${GREENBOOT_TIMEOUT}|g" \
             "${ifile}" > "${output_file}"
 
@@ -1021,6 +1025,16 @@ launch_vm() {
     for cfg_file in "${kickstart_idir}"/*.cfg ; do
         vm_initrd_inject+=" --initrd-inject ${cfg_file}"
     done
+
+    # Inject the CRI-O configuration compatibility tool into the installer
+    # environment when the scenario requests it. The tool is executed by the
+    # kickstart against the installed filesystem before the first boot and
+    # does not remain on the installed system.
+    if "${CRIO_CONFIG_COMPAT}" ; then
+        local -r compat_tool="${ROOTDIR}/_output/bin/crio-config-compat"
+        "${ROOTDIR}/scripts/fetch_tools.sh" crio-config-compat
+        vm_initrd_inject+=" --initrd-inject ${compat_tool}"
+    fi
 
     # Implement retries on VM creation that can time out when pulling
     # ostree commits or any other installation error
