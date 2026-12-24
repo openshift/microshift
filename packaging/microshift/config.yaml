@@ -30,7 +30,8 @@ apiServer:
         - certPath: ""
           keyPath: ""
           names: []
-    # SubjectAltNames added to API server certs
+    # Extra SANs added to API server certificates. An empty list discovers
+    # names from host interface addresses; explicit entries skip discovery.
     subjectAltNames: []
     tls:
         # CipherSuites lists the allowed cipher suites that the API server will

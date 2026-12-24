@@ -30,20 +30,18 @@ const (
 )
 
 func NewRunEtcdCommand() *cobra.Command {
-	cmd := &cobra.Command{
+	return &cobra.Command{
 		Use: "run",
 		RunE: func(cmd *cobra.Command, args []string) (err error) {
-			cfg, err := config.ActiveConfig()
+			cfg, err := config.ActiveConfigForEtcd()
 			if err != nil {
-				klog.Fatalf("Error in reading and validating MicroShift config: %v", err)
+				return err
 			}
 
 			e := NewEtcd(cfg)
 			return e.Run()
 		},
 	}
-
-	return cmd
 }
 
 type EtcdService struct {
@@ -53,7 +51,7 @@ type EtcdService struct {
 	defragCheckFreq         time.Duration
 }
 
-func NewEtcd(cfg *config.Config) *EtcdService {
+func NewEtcd(cfg *config.EtcdRuntimeConfig) *EtcdService {
 	s := &EtcdService{}
 	s.configure(cfg)
 	return s
@@ -61,10 +59,10 @@ func NewEtcd(cfg *config.Config) *EtcdService {
 
 func (s *EtcdService) Name() string { return "etcd" }
 
-func (s *EtcdService) configure(cfg *config.Config) {
-	s.minDefragBytes = cfg.Etcd.MinDefragBytes
-	s.maxFragmentedPercentage = cfg.Etcd.MaxFragmentedPercentage
-	s.defragCheckFreq = cfg.Etcd.DefragCheckFreq
+func (s *EtcdService) configure(cfg *config.EtcdRuntimeConfig) {
+	s.minDefragBytes = cfg.MinDefragBytes
+	s.maxFragmentedPercentage = cfg.MaxFragmentedPercentage
+	s.defragCheckFreq = cfg.DefragCheckFreq
 
 	certsDir := cryptomaterial.CertsDirectory(config.DataDir)
 
@@ -78,19 +76,19 @@ func (s *EtcdService) configure(cfg *config.Config) {
 	s.etcdCfg.ClusterState = "new"
 	s.etcdCfg.Logger = "zap"
 	s.etcdCfg.Dir = dataDir
-	s.etcdCfg.QuotaBackendBytes = cfg.Etcd.QuotaBackendBytes
-	s.etcdCfg.AdvertisePeerUrls = setURL([]string{cfg.Node.NodeIP}, "2380")
+	s.etcdCfg.QuotaBackendBytes = cfg.QuotaBackendBytes
+	s.etcdCfg.AdvertisePeerUrls = setURL([]string{cfg.NodeIP}, "2380")
 	s.etcdCfg.ListenPeerUrls = setURL([]string{"0.0.0.0"}, "2380")
-	s.etcdCfg.AdvertiseClientUrls = setURL([]string{cfg.Node.NodeIP}, "2379")
+	s.etcdCfg.AdvertiseClientUrls = setURL([]string{cfg.NodeIP}, "2379")
 	s.etcdCfg.ListenClientUrls = setURL([]string{"0.0.0.0"}, "2379")
-	s.etcdCfg.ListenMetricsUrls = setURL([]string{cfg.Node.NodeIP}, "2381")
+	s.etcdCfg.ListenMetricsUrls = setURL([]string{cfg.NodeIP}, "2381")
 
-	s.etcdCfg.Name = cfg.Node.HostnameOverride
-	s.etcdCfg.InitialCluster = fmt.Sprintf("%s=https://%s", cfg.Node.HostnameOverride, net.JoinHostPort(cfg.Node.NodeIP, "2380"))
+	s.etcdCfg.Name = cfg.NodeName
+	s.etcdCfg.InitialCluster = fmt.Sprintf("%s=https://%s", cfg.NodeName, net.JoinHostPort(cfg.NodeIP, "2380"))
 
-	s.etcdCfg.TlsMinVersion = getTLSMinVersion(cfg.ApiServer.TLS.MinVersion)
-	if cfg.ApiServer.TLS.MinVersion != string(configv1.VersionTLS13) {
-		s.etcdCfg.CipherSuites = cfg.ApiServer.TLS.CipherSuites
+	s.etcdCfg.TlsMinVersion = getTLSMinVersion(cfg.TLS.MinVersion)
+	if cfg.TLS.MinVersion != string(configv1.VersionTLS13) {
+		s.etcdCfg.CipherSuites = cfg.TLS.CipherSuites
 	}
 	s.etcdCfg.ClientTLSInfo.CertFile = cryptomaterial.PeerCertPath(etcdServingCertDir)
 	s.etcdCfg.ClientTLSInfo.KeyFile = cryptomaterial.PeerKeyPath(etcdServingCertDir)

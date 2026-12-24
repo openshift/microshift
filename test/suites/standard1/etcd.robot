@@ -61,13 +61,19 @@ Etcd Runs As Transient Systemd Scope Unit
     Should Contain    ${before}    microshift.service
 
 Etcd Scope Follows MicroShift Lifecycle
-    [Documentation]    Verify that etcd scope stops with MicroShift and restarts with it.
+    [Documentation]    Verify that etcd stops with MicroShift and advertises the configured node address after restart.
     [Tags]    restart    slow
     Stop MicroShift
     Wait Until Etcd Scope Is Inactive
     Start MicroShift
     Wait For MicroShift
     Systemctl Check Service SubState    ${ETCD_SYSTEMD_UNIT}    running
+    Command Should Work    ${ETCDCTL_CMD} endpoint health
+    ${config}=    Show Config    effective
+    VAR    ${ip}=    ${config.node.nodeIP}
+    ${peer}=    Evaluate    "[" + $ip + "]" if ":" in $ip else $ip
+    ${members}=    Command Should Work    ${ETCDCTL_CMD} member list
+    Should Contain    ${members}    https://${peer}:2380
     [Teardown]    Run Keywords    Start MicroShift    AND    Wait For MicroShift
 
 Set MemoryHigh Limit Unlimited

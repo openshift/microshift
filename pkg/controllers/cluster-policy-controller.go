@@ -55,7 +55,7 @@ func NewClusterPolicyController(cfg *config.Config) *ClusterPolicyController {
 
 func (s *ClusterPolicyController) Name() string { return "cluster-policy-controller" }
 func (s *ClusterPolicyController) Dependencies() []string {
-	return []string{"kube-apiserver"}
+	return []string{"kube-apiserver", "openshift-default-scc-manager"}
 }
 
 func (s *ClusterPolicyController) configure(cfg *config.Config) error {

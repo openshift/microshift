@@ -52,6 +52,24 @@ Explicit Mode Effective
     ${config}=    Show Config    effective
     Should Be Equal As Integers    256    ${config.etcd.memoryLimitMB}
 
+API Server SANs Use Explicit Names Or Discover Defaults
+    [Documentation]    Verify that effective config uses explicit SANs and falls back to discovery for an empty list.
+    VAR    @{explicit}=    api.show-config.example.test
+    Drop In MicroShift Config    apiServer: {subjectAltNames: [api.show-config.example.test]}    99-show-config-sans
+    ${config}=    Show Config    effective
+    Should Be Equal    ${config.apiServer.subjectAltNames}    ${explicit}
+
+    ${names}=    Command Should Work    /bin/hostname -A
+    ${discovered}=    Evaluate    sorted(set($names.split()))
+    ${config}=    Show Config    default
+    Should Be Equal    ${config.apiServer.subjectAltNames}    ${discovered}
+
+    Drop In MicroShift Config    apiServer: {subjectAltNames: []}    99-show-config-sans
+    ${config}=    Show Config    effective
+    Should Be Equal    ${config.apiServer.subjectAltNames}    ${discovered}
+
+    [Teardown]    Remove Drop In MicroShift Config    99-show-config-sans
+
 Mode Unknown
     [Documentation]    Test with explicit '--mode no-such-mode'
     ${output}    ${rc}=    Execute Command

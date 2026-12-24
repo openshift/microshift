@@ -9,7 +9,6 @@ import (
 	"math"
 	"net"
 	"net/url"
-	"os"
 	"os/exec"
 	"slices"
 	"strings"
@@ -88,7 +87,7 @@ func NewDefault() *Config {
 	if err := c.fillDefaults(); err != nil {
 		klog.Fatalf("Failed to initialize config: %v", err)
 	}
-	if err := c.updateComputedValues(); err != nil {
+	if err := c.updateComputedValues(getAllHostnames); err != nil {
 		klog.Fatalf("Failed to initialize config: %v", err)
 	}
 	return c
@@ -100,18 +99,9 @@ func NewDefault() *Config {
 // probing the environment, the values in the Config instance are not
 // changed.
 func (c *Config) fillDefaults() error {
-	// Look up any values that may generate an error
-	subjectAltNames, err := getAllHostnames()
-	if err != nil {
-		return fmt.Errorf("failed to get all hostnames: %v", err)
-	}
-	hostname, err := os.Hostname()
-	if err != nil {
-		return fmt.Errorf("failed to get hostname %v", err)
-	}
-	nodeIP, err := util.GetHostIP("")
-	if err != nil {
-		return fmt.Errorf("failed to get host IP: %v", err)
+	var node Node
+	if err := node.setIdentityDefaults(); err != nil {
+		return err
 	}
 
 	c.Debugging = Debugging{
@@ -119,9 +109,8 @@ func (c *Config) fillDefaults() error {
 	}
 	c.Certificates = certificateDefaults()
 	c.ApiServer = ApiServer{
-		SubjectAltNames: subjectAltNames,
-		URL:             "https://localhost:6443",
-		Port:            6443,
+		URL:  "https://localhost:6443",
+		Port: 6443,
 	}
 	c.ApiServer.AuditLog = AuditLog{
 		MaxFileAge:  0,
@@ -139,10 +128,7 @@ func (c *Config) fillDefaults() error {
 			Disabled: []string{},
 		},
 	}
-	c.Node = Node{
-		HostnameOverride: hostname,
-		NodeIP:           nodeIP,
-	}
+	c.Node = node
 
 	c.Network = Network{
 		ServiceNodePortRange: "30000-32767",
@@ -150,13 +136,7 @@ func (c *Config) fillDefaults() error {
 			Status: MultusDisabled,
 		},
 	}
-	c.Etcd = EtcdConfig{
-		MemoryLimitMB:           0,
-		QuotaBackendBytes:       8 * 1024 * 1024 * 1024,
-		MinDefragBytes:          100 * 1024 * 1024,
-		MaxFragmentedPercentage: 45,
-		DefragCheckFreq:         5 * time.Minute,
-	}
+	c.Etcd = defaultEtcdConfig()
 	c.Manifests = Manifests{
 		KustomizePaths: []string{
 			defaultManifestDirLib,
@@ -521,7 +501,15 @@ func (c *Config) incorporateUserSettings(u *Config) {
 // updateComputedValues examins the existing settings and converts any
 // inputs to more easily consumable units or fills in any defaults
 // computed based on the values of other settings.
-func (c *Config) updateComputedValues() error {
+func (c *Config) updateComputedValues(lookupHostnames func() ([]string, error)) error {
+	if len(c.ApiServer.SubjectAltNames) == 0 {
+		names, err := lookupHostnames()
+		if err != nil {
+			return fmt.Errorf("failed to get all hostnames: %w", err)
+		}
+		c.ApiServer.SubjectAltNames = names
+	}
+
 	if len(c.Network.ClusterNetwork) == 0 {
 		defaultClusterNetwork := "10.42.0.0/16"
 		ip := net.ParseIP(c.Node.NodeIP)
@@ -619,8 +607,8 @@ func (c *Config) validate() error {
 		}
 	}
 
-	if !isValidIPAddress(c.Node.NodeIP) {
-		return fmt.Errorf("error validating node.nodeIP (%q)", c.Node.NodeIP)
+	if err := validateNodeIP(c.Node.NodeIP); err != nil {
+		return err
 	}
 
 	if err := validateNetworkStack(c); err != nil {

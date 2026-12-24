@@ -69,7 +69,7 @@ func waitForOVNSocket(ctx context.Context) error {
 	}
 }
 
-func connectOVNNB(ctx context.Context) (client.Client, error) { //nolint:ireturn
+func connectOVNNB(ctx context.Context, reconnect bool) (client.Client, error) { //nolint:ireturn
 	if err := waitForOVNSocket(ctx); err != nil {
 		return nil, fmt.Errorf("failed to wait for OVN NB socket: %w", err)
 	}
@@ -79,11 +79,11 @@ func connectOVNNB(ctx context.Context) (client.Client, error) { //nolint:ireturn
 		return nil, fmt.Errorf("failed to build OVN NB database model: %w", err)
 	}
 
-	nbClient, err := client.NewOVSDBClient(
-		dbModel,
-		client.WithEndpoint(ovnNBEndpoint),
-		client.WithReconnect(connectTimeout, backoff.NewExponentialBackOff()),
-	)
+	options := []client.Option{client.WithEndpoint(ovnNBEndpoint)}
+	if reconnect {
+		options = append(options, client.WithReconnect(connectTimeout, backoff.NewExponentialBackOff()))
+	}
+	nbClient, err := client.NewOVSDBClient(dbModel, options...)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create OVN NB client: %w", err)
 	}

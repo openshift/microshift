@@ -134,11 +134,11 @@ func configure(ctx context.Context, cfg *config.Config) (args []string, applyFn 
 }
 
 func (s *KubeControllerManager) Run(ctx context.Context, ready chan<- struct{}, stopped chan<- struct{}) error {
+	defer close(stopped)
 	if s.configureErr != nil {
 		return fmt.Errorf("configuration failed: %w", s.configureErr)
 	}
 
-	defer close(stopped)
 	errorChannel := make(chan error, 1)
 
 	// run readiness check

@@ -67,12 +67,8 @@ No NFTables Bypass Rules After Disable
 
 No OVN Static Routes After Disable
     [Documentation]    OVN static routes with microshift-c2cc tag should be gone.
-    ${pod}=    Oc On Cluster    cluster-a
-    ...    oc get pod -n openshift-ovn-kubernetes -l app=ovnkube-master -o jsonpath='{.items[0].metadata.name}'
-    ${stdout}=    Oc On Cluster
-    ...    cluster-a
-    ...    oc exec -n openshift-ovn-kubernetes ${pod} -- ovn-nbctl find Logical_Router_Static_Route external_ids:k8s.ovn.org/owner-controller=microshift-c2cc
-    Should Not Contain    ${stdout}    microshift-c2cc
+    Wait Until Keyword Succeeds    ${CLEANUP_TIMEOUT}    ${CLEANUP_RETRY}
+    ...    OVN Static Routes Should Be Gone
 
 No Node SNAT Annotation After Disable
     [Documentation]    The SNAT-exclude annotation should be absent.
@@ -140,6 +136,15 @@ C2CC Controller Logged Cleanup
 
 
 *** Keywords ***
+OVN Static Routes Should Be Gone
+    [Documentation]    Check that the local OVN northbound database has no C2CC static routes.
+    ${pod}=    Oc On Cluster    cluster-a
+    ...    oc get pod -n openshift-ovn-kubernetes -l app=ovnkube-master -o jsonpath='{.items[0].metadata.name}'
+    ${stdout}=    Oc On Cluster
+    ...    cluster-a
+    ...    oc exec -n openshift-ovn-kubernetes ${pod} -- ovn-nbctl find Logical_Router_Static_Route external_ids:k8s.ovn.org/owner-controller=microshift-c2cc
+    Should Not Contain    ${stdout}    microshift-c2cc
+
 Setup
     [Documentation]    Register clusters, then disable C2CC on Cluster A and wait for restart.
     C2CC Suite Setup

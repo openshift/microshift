@@ -42,13 +42,12 @@ func (s *OpenShiftDefaultSCCManager) Dependencies() []string {
 
 func (s *OpenShiftDefaultSCCManager) Run(ctx context.Context, ready chan<- struct{}, stopped chan<- struct{}) error {
 	defer close(stopped)
-	defer close(ready)
-	// TO-DO add readiness check
 	if err := ApplyDefaultSCCs(ctx, s.cfg); err != nil {
 		klog.Errorf("%s unable to apply default SCCs: %v", s.Name(), err)
 		return err
 	}
 	klog.Infof("%s applied default SCCs", s.Name())
+	close(ready)
 	return ctx.Err()
 }
 

@@ -115,6 +115,17 @@ Audit Profile Default Logs Metadata Only
     ...    AND
     ...    Remove Drop In MicroShift Config    10-audit
 
+Unchanged Managed Workloads Are Not Rewritten On Restart
+    [Documentation]    A warm restart should read managed Deployments and DaemonSets without rewriting them.
+    Drop In MicroShift Config    ${PROFILE_DEFAULT}    10-audit
+    ${since}=    Command Should Work    date -u +%Y-%m-%dT%H:%M:%S.%6NZ
+    Restart MicroShift
+
+    Apps Agent Should Only Read Workload    ${since}    deployments    openshift-service-ca    service-ca
+    Apps Agent Should Only Read Workload    ${since}    daemonsets    openshift-dns    dns-default
+
+    [Teardown]    Remove Drop In MicroShift Config    10-audit
+
 Audit Profile WriteRequestBodies Logs Write Operations
     [Documentation]    WriteRequestBodies should log request bodies for write operations
     ...    (create, update, patch, delete) but not for read operations.
@@ -176,6 +187,20 @@ Audit Log Rotation Respects Max File Size And Count
 
 
 *** Keywords ***
+Apps Agent Should Only Read Workload
+    [Documentation]    Check the startup asset applier read this workload and made no write requests.
+    [Arguments]    ${since}    ${kind}    ${namespace}    ${name}
+    ${filter}=    Catenate
+    ...    select(.stage == "ResponseComplete" and .requestReceivedTimestamp >= $since)
+    ...    | select(.objectRef.resource == $kind and .objectRef.namespace == $namespace
+    ...    and .objectRef.name == $name and (.userAgent // "" | endswith("/apps-agent")))
+    ...    | .verb
+    ${command}=    Catenate
+    ...    jq -r --arg since '${since}' --arg kind '${kind}' --arg namespace '${namespace}'
+    ...    --arg name '${name}' '${filter}' ${AUDIT_LOG}
+    ${verbs}=    Command Should Work    ${command}
+    Should Match Regexp    ${verbs}    ^get(\\nget)*$
+
 Setup
     [Documentation]    Test suite setup
     Check Required Env Variables

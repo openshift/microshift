@@ -16,6 +16,11 @@ apiServer:
 ```
 All these parameters are included as common names (CN) and subject alternative names (SAN) in the external serving certificates for API server.
 
+When `apiServer.subjectAltNames` is omitted or empty, MicroShift discovers extra
+names by reverse-resolving host interface addresses. A nonempty list replaces
+those discovered names and skips the lookup. The built-in certificate names
+described above are unaffected.
+
 ## Kubeconfig files
 Upon starting, MicroShift generates a set of kubeconfig files under `/var/lib/microshift/resources/kubeadmin` for different network access types. From the example above we would have:
 ```bash

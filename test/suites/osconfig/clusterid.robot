@@ -82,6 +82,7 @@ Create New MicroShift Cluster
     Cleanup MicroShift    --all    --keep-images
     Enable MicroShift
     Start MicroShift
+    Oc Get    configmap    kube-public    microshift-version
     Setup Kubeconfig
     Wait For MicroShift Healthcheck Success
 

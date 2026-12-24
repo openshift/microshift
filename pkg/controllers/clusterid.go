@@ -51,7 +51,6 @@ func (s *ClusterID) Dependencies() []string {
 
 func (s *ClusterID) Run(ctx context.Context, ready chan<- struct{}, stopped chan<- struct{}) error {
 	defer close(stopped)
-	defer close(ready)
 
 	// Read the 'kube-system' namespace attributes
 	restConfig, err := clientcmd.BuildConfigFromFlags("", s.cfg.KubeConfigPath(config.KubeAdmin))
@@ -74,6 +73,7 @@ func (s *ClusterID) Run(ctx context.Context, ready chan<- struct{}, stopped chan
 	}
 	// Log the cluster ID
 	klog.Infof("MicroShift Cluster ID: %v", clusterID)
+	close(ready)
 
 	return ctx.Err()
 }

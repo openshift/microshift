@@ -122,12 +122,19 @@ func RetryGet(ctx context.Context, url, additionalCAPath string) int {
 				},
 			},
 		}
-		resp, err := c.Get(url)
+		req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
+		if err != nil {
+			return false, err
+		}
+		resp, err := c.Do(req) // #nosec G704 -- All callers construct localhost health probe URLs.
 		if err != nil {
 			lastErr = err
 			return false, nil
 		}
 		defer func() { _ = resp.Body.Close() }()
+		if err := ctx.Err(); err != nil {
+			return false, err
+		}
 		status = resp.StatusCode
 		return true, nil
 	})
