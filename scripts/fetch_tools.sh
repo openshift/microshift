@@ -351,6 +351,18 @@ gettool_tar-diff() {
     done
 }
 
+gettool_crio-config-compat() {
+    # Built from source in the repository; no release artifacts exist.
+    (
+        cd "${ROOT_DIR}/tools/crio-config-compat"
+        CGO_ENABLED=0 go build \
+            -mod=readonly \
+            -trimpath \
+            -ldflags="-s -w" \
+            -o "${DEST_DIR}/crio-config-compat" .
+    )
+}
+
 tool_getters=$(declare -F | awk '$3 ~ /^gettool_/ {print $3}' | sed 's/^gettool_//g')
 
 usage() {
