@@ -249,6 +249,20 @@ update_configmap_image() {
     yq -i ".data.\"${component_name}\" = \"${full_image_ref}\"" "${configmap_file}"
 }
 
+# Print an image reference pinned to a digest. Any digest and tag in the
+# reference are dropped first. A colon separates a tag only in the last path
+# component, so a registry port is kept.
+pin_image_digest() {
+    local image_ref="$1"
+    local digest="$2"
+    local name="${image_ref%%@*}"
+
+    if [[ "${name##*/}" == *:* ]]; then
+        name="${name%:*}"
+    fi
+    echo "${name}@${digest}"
+}
+
 write_cert_manager_images_for_arch() {
     local arch="$1"
     local arch_digest
@@ -266,10 +280,7 @@ write_cert_manager_images_for_arch() {
     local operatorImageFull
     operatorImageFull=$(yq '.properties[] | select(.type == "olm.csv.metadata").value.annotations.containerImage' "${OPERATOR_CERT_MANAGER_INDEX}")
     arch_digest=$(oc -a "${PULL_SECRET_FILE}" image info -o json --filter-by-os "linux/${arch}" "${operatorImageFull}" | jq -r '.digest')
-    operatorImageFull="${operatorImageFull%@*}@${arch_digest}"
-
-    local operatorImage="${operatorImageFull%:*}"
-    local operatorTag="${operatorImageFull#*:}"
+    operatorImageFull=$(pin_image_digest "${operatorImageFull}" "${arch_digest}")
 
     yq -i -o json ".images += {\"cert-manager-operator\": \"${operatorImageFull}\"}" "${cert_manager_release_json}"
 
@@ -281,7 +292,7 @@ write_cert_manager_images_for_arch() {
         local image
         image=$(yq ".relatedImages.${index}.image" "${OPERATOR_CERT_MANAGER_INDEX}" )
         arch_digest=$(oc -a "${PULL_SECRET_FILE}" image info -o json --filter-by-os "linux/${arch}" "${image}" | jq -r '.digest')
-        image="${image%@*}@${arch_digest}"
+        image=$(pin_image_digest "${image}" "${arch_digest}")
 
         local component
         component=$(yq ".relatedImages.${index}.name" "${OPERATOR_CERT_MANAGER_INDEX}")
