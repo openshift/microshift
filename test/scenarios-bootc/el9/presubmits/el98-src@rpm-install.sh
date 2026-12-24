@@ -27,6 +27,11 @@ scenario_create_vms() {
     # Register the host with subscription manager so we can install
     # dependencies.
     subscription_manager_register host1
+
+    # Set up PCP to collect guest metrics as the image-based scenarios do.
+    # The release is passed to be pinned before installing the packages
+    # because this scenario only pins it later, in scenario_run_tests.
+    configure_vm_pcp host1 "9.8"
 }
 
 scenario_remove_vms() {
