@@ -2,13 +2,13 @@
 images:
   - name: quay.io/operator-framework/olm
     newName: quay.io/openshift-release-dev/ocp-v4.0-art-dev
-    digest: sha256:8ba8071a4965e88207124ec4ced181731d30e495ba8f98d2213899731a6e6230
+    digest: sha256:bc86422e788342b12cd3a5061f3e8ccdb4eec85af03b5916b6cfb352a18b24ba
   - name: quay.io/operator-framework/configmap-operator-registry
     newName: quay.io/openshift-release-dev/ocp-v4.0-art-dev
-    digest: sha256:c7b005edd3750e001685784a7095786c9d4cbfbce2ed3234f57fab9a5ded7f33
+    digest: sha256:39ab1c3aca5053497a4d803fda17352a5a42b538d3405bfc29b9e109cd008491
   - name: quay.io/openshift/origin-kube-rbac-proxy
     newName: quay.io/openshift-release-dev/ocp-v4.0-art-dev
-    digest: sha256:fabc48356a61b3699f1b45d88604b73f03366b950766abeef252aaa8de558f6a
+    digest: sha256:a497448cef6bb33b82ee7f7bbdd3ab763b78eb29084638510e81df93b7429729
 
 patches:
   - patch: |-
@@ -16,12 +16,12 @@ patches:
        path: /spec/template/spec/containers/0/env/-
        value:
          name: OPERATOR_REGISTRY_IMAGE
-         value: quay.io/openshift-release-dev/ocp-v4.0-art-dev@sha256:c7b005edd3750e001685784a7095786c9d4cbfbce2ed3234f57fab9a5ded7f33
+         value: quay.io/openshift-release-dev/ocp-v4.0-art-dev@sha256:39ab1c3aca5053497a4d803fda17352a5a42b538d3405bfc29b9e109cd008491
      - op: add
        path: /spec/template/spec/containers/0/env/-
        value:
          name: OLM_IMAGE
-         value: quay.io/openshift-release-dev/ocp-v4.0-art-dev@sha256:8ba8071a4965e88207124ec4ced181731d30e495ba8f98d2213899731a6e6230
+         value: quay.io/openshift-release-dev/ocp-v4.0-art-dev@sha256:bc86422e788342b12cd3a5061f3e8ccdb4eec85af03b5916b6cfb352a18b24ba
     target:
       kind: Deployment
       labelSelector: app=catalog-operator
