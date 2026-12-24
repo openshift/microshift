@@ -1033,7 +1033,10 @@ launch_vm() {
     if "${CRIO_CONFIG_COMPAT}" ; then
         local -r compat_tool="${ROOTDIR}/_output/bin/crio-config-compat"
         "${ROOTDIR}/scripts/fetch_tools.sh" crio-config-compat
-        vm_initrd_inject+=" --initrd-inject ${compat_tool}"
+        # Anaconda only copies *.cfg and *.ks from the initrd before pivoting.
+        local -r compat_payload="${kickstart_idir}/crio-config-compat.cfg"
+        cp "${compat_tool}" "${compat_payload}"
+        vm_initrd_inject+=" --initrd-inject ${compat_payload}"
     fi
 
     # Implement retries on VM creation that can time out when pulling

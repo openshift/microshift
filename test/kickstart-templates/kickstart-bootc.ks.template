@@ -11,8 +11,8 @@ if REPLACE_CRIO_CONFIG_COMPAT ; then
     # the standard kickstart processing keeps working with the packaged
     # configuration, and before the first boot, so that CRI-O initializes
     # the storage with the merged settings.
-    chmod +x /crio-config-compat
-    /crio-config-compat --root /mnt/sysroot
+    chmod +x /crio-config-compat.cfg &&
+        /crio-config-compat.cfg --root /mnt/sysroot
 fi
 %end
 
