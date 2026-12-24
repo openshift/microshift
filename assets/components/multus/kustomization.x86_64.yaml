@@ -5,4 +5,4 @@ images:
     digest: sha256:b691460eb86098745f2bb1c7de0cbbacf13c531c3b891a5524cf685609d0aa57
   - name: containernetworking-plugins-microshift
     newName: quay.io/openshift-release-dev/ocp-v4.0-art-dev
-    digest: sha256:f58c04260edee32b365162c1a6769c1f653f23995c26bb409d93bc6a60d5eec2
+    digest: sha256:8aa2161343f93f446078f5afceb520a97f1905b22b0ae4def8097978781d00f3
