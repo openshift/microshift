@@ -321,6 +321,42 @@ sos_report_for_vm_offline() {
         "--filename" "*.log"
 }
 
+# Install and start PCP on a VM whose image does not include it, using the
+# same package and services as the image blueprints, so that
+# collect_pcp_reports finds guest archives. The VM must be registered so the
+# RHEL repositories are available. Failures are only logged, as in the PCP
+# collection, because the metrics are diagnostic data.
+#
+# Arguments:
+#   vmname         -- VM name (e.g. "host1")
+#   [rhel_version] -- RHEL release to pin before installing the packages
+#                     (e.g. "9.8"), for callers that have not pinned it yet.
+#                     The release is not pinned when SKIP_PCP is true.
+configure_vm_pcp() {
+    local -r vmname="$1"
+    local -r rhel_version="${2:-}"
+
+    if "${SKIP_PCP}"; then
+        echo "Skipping PCP setup on ${vmname}"
+        return 0
+    fi
+
+    echo "Setting up PCP on ${vmname}"
+    if [ -n "${rhel_version}" ]; then
+        if ! run_command_on_vm "${vmname}" "sudo subscription-manager release --set ${rhel_version}" ; then
+            echo "WARNING: Failed to pin release ${rhel_version} on ${vmname}, skipping PCP setup"
+            return 0
+        fi
+    fi
+    if ! run_command_on_vm "${vmname}" "sudo dnf install -y pcp-zeroconf" ; then
+        echo "WARNING: Failed to install the PCP packages on ${vmname}, skipping PCP setup"
+        return 0
+    fi
+    if ! run_command_on_vm "${vmname}" "sudo systemctl enable --now pmcd pmlogger" ; then
+        echo "WARNING: Failed to enable and start the PCP services on ${vmname}"
+    fi
+}
+
 collect_pcp_reports_for_vm() {
     local -r vmdir="${1}"
     local -r vmname="${2}"
@@ -1390,7 +1426,7 @@ configure_fast_datapath_repo() {
 }
 
 # Configure a bare RHEL VM for RPM-based MicroShift testing.
-# Sets up firewall, RHSM, RPM repos, installs MicroShift from source-built
+# Sets up firewall, RHSM, PCP, RPM repos, installs MicroShift from source-built
 # RPMs, and waits for all pods to be ready.
 #
 # Arguments:
@@ -1421,6 +1457,7 @@ configure_rpm_scenario() {
     configure_vm_firewall "${vmname}"
     subscription_manager_register "${vmname}"
     run_command_on_vm "${vmname}" "sudo subscription-manager release --set ${rhel_version}"
+    configure_vm_pcp "${vmname}"
 
     configure_rhocp_repo "${RHOCP_MINOR_Y}"       "${MAJOR_VERSION}" "${MINOR_VERSION}"
     configure_rhocp_repo "${RHOCP_MINOR_Y_BETA}"  "${MAJOR_VERSION}" "${MINOR_VERSION}"

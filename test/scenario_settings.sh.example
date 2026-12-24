@@ -13,8 +13,9 @@ SSH_PUBLIC_KEY=${SSH_PUBLIC_KEY:-${HOME}/.ssh/id_rsa.pub}
 # local environment where sos can be run manually when necessary.
 #SKIP_SOS=true
 
-# Disable PCP metrics collection. This can speed up teardown in a
-# local environment where PCP can be run manually when necessary.
+# Disable PCP setup on RPM-based VMs and PCP metrics collection. This can
+# speed up setup and teardown in a local environment where PCP can be run
+# manually when necessary.
 #SKIP_PCP=true
 
 # Whether to add a VNC graphics console to hosts. This is useful in
