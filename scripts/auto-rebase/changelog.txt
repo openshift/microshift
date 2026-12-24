@@ -1,3 +1,3 @@
-- kubernetes image-arm64 8c0071bac9b531608d47763db729713b9bd3699f to e19b06edc0f428a5a4fb6175090d677749e9a646
-  - d4abfbccb 2026-12-18T11:46:01-08:00 UPSTREAM: <carry>: Correct image tags for 5.1
+- oc image-arm64 b5563691810011b9b21bdc34c55191d9a18d3c5f to 81244cca89714e8091488728e70b96ce08d1f6e3
+  - ad879839 2026-12-18T16:32:56+05:30 bumped golang.org/x/net to v0.62.0
 
