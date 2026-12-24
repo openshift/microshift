@@ -5,14 +5,16 @@
 
 %post --nochroot --log=/dev/console --erroronfail
 if REPLACE_CRIO_CONFIG_COMPAT ; then
+    set -e
     # Adapt the containers-common 6.0 configuration for the EL9-built CRI-O.
-    # The tool is injected into the installer initrd and runs against the
-    # installed filesystem before the chrooted configuration below, so that
-    # the standard kickstart processing keeps working with the packaged
-    # configuration, and before the first boot, so that CRI-O initializes
-    # the storage with the merged settings.
-    chmod +x /crio-config-compat.cfg &&
-        /crio-config-compat.cfg --root /mnt/sysroot
+    # Download into the installer filesystem, not the deployed image.
+    compat_tool=$(mktemp /tmp/crio-config-compat.XXXXXXXX)
+    trap 'rm -f "${compat_tool}"' EXIT
+    curl --fail --silent --show-error --retry 3 --connect-timeout 10 --max-time 60 \
+        --output "${compat_tool}" 'REPLACE_CRIO_COMPAT_URL'
+    printf '%s  %s\n' 'REPLACE_CRIO_COMPAT_SHA256' "${compat_tool}" | sha256sum --check
+    chmod +x "${compat_tool}"
+    "${compat_tool}" --root /mnt/sysroot
 fi
 %end
 

@@ -538,6 +538,16 @@ prepare_kickstart() {
     fi
 
     mkdir -p "${output_dir}"
+    local compat_url="" compat_sha256=""
+    if "${CRIO_CONFIG_COMPAT}" ; then
+        "${ROOTDIR}/scripts/fetch_tools.sh" crio-config-compat
+        local -r compat_payload="${output_dir}/crio-config-compat"
+        install -m 0644 "${ROOTDIR}/_output/bin/crio-config-compat" "${compat_payload}"
+        compat_sha256=$(sha256sum "${compat_payload}")
+        compat_sha256="${compat_sha256%% *}"
+        compat_url="${WEB_SERVER_URL}/scenario-info/${SCENARIO}/vms/${vmname}/crio-config-compat"
+    fi
+
     for ifile in "${KICKSTART_TEMPLATE_DIR}/${template}" "${KICKSTART_TEMPLATE_DIR}"/includes/*.cfg ; do
         local output_file
         if [[ ${ifile} == *.cfg ]] ; then
@@ -563,6 +573,8 @@ prepare_kickstart() {
             -e "s|REPLACE_VM_BRIDGE_IP|${VM_BRIDGE_IP}|g" \
             -e "s|REPLACE_IMAGE_SIGSTORE_ENABLED|${IMAGE_SIGSTORE_ENABLED}|g" \
             -e "s|REPLACE_CRIO_CONFIG_COMPAT|${CRIO_CONFIG_COMPAT}|g" \
+            -e "s|REPLACE_CRIO_COMPAT_URL|${compat_url}|g" \
+            -e "s|REPLACE_CRIO_COMPAT_SHA256|${compat_sha256}|g" \
             -e "s|REPLACE_GREENBOOT_TIMEOUT|${GREENBOOT_TIMEOUT}|g" \
             "${ifile}" > "${output_file}"
 
@@ -1025,19 +1037,6 @@ launch_vm() {
     for cfg_file in "${kickstart_idir}"/*.cfg ; do
         vm_initrd_inject+=" --initrd-inject ${cfg_file}"
     done
-
-    # Inject the CRI-O configuration compatibility tool into the installer
-    # environment when the scenario requests it. The tool is executed by the
-    # kickstart against the installed filesystem before the first boot and
-    # does not remain on the installed system.
-    if "${CRIO_CONFIG_COMPAT}" ; then
-        local -r compat_tool="${ROOTDIR}/_output/bin/crio-config-compat"
-        "${ROOTDIR}/scripts/fetch_tools.sh" crio-config-compat
-        # Anaconda only copies *.cfg and *.ks from the initrd before pivoting.
-        local -r compat_payload="${kickstart_idir}/crio-config-compat.cfg"
-        cp "${compat_tool}" "${compat_payload}"
-        vm_initrd_inject+=" --initrd-inject ${compat_payload}"
-    fi
 
     # Implement retries on VM creation that can time out when pulling
     # ostree commits or any other installation error
