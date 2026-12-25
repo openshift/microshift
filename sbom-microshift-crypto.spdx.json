@@ -3100,22 +3100,6 @@
       "filesAnalyzed": false
     },
     {
-      "SPDXID": "SPDXRef-Package-certificate-94-94-algorithmPrimitive-other-api-x509.NewCertPool-cryptoFunction-other-findingType-certificate-handling-library-crypto-x509-materialSource-generated-operation-other",
-      "name": "certificate:94:94:algorithmPrimitive=other:api=x509.NewCertPool:cryptoFunction=other:findingType=certificate_handling:library=crypto/x509:materialSource=generated:operation=other",
-      "comment": "{\"assetType\":\"certificate\",\"certificateProperties\":{}}",
-      "description": "Converted CBOM component from CycloneDX to SPDX",
-      "downloadLocation": "NOASSERTION",
-      "filesAnalyzed": false
-    },
-    {
-      "SPDXID": "SPDXRef-Package-certificate-94-94-algorithmPrimitive-other-api-x509.NewCertPool-cryptoFunction-other-findingType-certificate-handling-library-crypto-x509-materialSource-generated-operation-other",
-      "name": "certificate:94:94:algorithmPrimitive=other:api=x509.NewCertPool:cryptoFunction=other:findingType=certificate_handling:library=crypto/x509:materialSource=generated:operation=other",
-      "comment": "{\"assetType\":\"certificate\",\"certificateProperties\":{}}",
-      "description": "Converted CBOM component from CycloneDX to SPDX",
-      "downloadLocation": "NOASSERTION",
-      "filesAnalyzed": false
-    },
-    {
       "SPDXID": "SPDXRef-Package-certificate-950-953--X.509-algorithmPrimitive-other-api-crypto.SignCertificate-certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--library-openshift-library-go",
       "name": "certificate:950:953::X.509:algorithmPrimitive=other:api=crypto.SignCertificate:certificateSignatureAlgorithm=SHA256WithRSA:certificateState=[active]:library=openshift/library-go",
       "comment": "{\"assetType\":\"certificate\",\"certificateProperties\":{\"certificateFormat\":\"X.509\"}}",
@@ -3182,6 +3166,22 @@
     {
       "SPDXID": "SPDXRef-Package-certificate-972-972-algorithmPrimitive-other-api-tls.LoadX509KeyPair-cryptoFunction-other-findingType-certificate-handling-library-crypto-tls-materialSource-loaded-operation-other",
       "name": "certificate:972:972:algorithmPrimitive=other:api=tls.LoadX509KeyPair:cryptoFunction=other:findingType=certificate_handling:library=crypto/tls:materialSource=loaded:operation=other",
+      "comment": "{\"assetType\":\"certificate\",\"certificateProperties\":{}}",
+      "description": "Converted CBOM component from CycloneDX to SPDX",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false
+    },
+    {
+      "SPDXID": "SPDXRef-Package-certificate-97-97-algorithmPrimitive-other-api-x509.NewCertPool-cryptoFunction-other-findingType-certificate-handling-library-crypto-x509-materialSource-generated-operation-other",
+      "name": "certificate:97:97:algorithmPrimitive=other:api=x509.NewCertPool:cryptoFunction=other:findingType=certificate_handling:library=crypto/x509:materialSource=generated:operation=other",
+      "comment": "{\"assetType\":\"certificate\",\"certificateProperties\":{}}",
+      "description": "Converted CBOM component from CycloneDX to SPDX",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false
+    },
+    {
+      "SPDXID": "SPDXRef-Package-certificate-97-97-algorithmPrimitive-other-api-x509.NewCertPool-cryptoFunction-other-findingType-certificate-handling-library-crypto-x509-materialSource-generated-operation-other",
+      "name": "certificate:97:97:algorithmPrimitive=other:api=x509.NewCertPool:cryptoFunction=other:findingType=certificate_handling:library=crypto/x509:materialSource=generated:operation=other",
       "comment": "{\"assetType\":\"certificate\",\"certificateProperties\":{}}",
       "description": "Converted CBOM component from CycloneDX to SPDX",
       "downloadLocation": "NOASSERTION",
@@ -5342,16 +5342,6 @@
     },
     {
       "spdxElementId": "SPDXRef-Package-RootPackage",
-      "relatedSpdxElement": "SPDXRef-Package-certificate-94-94-algorithmPrimitive-other-api-x509.NewCertPool-cryptoFunction-other-findingType-certificate-handling-library-crypto-x509-materialSource-generated-operation-other",
-      "relationshipType": "CONTAINS"
-    },
-    {
-      "spdxElementId": "SPDXRef-Package-RootPackage",
-      "relatedSpdxElement": "SPDXRef-Package-certificate-94-94-algorithmPrimitive-other-api-x509.NewCertPool-cryptoFunction-other-findingType-certificate-handling-library-crypto-x509-materialSource-generated-operation-other",
-      "relationshipType": "CONTAINS"
-    },
-    {
-      "spdxElementId": "SPDXRef-Package-RootPackage",
       "relatedSpdxElement": "SPDXRef-Package-certificate-950-953--X.509-algorithmPrimitive-other-api-crypto.SignCertificate-certificateSignatureAlgorithm-SHA256WithRSA-certificateState--active--library-openshift-library-go",
       "relationshipType": "CONTAINS"
     },
@@ -5393,6 +5383,16 @@
     {
       "spdxElementId": "SPDXRef-Package-RootPackage",
       "relatedSpdxElement": "SPDXRef-Package-certificate-972-972-algorithmPrimitive-other-api-tls.LoadX509KeyPair-cryptoFunction-other-findingType-certificate-handling-library-crypto-tls-materialSource-loaded-operation-other",
+      "relationshipType": "CONTAINS"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-RootPackage",
+      "relatedSpdxElement": "SPDXRef-Package-certificate-97-97-algorithmPrimitive-other-api-x509.NewCertPool-cryptoFunction-other-findingType-certificate-handling-library-crypto-x509-materialSource-generated-operation-other",
+      "relationshipType": "CONTAINS"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-RootPackage",
+      "relatedSpdxElement": "SPDXRef-Package-certificate-97-97-algorithmPrimitive-other-api-x509.NewCertPool-cryptoFunction-other-findingType-certificate-handling-library-crypto-x509-materialSource-generated-operation-other",
       "relationshipType": "CONTAINS"
     },
     {
