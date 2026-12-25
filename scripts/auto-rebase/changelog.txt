@@ -1,0 +1,64 @@
+- api embedded-component 4e7beddeee61a0d4e82a6addb576dfbba95b1575 to 40a487067b991b4374b3a4bd065b7eee23c29945
+  - e38e0351 2026-12-11T15:33:08+01:00 NE-2926: enable IngressControllerResourceConfiguration in TechPreviewNoUpgrade
+
+- cluster-ingress-operator embedded-component 3c6f15e6de60757660e256077805920c51fd0a89 to f1c253a8c26d112c12300e2d76eacab625269ebd
+  - 24b73dfe 2026-12-19T10:26:43-05:00 Clarify conformance script feature sources
+  - f18b08ea 2026-12-19T10:21:34-05:00 Fail conformance on unclassified features
+  - 77754ff6 2026-12-17T19:32:11+05:30 OCPBUGS-147783: Address review on canary NetworkPolicy
+  - 2177088e 2026-12-10T08:47:57+05:30 Relax canary NetworkPolicy for non-OVN CNIs Remove the spec.ingress[].from clause so hostNetwork router canary checks work on CNIs without the OpenShift host-network policy-group convention. Allow traffic from any source to canary pods on TCP 8888 and 8443. This commit resolves OCPBUGS-147783. https://redhat.atlassian.net/browse/OCPBUGS-147783 Follow-up to commit 80cc5ec471c89507f41bb2df677716e41995ca8e. * pkg/manifests/assets/canary/networkpolicy-allow.yaml: Omit spec.ingress[].from; document the non-OVN CNI compatibility rationale. * pkg/operator/controller/canary/networkpolicy_test.go (Test_desiredCanaryNetworkPolicy): Check spec.ingress[].from is absent.
+
+- cluster-kube-apiserver-operator embedded-component b963b3d37b7563c066ecc223ad6345fb56e60ca4 to 315b80916bf19708a5a2967c2857ce033b2e0499
+  - 0892e77 2026-12-21T15:07:44-05:00 manifests: run pki-controller-manager sidecar when ClusterWideCertRotation is enabled
+  - 328c893 2026-12-21T15:07:44-05:00 pkg/pkicontrollermanager: add leaf-certificate-controller
+  - 3ec20d3 2026-12-21T15:07:44-05:00 pkg/pkicontrollermanager: add ca-bundle-controller
+  - 8baa0d8 2026-12-21T15:07:44-05:00 pkg/pkicontrollermanager: add signing-certificate-controller
+  - 71c89c1 2026-12-21T15:07:44-05:00 pkg/pkicontrollermanager: add leaf-certificate-definition-controller
+  - df9d53c 2026-12-21T15:07:44-05:00 pkg/pkicontrollermanager: add ca-bundle-definition-controller
+  - 822e941 2026-12-21T15:07:44-05:00 pkg/pkicontrollermanager: add signing-certificate-definition-controller
+  - f5a9544 2026-12-21T15:07:44-05:00 pkg/pkicontrollermanager/ordinal: add ordinal parsing and lookup
+  - fac2577 2026-12-21T15:07:44-05:00 pkg/pkicontrollermanager/certificates: add certificate parsing and issuer verification
+  - 275b9c7 2026-12-21T15:07:36-05:00 pkg/pkicontrollermanager/informers: add coalescing single-object Kubernetes informer factory
+  - 8884e1c 2026-12-21T15:07:36-05:00 pkg/pkicontrollermanager/index: add PKI informer indexers
+  - a21d22c 2026-12-21T15:07:36-05:00 pkg/cmd/pkicontrollermanager: add pki-controller-manager subcommand and starter
+  - b3bd39f 2026-12-21T15:07:36-05:00 deps: bump openshift/api and openshift/client-go for pki.openshift.io
+  - 624c765 2026-12-21T15:07:36-05:00 pkg/test/snapshotjournal: add in-process snapshot-and-journal test harness
+
+- cluster-network-operator embedded-component fc75767f68033c3a6b3bd4afd8ea11b2b0bb93d4 to 411ccdb1c5c1dcb3743d53e26d37548bcb817b7b
+  - 9e7d2f2 2026-12-08T16:22:19+05:30 mtu-prober: Fix deadlock when Job template changes
+
+- machine-config-operator embedded-component 7ece68f59c03856fec433e5d0c6c7cd6860c4fed to 8dbf77f501c8cff75c94170c84266d956c8f5ec0
+  - 56a9c670 2026-12-22T12:57:31-05:00 OCPBUGS-161427: Adjust tests for the IRI credentials revert
+  - f75e9636 2026-12-22T12:57:21-05:00 OCPBUGS-161427: Revert PR #6067
+  - 74243932 2026-12-22T12:57:11-05:00 OCPBUGS-161427: Revert PR #6668
+  - 40d07d09 2026-12-22T12:57:00-05:00 OCPBUGS-161427: Revert PR #6792
+  - 2bafb706 2026-12-21T10:59:13-05:00 Restore unit-test timing fixes reverted by mistake in #6792
+  - 187f6a22 2026-12-21T14:20:44Z OCPBUGS-161044: use exec command to get alerts
+  - 84781216 2026-12-21T09:16:12-05:00 tests: add e2e for automated regression detection for supportex-32172
+  - d53581d0 2026-12-19T12:35:01-05:00 Merge upstream/main; adapt IRI hostname test to new generateIRICert signature
+  - 7b37a120 2026-12-18T12:53:16+01:00 Applied review suggestions
+  - d1d5498f 2026-12-16T16:40:52+01:00 OCPBUGS-145824: Allow RHEL 9 fresh MCP in a 10 cluster
+  - 804d1104 2026-12-16T15:40:27Z OCPBUGS-158881: fix deferred delete CAPI templates in bootimages tests
+  - ef873ef5 2026-12-15T12:57:28Z OCPBUGS-156564: isDisconnectedCluster e2e tests function should take proxy into account
+  - dd950aeb 2026-12-14T10:53:39+01:00 Applied review suggestions
+  - 3ed7c72c 2026-12-07T13:07:40-05:00 certrotation: honor cluster PKI config for IRI serving certificate
+  - 04c0fb78 2026-12-06T21:09:25-05:00 use PKI registry certificate names
+  - 7bbd41c6 2026-12-06T20:41:01-05:00 certrotation: adapt to library-go PKI API rename
+  - 7c6e5959 2026-12-05T10:57:26-05:00 vendor: bump library-go
+  - 998bf18e 2026-12-01T09:24:41+01:00 Applied linter
+  - 56c45c8e 2026-11-30T11:25:43+01:00 DRAFT: MCO-3618 test plan
+
+- service-ca-operator embedded-component 6e75572b6e6c5e3cafee060e4e4ecb93362291a2 to c11508b1b2c5729c3d9ee8d1dd1f40b070ff4121
+  - d12e223 2026-12-22T11:29:20+05:30 OCPBUGS-86819: report Progressing=True while the service-ca operator is being updated
+
+- service-ca-operator image-amd64 6e75572b6e6c5e3cafee060e4e4ecb93362291a2 to c11508b1b2c5729c3d9ee8d1dd1f40b070ff4121
+  - d12e223 2026-12-22T11:29:20+05:30 OCPBUGS-86819: report Progressing=True while the service-ca operator is being updated
+
+- ovn-kubernetes image-arm64 302bfd1610f40fef35060cc608ac725b27fab9c4 to 65d68eb5b21330ab010283ccaa57e7e3625688a0
+  - aadaf09d 2026-12-22T16:17:57+02:00 ote: check cluster version for EVPN support
+  - bcdd322f 2026-12-21T19:12:04+02:00 ote: hard-code EVPN FG name
+  - fce45c6e 2026-12-21T19:10:34+02:00 ote: run MACSecurity tests when feature is enabled
+  - 7c87dc61 2026-12-21T18:55:38+02:00 ote: extedn ocp-infra-provider to have cluster-version
+
+- service-ca-operator image-arm64 6e75572b6e6c5e3cafee060e4e4ecb93362291a2 to c11508b1b2c5729c3d9ee8d1dd1f40b070ff4121
+  - d12e223 2026-12-22T11:29:20+05:30 OCPBUGS-86819: report Progressing=True while the service-ca operator is being updated
+
