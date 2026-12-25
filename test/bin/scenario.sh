@@ -36,6 +36,9 @@ GREENBOOT_TIMEOUT=${GREENBOOT_TIMEOUT:-600}  # may be overridden in scenario fil
 # Container image signature verification should be disabled by default in the
 # main branch because not all the images are signed
 IMAGE_SIGSTORE_ENABLED=false # may be overridden in scenario file
+# Adapt the containers-common 6.0 configuration for the EL9-built CRI-O
+# during the bootc installation of CentOS Stream 10 VMs
+CRIO_CONFIG_COMPAT=false # may be overridden in scenario file
 VNC_CONSOLE=${VNC_CONSOLE:-false}  # may be overridden in global settings file
 TEST_RANDOMIZATION="all"  # may be overridden in scenario file
 TEST_EXCLUDES="none"  # may be overridden in scenario file
@@ -562,6 +565,16 @@ prepare_kickstart() {
     fi
 
     mkdir -p "${output_dir}"
+    local compat_url="" compat_sha256=""
+    if "${CRIO_CONFIG_COMPAT}" ; then
+        "${ROOTDIR}/scripts/fetch_tools.sh" crio-config-compat
+        local -r compat_payload="${output_dir}/crio-config-compat"
+        install -m 0644 "${ROOTDIR}/_output/bin/crio-config-compat" "${compat_payload}"
+        compat_sha256=$(sha256sum "${compat_payload}")
+        compat_sha256="${compat_sha256%% *}"
+        compat_url="${WEB_SERVER_URL}/scenario-info/${SCENARIO}/vms/${vmname}/crio-config-compat"
+    fi
+
     for ifile in "${KICKSTART_TEMPLATE_DIR}/${template}" "${KICKSTART_TEMPLATE_DIR}"/includes/*.cfg ; do
         local output_file
         if [[ ${ifile} == *.cfg ]] ; then
@@ -586,6 +599,9 @@ prepare_kickstart() {
             -e "s|REPLACE_MIRROR_PORT|${MIRROR_REGISTRY_PORT}|g" \
             -e "s|REPLACE_VM_BRIDGE_IP|${VM_BRIDGE_IP}|g" \
             -e "s|REPLACE_IMAGE_SIGSTORE_ENABLED|${IMAGE_SIGSTORE_ENABLED}|g" \
+            -e "s|REPLACE_CRIO_CONFIG_COMPAT|${CRIO_CONFIG_COMPAT}|g" \
+            -e "s|REPLACE_CRIO_COMPAT_URL|${compat_url}|g" \
+            -e "s|REPLACE_CRIO_COMPAT_SHA256|${compat_sha256}|g" \
             -e "s|REPLACE_GREENBOOT_TIMEOUT|${GREENBOOT_TIMEOUT}|g" \
             "${ifile}" > "${output_file}"
 
