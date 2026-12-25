@@ -1,5 +1,6 @@
 spec:
   replicas: 1
+  revisionHistoryLimit: 10
   selector:
     matchLabels:
       app.kubernetes.io/created-by: servicemeshoperator3
@@ -9,12 +10,74 @@ spec:
   template:
     metadata:
       annotations:
-        images.v1_23_0.cni: registry.redhat.io/openshift-service-mesh-tech-preview/istio-cni-rhel9@sha256:f16cd8a29ddcbb3de77cbfcf7e1da78e42cc0c1c502132d477a01c52689cdf23
-        images.v1_23_0.istiod: registry.redhat.io/openshift-service-mesh-tech-preview/istio-pilot-rhel9@sha256:376f64eab0ebeb06035983a60d1e7647c5d41354f31a49cb34f4deb7b6708e3e
-        images.v1_23_0.must-gather: registry.redhat.io/openshift-service-mesh-tech-preview/istio-must-gather-rhel9@sha256:e3978aecaafe2678355e21a7303f8620f53d8b774f6592f10527c15bae957224
-        images.v1_23_0.proxy: registry.redhat.io/openshift-service-mesh-tech-preview/istio-proxyv2-rhel9@sha256:cbd6bc47341ab8618609f89d063552e17232541c727429855c01deab73e4d06c
-        images.v1_23_0.ztunnel: registry.redhat.io/openshift-service-mesh-tech-preview/istio-pilot-rhel9@sha256:376f64eab0ebeb06035983a60d1e7647c5d41354f31a49cb34f4deb7b6708e3e
-        kubectl.kubernetes.io/default-container: manager
+        images.v1_28_4.cni: registry.redhat.io/openshift-service-mesh/istio-cni-rhel9@sha256:f8abbd0d6c7758cf2ccd49dba34921e3ac9b6e4cdbfed4e5fb38dc9a11d30a5d
+        images.v1_28_4.istiod: registry.redhat.io/openshift-service-mesh/istio-pilot-rhel9@sha256:978f840ceda7eb00c6f15740bcd60e241bee732cd215e9de464ce431b0156ffa
+        images.v1_28_4.must-gather: registry.redhat.io/openshift-service-mesh/istio-must-gather-rhel9@sha256:d57d23fc8ec4053a3d819ffb87532d6aec6b5874fdf22e22afdd7f0f0712df52
+        images.v1_28_4.proxy: registry.redhat.io/openshift-service-mesh/istio-proxyv2-rhel9@sha256:ba78d718627a0662f61ec633fdd2867ba5c24be6bdbc6df672d46456fb399dba
+        images.v1_28_4.ztunnel: registry.redhat.io/openshift-service-mesh/istio-ztunnel-rhel9@sha256:2d5a3154e7b6b8d7eadb851a86cc5b7ee556b923843e73ae56197e875c564b03
+        images.v1_28_5.cni: registry.redhat.io/openshift-service-mesh/istio-cni-rhel9@sha256:d44c702db3fc41bed08b28044d5527300a5933eb62552f8f6b7fc977456dfd09
+        images.v1_28_5.istiod: registry.redhat.io/openshift-service-mesh/istio-pilot-rhel9@sha256:1866b2e055c40e28fdc627f66c2cddbc0fda8aae41f3ad9ae98b92b49cd2cd57
+        images.v1_28_5.must-gather: registry.redhat.io/openshift-service-mesh/istio-must-gather-rhel9@sha256:e5bb4a135ad8c63703b18a24509c765364a7e6971f00ddd8b5a0fa80c7c1c389
+        images.v1_28_5.proxy: registry.redhat.io/openshift-service-mesh/istio-proxyv2-rhel9@sha256:63b4b95a3c106d30df9bffca17a0657d59cc5b27980fd56f82ec3ad97cb22f31
+        images.v1_28_5.ztunnel: registry.redhat.io/openshift-service-mesh/istio-ztunnel-rhel9@sha256:0242201d020be7922c25a728b60816b220d461dd788a2c493425f105b12dc27d
+        images.v1_28_6.cni: registry.redhat.io/openshift-service-mesh/istio-cni-rhel9@sha256:c3665461b78a9ea36175fd75fba29d704718c2a3ef28d59ba87923b53e25c86a
+        images.v1_28_6.istiod: registry.redhat.io/openshift-service-mesh/istio-pilot-rhel9@sha256:4191e8f0fb1ce2b8125991793d09b9b1c404822a6ef2121e99aee8a007cd1011
+        images.v1_28_6.must-gather: registry.redhat.io/openshift-service-mesh/istio-must-gather-rhel9@sha256:3335ef7f3ed765a3222127383d31451466444bee93decc917b451aad720005e0
+        images.v1_28_6.proxy: registry.redhat.io/openshift-service-mesh/istio-proxyv2-rhel9@sha256:145c3cdaccfd5dd89cbeee2f7150653f1e157ef722c5573f74194027ed8460c9
+        images.v1_28_6.ztunnel: registry.redhat.io/openshift-service-mesh/istio-ztunnel-rhel9@sha256:12af9e7c781ebffafaf4b753fcfd8a77c3193813ba7b8a6e8b414153274f4fff
+        images.v1_28_8.cni: registry.redhat.io/openshift-service-mesh/istio-cni-rhel9@sha256:f5036871f4f1badcba63053bb4e92dfeac7e7d2b4638254671a5ac5a88c95068
+        images.v1_28_8.istiod: registry.redhat.io/openshift-service-mesh/istio-pilot-rhel9@sha256:034b83f99536433ea79a119c73473be8962b3317c8c259ace1ffeb74bbc0cf06
+        images.v1_28_8.must-gather: registry.redhat.io/openshift-service-mesh/istio-must-gather-rhel9@sha256:50a4a4aacebe31c525bc67735a4fafe4dc4fdaae2abb13d1837872bbaaabfcd2
+        images.v1_28_8.proxy: registry.redhat.io/openshift-service-mesh/istio-proxyv2-rhel9@sha256:e1c587919c651e10658506ba86637c08e9e2984aae797ab78364dfc2c7e0e0cb
+        images.v1_28_8.ztunnel: registry.redhat.io/openshift-service-mesh/istio-ztunnel-rhel9@sha256:dfe3db9c8ca90597d54a21afb090ecfa00353efb110efefcea53fc986ff3c425
+        images.v1_28_10.cni: registry.redhat.io/openshift-service-mesh/istio-cni-rhel9@sha256:a0c7bfd24a16cac89491c31df6c391b5e71ac9a19d18333c31679053b2052f6b
+        images.v1_28_10.istiod: registry.redhat.io/openshift-service-mesh/istio-pilot-rhel9@sha256:1bb682d5a204c8a3a7f6c5c61e425a6e603b94e31cc619288acdffee790330c3
+        images.v1_28_10.must-gather: registry.redhat.io/openshift-service-mesh/istio-must-gather-rhel9@sha256:136f30d444e96adb1ff5135ae25f3b7db7804839d4cdddb585922498feedeaf5
+        images.v1_28_10.proxy: registry.redhat.io/openshift-service-mesh/istio-proxyv2-rhel9@sha256:db5609cb236cc5c2af4bb6caa0d6cb92e79269b310481b36c1620a412b43b29a
+        images.v1_28_10.ztunnel: registry.redhat.io/openshift-service-mesh/istio-ztunnel-rhel9@sha256:2847cca09b501c0c490324f30b3ecb01e39c864052ee19fc04704a0fbfa81a62
+        images.v1_30_1.cni: registry.redhat.io/openshift-service-mesh/istio-cni-rhel9@sha256:e27a86751f51b3836c9638b719e14e3f4444ff360e6c3add6be24ee4a1cd436b
+        images.v1_30_1.istiod: registry.redhat.io/openshift-service-mesh/istio-pilot-rhel9@sha256:38b1561e4c2d9da341ae4fe809de6a3decabdc861583e52e4a6b85f608682a7f
+        images.v1_30_1.must-gather: registry.redhat.io/openshift-service-mesh/istio-must-gather-rhel9@sha256:879fabc490dadf6dd763630c916b5a48d9382e6f5a55c908c2ea9b6f13f16b0f
+        images.v1_30_1.proxy: registry.redhat.io/openshift-service-mesh/istio-proxyv2-rhel9@sha256:d770608385272197ccf83efa9d1b7b52a01828aa644d875794f025b9d45af381
+        images.v1_30_1.ztunnel: registry.redhat.io/openshift-service-mesh/istio-ztunnel-rhel9@sha256:194fe2d15251e53544eae4fa5124ec2de2a8bf70646115bb2f9c30b615ff5df5
+        images.v1_30_3.cni: registry.redhat.io/openshift-service-mesh/istio-cni-rhel9@sha256:80656e6f4d680953d568791338083cb2bef32c443f5f74f227d4e0738be27b4b
+        images.v1_30_3.istiod: registry.redhat.io/openshift-service-mesh/istio-pilot-rhel9@sha256:6a4f5a2ffa5fc9aa687bb812c9b427dc61fc109b846cdf7d70eef28c5fe08faa
+        images.v1_30_3.must-gather: registry.redhat.io/openshift-service-mesh/istio-must-gather-rhel9@sha256:be4348faa74481134580e6e13b4c23ac0d2dc758d41a5876c839a170237de000
+        images.v1_30_3.proxy: registry.redhat.io/openshift-service-mesh/istio-proxyv2-rhel9@sha256:e8842597aaa261b91be69ffc6501848958de95b714bb7782544d8a923eee619a
+        images.v1_30_3.ztunnel: registry.redhat.io/openshift-service-mesh/istio-ztunnel-rhel9@sha256:cfd72e7c8400aa984c0872c63edf8dce83391bc579360ef48d98958a5e45faa7
+        images.v1_30_4.cni: registry.redhat.io/openshift-service-mesh/istio-cni-rhel9@sha256:dc1d4cae4b5c9123b29ed22d6c1abacfed11a5ca9ab968adee71403c3b8a021c
+        images.v1_30_4.istiod: registry.redhat.io/openshift-service-mesh/istio-pilot-rhel9@sha256:f97057b85ffe2c06774f82a3985738dd87ee4ed6bc003933923449296e2a0513
+        images.v1_30_4.must-gather: registry.redhat.io/openshift-service-mesh/istio-must-gather-rhel9@sha256:1e8bd2dc00dd8ba33299aad6e690b66a332ffaf613c67c445168cf9155c6d047
+        images.v1_30_4.proxy: registry.redhat.io/openshift-service-mesh/istio-proxyv2-rhel9@sha256:de0ddfa8be68efb0a8015bc079490ceb1fc9c437ef548345755b09609281c38e
+        images.v1_30_4.ztunnel: registry.redhat.io/openshift-service-mesh/istio-ztunnel-rhel9@sha256:e1d2d1c3153178e43796fe0dfce3f3b0816cd5c95cf1dcea1aa21f1f5cf8a966
+        images.v1_30_5.cni: registry.redhat.io/openshift-service-mesh/istio-cni-rhel9@sha256:522e1049214687e42255947dab66411fe81cab0a8ef52f50730a444f875d562a
+        images.v1_30_5.istiod: registry.redhat.io/openshift-service-mesh/istio-pilot-rhel9@sha256:397b807a17d5b92626cc96bf3820713d969228dfec86532aecac5d5b11f7a82d
+        images.v1_30_5.must-gather: registry.redhat.io/openshift-service-mesh/istio-must-gather-rhel9@sha256:d4bb3b6989f14d728b672dd77fda1e8a54a589e6a2197346ec9b160632a4751e
+        images.v1_30_5.proxy: registry.redhat.io/openshift-service-mesh/istio-proxyv2-rhel9@sha256:bf579795f6220399ef4c4e2a9cb5ae4a3968f2f30a26938666bf555071eb167b
+        images.v1_30_5.ztunnel: registry.redhat.io/openshift-service-mesh/istio-ztunnel-rhel9@sha256:b32fa7d7147b952299f9e12d99b10233af73dd58fe01c01c69cd733f30155cf5
+        images.v1_30_8.cni: registry.redhat.io/openshift-service-mesh/istio-cni-rhel9@sha256:afd9e040c79879670c28d607f5e0a1cb9578abf73b17acd7d903e8972f779c08
+        images.v1_30_8.istiod: registry.redhat.io/openshift-service-mesh/istio-pilot-rhel9@sha256:c67252894fd791a8127001bb676ed0c19002c8cbeed4a0c02977ce3ca4e56cfc
+        images.v1_30_8.must-gather: registry.redhat.io/openshift-service-mesh/istio-must-gather-rhel9@sha256:e31c6714f3123d3946b28f0b78f4a1970c826cb578c3358dbf2b3885962e2c22
+        images.v1_30_8.proxy: registry.redhat.io/openshift-service-mesh/istio-proxyv2-rhel9@sha256:26ca4d7be9ccb108aa099dcf968bc09c82c65f81e4a39a6406ebb00c29336d81
+        images.v1_30_8.ztunnel: registry.redhat.io/openshift-service-mesh/istio-ztunnel-rhel9@sha256:66fb2046bf93c51dea1604a1760ec4824101a6d1bcc22f3a3f10ed51fa94969a
+        images.v1_30_9.cni: registry.redhat.io/openshift-service-mesh/istio-cni-rhel9@sha256:081685fc5aa0071ce4d827c2dca744a7c7b7a7097d089e175de78c2a651a6266
+        images.v1_30_9.istiod: registry.redhat.io/openshift-service-mesh/istio-pilot-rhel9@sha256:14e2e90eeca4f24d3ffe3f3faba2214b72055daa6e716bde9432d4d245f42ad6
+        images.v1_30_9.must-gather: registry.redhat.io/openshift-service-mesh/istio-must-gather-rhel9@sha256:354e74c2b6785f2c0885d0eb34f7a4716a977929b286347700503fbf9ab819ab
+        images.v1_30_9.proxy: registry.redhat.io/openshift-service-mesh/istio-proxyv2-rhel9@sha256:ded40996b8297ea83928ff81d6e83e4faf22ab6593bfba49433f483eca6e11fb
+        images.v1_30_9.ztunnel: registry.redhat.io/openshift-service-mesh/istio-ztunnel-rhel9@sha256:bd5809928cb3a2551d4f7448a754ab624d594ead7773aa19426d11284a112056
+        images.v1_31_1.cni: registry.redhat.io/openshift-service-mesh/istio-cni-rhel9@sha256:4a600bc7bd3d6eb00db3924cbc78d7896cce70146950857d934ace0f62ce297d
+        images.v1_31_1.istiod: registry.redhat.io/openshift-service-mesh/istio-pilot-rhel9@sha256:7c7f5a7c09bf90e32ed246db3925441657d7dd89ad52e087696a9b08f14ee3f3
+        images.v1_31_1.proxy: registry.redhat.io/openshift-service-mesh/istio-proxyv2-rhel9@sha256:a7556f3c898f59f6bff392afb1debc5081f59044b679e80957ed3b24d26e0eaa
+        images.v1_31_1.ztunnel: registry.redhat.io/openshift-service-mesh/istio-ztunnel-rhel9@sha256:432a1070feec34efea46560dfd48b97234f740eef07fa6c24ab216f48f1a4ae8
+        images.v1_31_4.cni: registry.redhat.io/openshift-service-mesh/istio-cni-rhel9@sha256:d7e05cf1c62bae7d3d6bb3151ed846a0a95a4328837936b8f2901a3b6df29608
+        images.v1_31_4.istiod: registry.redhat.io/openshift-service-mesh/istio-pilot-rhel9@sha256:8e9940015d7f6b6a23d36e74ffa683421964c7b5ec20810be7b2948ea3e32319
+        images.v1_31_4.proxy: registry.redhat.io/openshift-service-mesh/istio-proxyv2-rhel9@sha256:ae0042b86a8eb4cbf5c784f24a4ddebfff23e69e972f812aa31f30e800f68954
+        images.v1_31_4.ztunnel: registry.redhat.io/openshift-service-mesh/istio-ztunnel-rhel9@sha256:3d16e238984a9c826e159ca2865fe5e8cf0c02ffd375ee9b51a64176d7e02220
+        images.v1_31_5.cni: registry.redhat.io/openshift-service-mesh/istio-cni-rhel9@sha256:b60fe8d7a46d9b1054659e40842a79b0d355e1ea49705e8ae94615c4fb91a4e3
+        images.v1_31_5.istiod: registry.redhat.io/openshift-service-mesh/istio-pilot-rhel9@sha256:2d406e59028761692c1d48d0ce35a129306103423a079c7a036c26bb84a1c1c2
+        images.v1_31_5.proxy: registry.redhat.io/openshift-service-mesh/istio-proxyv2-rhel9@sha256:31dcba7953ccb1a3e20309d66d8fc5f7dd4a944d623fd762bfc32203da44e652
+        images.v1_31_5.ztunnel: registry.redhat.io/openshift-service-mesh/istio-ztunnel-rhel9@sha256:2696297fe7e6a4d226a214e18b70a85e5c76c173ed891dcaf9bb70c81d6867ef
+        kubectl.kubernetes.io/default-container: sail-operator
       labels:
         app.kubernetes.io/created-by: servicemeshoperator3
         app.kubernetes.io/part-of: servicemeshoperator3
@@ -38,40 +101,19 @@ spec:
                       - linux
       containers:
         - args:
-            - --secure-listen-address=0.0.0.0:8443
-            - --upstream=http://127.0.0.1:8080/
-            - --logtostderr=true
-            - --v=0
-          image: kube-rbac-proxy
-          name: kube-rbac-proxy
-          ports:
-            - containerPort: 8443
-              name: https
-              protocol: TCP
-          resources:
-            requests:
-              cpu: 5m
-              memory: 64Mi
-          securityContext:
-            allowPrivilegeEscalation: false
-            capabilities:
-              drop:
-                - ALL
-        - args:
             - --health-probe-bind-address=:8081
-            - --metrics-bind-address=127.0.0.1:8080
-            - --default-profile=openshift
+            - --metrics-bind-address=:8443
+            - --zap-log-level=info
           command:
-            - /usr/local/bin/manager
-          image: manager
-          imagePullPolicy: IfNotPresent
+            - /usr/local/bin/sail-operator
+          image: sail-operator
           livenessProbe:
             httpGet:
               path: /healthz
               port: 8081
             initialDelaySeconds: 15
             periodSeconds: 20
-          name: manager
+          name: sail-operator
           readinessProbe:
             httpGet:
               path: /readyz
@@ -87,15 +129,23 @@ spec:
             capabilities:
               drop:
                 - ALL
+            readOnlyRootFilesystem: true
           volumeMounts:
             - mountPath: /etc/sail-operator
               name: operator-config
               readOnly: true
+            - mountPath: /var/run/secrets/serving-cert
+              name: serving-cert
       securityContext:
         runAsNonRoot: true
       serviceAccountName: servicemesh-operator3
       terminationGracePeriodSeconds: 10
       volumes:
+        - name: serving-cert
+          secret:
+            defaultMode: 420
+            optional: true
+            secretName: serving-cert
         - downwardAPI:
             defaultMode: 420
             items:
@@ -109,7 +159,7 @@ metadata:
   namespace: openshift-gateway-api
   name: servicemesh-operator3
   labels:
-    app.kubernetes.io/component: manager
+    app.kubernetes.io/component: sail-operator
     app.kubernetes.io/created-by: servicemeshoperator3
     app.kubernetes.io/instance: servicemesh-operator3
     app.kubernetes.io/managed-by: helm

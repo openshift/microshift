@@ -1,2 +1,2 @@
 #!/bin/bash -x
-./scripts/auto-rebase/rebase_gateway_api.sh to "registry.redhat.io/openshift-service-mesh-tech-preview/istio-operator-bundle@sha256:8f2f2d90e3c14c32d97af0cf845f05fc87350a8de1f6fa53d976c0ccff881f70" "1.1.0"
+./scripts/auto-rebase/rebase_gateway_api.sh to "registry.redhat.io/openshift-service-mesh/istio-sail-operator-bundle@sha256:954f2642d211e7c1d23dffe989cce285c01e948da2f0858629714f7109da4bfa" "1.7.1"

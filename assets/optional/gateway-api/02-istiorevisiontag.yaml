@@ -1,0 +1,10 @@
+# Make the openshift-gateway-api control plane the default revision, so that it reconciles the
+# gateways that do not select a revision with the istio.io/rev label.
+apiVersion: sailoperator.io/v1
+kind: IstioRevisionTag
+metadata:
+  name: default
+spec:
+  targetRef:
+    kind: Istio
+    name: openshift-gateway-api

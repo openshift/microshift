@@ -2,7 +2,7 @@ apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
 metadata:
   annotations:
-    controller-gen.kubebuilder.io/version: v0.16.0
+    controller-gen.kubebuilder.io/version: v0.21.0
   creationTimestamp: null
   name: istiocnis.sailoperator.io
 spec:
@@ -17,6 +17,14 @@ spec:
   scope: Cluster
   versions:
   - additionalPrinterColumns:
+    - description: The namespace of the istio-cni-node DaemonSet.
+      jsonPath: .spec.namespace
+      name: Namespace
+      type: string
+    - description: The selected profile (collection of value presets).
+      jsonPath: .spec.profile
+      name: Profile
+      type: string
     - description: Whether the Istio CNI installation is ready to handle requests.
       jsonPath: .status.conditions[?(@.type=="Ready")].status
       name: Ready
@@ -33,7 +41,7 @@ spec:
       jsonPath: .metadata.creationTimestamp
       name: Age
       type: date
-    name: v1alpha1
+    name: v1
     schema:
       openAPIV3Schema:
         description: IstioCNI represents a deployment of the Istio CNI component.
@@ -58,27 +66,32 @@ spec:
           spec:
             default:
               namespace: istio-cni
-              version: v1.23.0
+              version: v1.31.5
             description: IstioCNISpec defines the desired state of IstioCNI
             properties:
               namespace:
                 default: istio-cni
                 description: Namespace to which the Istio CNI component should be
-                  installed.
+                  installed. Note that this field is immutable.
                 type: string
+                x-kubernetes-validations:
+                - message: Value is immutable
+                  rule: self == oldSelf
               profile:
                 description: |-
                   The built-in installation configuration profile to use.
                   The 'default' profile is always applied. On OpenShift, the 'openshift' profile is also applied on top of 'default'.
-                  Must be one of: ambient, default, demo, empty, openshift-ambient, openshift, preview, stable.
+                  Must be one of: ambient, default, demo, empty, openshift, openshift-ambient, preview, remote, stable.
                 enum:
                 - ambient
                 - default
                 - demo
                 - empty
-                - openshift-ambient
+                - external
                 - openshift
+                - openshift-ambient
                 - preview
+                - remote
                 - stable
                 type: string
               values:
@@ -378,7 +391,6 @@ spec:
                                             pod labels will be ignored. The default value is empty.
                                             The same key is forbidden to exist in both matchLabelKeys and labelSelector.
                                             Also, matchLabelKeys cannot be set when labelSelector isn't set.
-                                            This is an alpha field and requires enabling MatchLabelKeysInPodAffinity feature gate.
                                           items:
                                             type: string
                                           type: array
@@ -393,7 +405,6 @@ spec:
                                             pod labels will be ignored. The default value is empty.
                                             The same key is forbidden to exist in both mismatchLabelKeys and labelSelector.
                                             Also, mismatchLabelKeys cannot be set when labelSelector isn't set.
-                                            This is an alpha field and requires enabling MatchLabelKeysInPodAffinity feature gate.
                                           items:
                                             type: string
                                           type: array
@@ -561,7 +572,6 @@ spec:
                                         pod labels will be ignored. The default value is empty.
                                         The same key is forbidden to exist in both matchLabelKeys and labelSelector.
                                         Also, matchLabelKeys cannot be set when labelSelector isn't set.
-                                        This is an alpha field and requires enabling MatchLabelKeysInPodAffinity feature gate.
                                       items:
                                         type: string
                                       type: array
@@ -576,7 +586,6 @@ spec:
                                         pod labels will be ignored. The default value is empty.
                                         The same key is forbidden to exist in both mismatchLabelKeys and labelSelector.
                                         Also, mismatchLabelKeys cannot be set when labelSelector isn't set.
-                                        This is an alpha field and requires enabling MatchLabelKeysInPodAffinity feature gate.
                                       items:
                                         type: string
                                       type: array
@@ -670,8 +679,8 @@ spec:
                                   most preferred is the one with the greatest sum of weights, i.e.
                                   for each node that meets all of the scheduling requirements (resource
                                   request, requiredDuringScheduling anti-affinity expressions, etc.),
-                                  compute a sum by iterating through the elements of this field and adding
-                                  "weight" to the sum if the node has pods which matches the corresponding podAffinityTerm; the
+                                  compute a sum by iterating through the elements of this field and subtracting
+                                  "weight" from the sum if the node has pods which matches the corresponding podAffinityTerm; the
                                   node(s) with the highest sum are the most preferred.
                                 items:
                                   description: The weights of all of the matched WeightedPodAffinityTerm
@@ -742,7 +751,6 @@ spec:
                                             pod labels will be ignored. The default value is empty.
                                             The same key is forbidden to exist in both matchLabelKeys and labelSelector.
                                             Also, matchLabelKeys cannot be set when labelSelector isn't set.
-                                            This is an alpha field and requires enabling MatchLabelKeysInPodAffinity feature gate.
                                           items:
                                             type: string
                                           type: array
@@ -757,7 +765,6 @@ spec:
                                             pod labels will be ignored. The default value is empty.
                                             The same key is forbidden to exist in both mismatchLabelKeys and labelSelector.
                                             Also, mismatchLabelKeys cannot be set when labelSelector isn't set.
-                                            This is an alpha field and requires enabling MatchLabelKeysInPodAffinity feature gate.
                                           items:
                                             type: string
                                           type: array
@@ -925,7 +932,6 @@ spec:
                                         pod labels will be ignored. The default value is empty.
                                         The same key is forbidden to exist in both matchLabelKeys and labelSelector.
                                         Also, matchLabelKeys cannot be set when labelSelector isn't set.
-                                        This is an alpha field and requires enabling MatchLabelKeysInPodAffinity feature gate.
                                       items:
                                         type: string
                                       type: array
@@ -940,7 +946,6 @@ spec:
                                         pod labels will be ignored. The default value is empty.
                                         The same key is forbidden to exist in both mismatchLabelKeys and labelSelector.
                                         Also, mismatchLabelKeys cannot be set when labelSelector isn't set.
-                                        This is an alpha field and requires enabling MatchLabelKeysInPodAffinity feature gate.
                                       items:
                                         type: string
                                       type: array
@@ -1022,6 +1027,29 @@ spec:
                                 x-kubernetes-list-type: atomic
                             type: object
                         type: object
+                      ambient:
+                        description: Configuration for Istio Ambient.
+                        properties:
+                          configDir:
+                            description: The directory path containing the configuration
+                              files for Ambient. Defaults to /etc/ambient-config.
+                            type: string
+                          dnsCapture:
+                            description: If enabled, and ambient is enabled, DNS redirection
+                              will be enabled.
+                            type: boolean
+                          enabled:
+                            description: Controls whether ambient redirection is enabled
+                            type: boolean
+                          ipv6:
+                            description: 'UNSTABLE: If enabled, and ambient is enabled,
+                              enables ipv6 support'
+                            type: boolean
+                          reconcileIptablesOnStartup:
+                            description: If enabled, and ambient is enabled, iptables
+                              reconciliation will be enabled.
+                            type: boolean
+                        type: object
                       chained:
                         description: |-
                           Configure the plugin as a chained CNI plugin. When true, the configuration is added to the CNI chain; when false,
@@ -1046,6 +1074,17 @@ spec:
                           The directory path within the cluster node's filesystem where network namespaces are located.
                           Defaults to '/var/run/netns', in minikube/docker/others can be '/var/run/docker/netns'.
                         type: string
+                      daemonSetLabels:
+                        additionalProperties:
+                          type: string
+                        description: Additional labels to apply to the istio-cni DaemonSet.
+                        type: object
+                      env:
+                        additionalProperties:
+                          type: string
+                        description: "Environment variables passed to the CNI container.\n\nExamples:\nenv:\n\n\tENV_VAR_1:
+                          value1\n\tENV_VAR_2: value2"
+                        type: object
                       excludeNamespaces:
                         description: List of namespaces that should be ignored by
                           the CNI plugin.
@@ -1060,6 +1099,12 @@ spec:
                         description: |-
                           Image name to pull from. Image will be `Hub/Image:Tag-Variant`.
                           If Image contains a "/", it will replace the entire `image` in the pod.
+                        type: string
+                      istioOwnedCNIConfig:
+                        description: Specifies if an Istio owned CNI config should
+                          be created.
+                        type: boolean
+                      istioOwnedCNIConfigFileName:
                         type: string
                       logging:
                         description: Same as `global.logging.level`, but will override
@@ -1078,13 +1123,18 @@ spec:
                         description: |-
                           Additional annotations to apply to the istio-cni Pods.
 
-                          Deprecated: Marked as deprecated in pkg/apis/istio/v1alpha1/values_types.proto.
+                          Deprecated: Marked as deprecated in pkg/apis/values_types.proto.
+                        type: object
+                      podLabels:
+                        additionalProperties:
+                          type: string
+                        description: Additional labels to apply to the istio-cni Pods.
                         type: object
                       privileged:
                         description: |-
                           No longer used for CNI. See: https://github.com/istio/istio/issues/49004
 
-                          Deprecated: Marked as deprecated in pkg/apis/istio/v1alpha1/values_types.proto.
+                          Deprecated: Marked as deprecated in pkg/apis/values_types.proto.
                         type: boolean
                       provider:
                         description: |-
@@ -1122,7 +1172,7 @@ spec:
                             description: |-
                               No longer used.
 
-                              Deprecated: Marked as deprecated in pkg/apis/istio/v1alpha1/values_types.proto.
+                              Deprecated: Marked as deprecated in pkg/apis/values_types.proto.
                             type: string
                           deletePods:
                             description: |-
@@ -1169,7 +1219,7 @@ spec:
                             type: string
                         type: object
                       resource_quotas:
-                        description: The resource quotas configration for the CNI
+                        description: The resource quotas configuration for the CNI
                           DaemonSet.
                         properties:
                           enabled:
@@ -1191,7 +1241,7 @@ spec:
                               Claims lists the names of resources, defined in spec.resourceClaims,
                               that are used by this container.
 
-                              This is an alpha field and requires enabling the
+                              This field depends on the
                               DynamicResourceAllocation feature gate.
 
                               This field is immutable. It can only be set for containers.
@@ -1203,6 +1253,12 @@ spec:
                                     Name must match the name of one entry in pod.spec.resourceClaims of
                                     the Pod where this field is used. It makes that resource available
                                     inside a container.
+                                  type: string
+                                request:
+                                  description: |-
+                                    Request is the name chosen for a request in the referenced claim.
+                                    If empty, everything from the claim is made available, otherwise
+                                    only the result of this request.
                                   type: string
                               required:
                               - name
@@ -1276,6 +1332,12 @@ spec:
                         description: The container image tag to pull. Image will be
                           `Hub/Image:Tag-Variant`.
                         type: string
+                      useAppArmorAnnotation:
+                        description: |-
+                          Specifies whether to use the AppArmor annotation or the appArmorProfile field in the securityContext to configure the profile.
+                          See https://kubernetes.io/docs/tutorials/security/apparmor/
+                          https://kubernetes.io/docs/reference/labels-annotations-taints/#container-apparmor-security-beta-kubernetes-io
+                        type: boolean
                       variant:
                         description: The container image variant to pull. Options
                           are "debug" or "distroless". Unset will use the default
@@ -1290,14 +1352,14 @@ spec:
                         description: |-
                           See https://kubernetes.io/docs/concepts/configuration/manage-compute-resources-container/#resource-requests-and-limits-of-pod-and-container
 
-                          Deprecated: Marked as deprecated in pkg/apis/istio/v1alpha1/values_types.proto.
+                          Deprecated: Marked as deprecated in pkg/apis/values_types.proto.
                         properties:
                           claims:
                             description: |-
                               Claims lists the names of resources, defined in spec.resourceClaims,
                               that are used by this container.
 
-                              This is an alpha field and requires enabling the
+                              This field depends on the
                               DynamicResourceAllocation feature gate.
 
                               This field is immutable. It can only be set for containers.
@@ -1309,6 +1371,12 @@ spec:
                                     Name must match the name of one entry in pod.spec.resourceClaims of
                                     the Pod where this field is used. It makes that resource available
                                     inside a container.
+                                  type: string
+                                request:
+                                  description: |-
+                                    Request is the name chosen for a request in the referenced claim.
+                                    If empty, everything from the claim is made available, otherwise
+                                    only the result of this request.
                                   type: string
                               required:
                               - name
@@ -1380,6 +1448,24 @@ spec:
                               If empty, default scope and level will be used as configured in code
                             type: string
                         type: object
+                      nativeNftables:
+                        description: Specifies whether native nftables rules should
+                          be used instead of iptables rules for traffic redirection.
+                        type: boolean
+                      networkPolicy:
+                        description: Settings related to Kubernetes NetworkPolicy.
+                        properties:
+                          enabled:
+                            description: Controls whether default NetworkPolicy resources
+                              will be created.
+                            type: boolean
+                        type: object
+                      platform:
+                        description: |-
+                          Platform in which Istio is deployed. Possible values are: "openshift" and "gcp"
+                          An empty value means it is a vanilla Kubernetes distribution, therefore no special
+                          treatment will be considered.
+                        type: string
                       tag:
                         description: Specifies the tag for the Istio docker images.
                         type: string
@@ -1391,12 +1477,39 @@ spec:
                     type: object
                 type: object
               version:
-                default: v1.23.0
+                default: v1.31.5
                 description: |-
                   Defines the version of Istio to install.
-                  Must be one of: v1.23.0.
+                  Must be one of: v1.31-latest, v1.31.5, v1.31.4, v1.31.1, v1.30-latest, v1.30.9, v1.30.8, v1.30.5, v1.30.4, v1.30.3, v1.30.1, v1.28-latest, v1.28.10, v1.28.8, v1.28.6, v1.28.5, v1.28.4.
                 enum:
-                - v1.23.0
+                - v1.31-latest
+                - v1.31.5
+                - v1.31.4
+                - v1.31.1
+                - v1.30-latest
+                - v1.30.9
+                - v1.30.8
+                - v1.30.5
+                - v1.30.4
+                - v1.30.3
+                - v1.30.1
+                - v1.28-latest
+                - v1.28.10
+                - v1.28.8
+                - v1.28.6
+                - v1.28.5
+                - v1.28.4
+                - v1.27-latest
+                - v1.27.9
+                - v1.27.8
+                - v1.27.5
+                - v1.27.3
+                - v1.26-latest
+                - v1.26.8
+                - v1.26.6
+                - v1.26.4
+                - v1.26.3
+                - v1.26.2
                 type: string
             required:
             - namespace
@@ -1409,8 +1522,8 @@ spec:
                 description: Represents the latest available observations of the object's
                   current state.
                 items:
-                  description: IstioCNICondition represents a specific observation
-                    of the IstioCNI object's state.
+                  description: StatusCondition represents a specific observation of
+                    an object's state.
                   properties:
                     lastTransitionTime:
                       description: Last time the condition transitioned from one status
