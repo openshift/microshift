@@ -1,0 +1,5 @@
+- machine-config-operator embedded-component 5eb42278896c9e2df6dc5bc09e899b36763075ea to 1bbbf75c75fedd6a4d98a71954a78a534d7f29f6
+  - 45a5f907 2026-12-22T13:14:03Z mosb: add 'patch' verb back for 'configmaps' resource
+  - 7f85f288 2026-12-18T14:49:53Z OCPBUGS-157792: certrotation: canonicalize IPs in cert hostnames
+  - 5f116701 2026-12-18T09:25:18Z OCPBUGS-153452: configure-ovs: don't escape ':' when listing cloned profiles
+
