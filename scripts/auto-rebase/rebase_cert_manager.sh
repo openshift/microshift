@@ -129,7 +129,7 @@ download_cert_manager(){
     fi
 
     # get the whole operator yaml
-    ${BIN_DIR}/opm render "${operator_manifest}" -o yaml  >${OPERATOR_INDEX}
+    ${BIN_DIR}/opm render "${operator_manifest}" -o yaml  >${OPERATOR_INDEX} || return 1
 
     if "${clear_docker_config}"; then
         rm "${HOME}/.docker/config.json"
@@ -156,6 +156,20 @@ update_configmap_image() {
     yq -i ".data.\"${component_name}\" = \"${full_image_ref}\"" "${configmap_file}"
 }
 
+# Print an image reference pinned to a digest. Any digest and tag in the
+# reference are dropped first. A colon separates a tag only in the last path
+# component, so a registry port is kept.
+pin_image_digest() {
+    local image_ref="$1"
+    local digest="$2"
+    local name="${image_ref%%@*}"
+
+    if [[ "${name##*/}" == *:* ]]; then
+        name="${name%:*}"
+    fi
+    echo "${name}@${digest}"
+}
+
 write_cert_manager_images_for_arch() {
     local arch="$1"
     local arch_digest
@@ -171,10 +185,7 @@ write_cert_manager_images_for_arch() {
     # controllerImage
     local operatorImageFull=$(yq '.properties[] | select(.type == "olm.csv.metadata").value.annotations.containerImage' "${OPERATOR_CERT_MANAGER_INDEX}")
     arch_digest=$(oc -a "${PULL_SECRET_FILE}" image info -o json --filter-by-os "linux/${arch}" "${operatorImageFull}" | jq -r '.digest')
-    operatorImageFull="${operatorImageFull%@*}@${arch_digest}"
-
-    local operatorImage="${operatorImageFull%:*}"
-    local operatorTag="${operatorImageFull#*:}"
+    operatorImageFull=$(pin_image_digest "${operatorImageFull}" "${arch_digest}")
 
     yq -i -o json ".images += {\"cert-manager-operator\": \"${operatorImageFull}\"}" "${cert_manager_release_json}"
 
@@ -185,7 +196,7 @@ write_cert_manager_images_for_arch() {
     for index in $(yq '.relatedImages.[] | path | .[-1] ' "${OPERATOR_CERT_MANAGER_INDEX}"); do
         local image=$(yq ".relatedImages.${index}.image" "${OPERATOR_CERT_MANAGER_INDEX}" )
         arch_digest=$(oc -a "${PULL_SECRET_FILE}" image info -o json --filter-by-os "linux/${arch}" "${image}" | jq -r '.digest')
-        image="${image%@*}@${arch_digest}"
+        image=$(pin_image_digest "${image}" "${arch_digest}")
 
         local component=$(yq ".relatedImages.${index}.name" "${OPERATOR_CERT_MANAGER_INDEX}")
         if [[  -n "${component}" && "${OPERATOR_COMPONENTS}" == *"${component}"* ]]; then
@@ -236,11 +247,22 @@ EOF
          fi)
 }
 
+commit_cert_manager_changes() {
+    if [[ -n "$(git status -s assets/optional/cert-manager)" ]]; then
+        title "## Committing changes to cert-manager"
+        git add assets/optional/cert-manager
+        git commit -m "Update cert-manager assets"
+    else
+        echo "No changes to cert-manager assets."
+    fi
+}
+
 rebase_cert_manager_to(){
     local -r operator_bundle="${1}"
     download_cert_manager "${operator_bundle}"
     copy_manifests
     update_cert_manager_images
+    commit_cert_manager_changes
     update_last_cert_manager_rebase "${operator_bundle}"
 }
 
