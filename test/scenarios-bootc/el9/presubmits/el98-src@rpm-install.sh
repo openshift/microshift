@@ -51,6 +51,11 @@ scenario_run_tests() {
     run_command_on_vm host1 "sudo subscription-manager release --set 9.8"
     configure_fast_datapath_repo
 
+    # Set up PCP to collect guest metrics as the image-based scenarios do,
+    # now that the release is pinned and before the suites install
+    # MicroShift.
+    configure_vm_pcp host1
+
     run_tests host1 \
         --exitonfailure \
         --variable "SOURCE_REPO_URL:${source_repo_url}" \
