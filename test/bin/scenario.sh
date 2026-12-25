@@ -323,18 +323,15 @@ sos_report_for_vm_offline() {
 
 # Install and start PCP on a VM whose image does not include it, using the
 # same package and services as the image blueprints, so that
-# collect_pcp_reports finds guest archives. The VM must be registered so the
-# RHEL repositories are available. Failures are only logged, as in the PCP
-# collection, because the metrics are diagnostic data.
+# collect_pcp_reports finds guest archives. The VM must be registered and its
+# RHEL release pinned, so the packages come from that release. Failures are
+# only logged, as in the PCP collection, because the metrics are diagnostic
+# data.
 #
 # Arguments:
-#   vmname         -- VM name (e.g. "host1")
-#   [rhel_version] -- RHEL release to pin before installing the packages
-#                     (e.g. "9.8"), for callers that have not pinned it yet.
-#                     The release is not pinned when SKIP_PCP is true.
+#   vmname -- VM name (e.g. "host1")
 configure_vm_pcp() {
     local -r vmname="$1"
-    local -r rhel_version="${2:-}"
 
     if "${SKIP_PCP}"; then
         echo "Skipping PCP setup on ${vmname}"
@@ -342,12 +339,6 @@ configure_vm_pcp() {
     fi
 
     echo "Setting up PCP on ${vmname}"
-    if [ -n "${rhel_version}" ]; then
-        if ! run_command_on_vm "${vmname}" "sudo subscription-manager release --set ${rhel_version}" ; then
-            echo "WARNING: Failed to pin release ${rhel_version} on ${vmname}, skipping PCP setup"
-            return 0
-        fi
-    fi
     if ! run_command_on_vm "${vmname}" "sudo dnf install -y pcp-zeroconf" ; then
         echo "WARNING: Failed to install the PCP packages on ${vmname}, skipping PCP setup"
         return 0

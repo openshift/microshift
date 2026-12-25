@@ -27,11 +27,6 @@ scenario_create_vms() {
     # Register the host with subscription manager so we can install
     # dependencies.
     subscription_manager_register host1
-
-    # Set up PCP to collect guest metrics as the image-based scenarios do.
-    # The release is passed to be pinned before installing the packages
-    # because this scenario only pins it later, in scenario_run_tests.
-    configure_vm_pcp host1 "10.2"
 }
 
 scenario_remove_vms() {
@@ -55,6 +50,11 @@ scenario_run_tests() {
     configure_microshift_mirror "${PREVIOUS_RELEASE_REPO}"
     run_command_on_vm host1 "sudo subscription-manager release --set 10.2"
     configure_fast_datapath_repo
+
+    # Set up PCP to collect guest metrics as the image-based scenarios do,
+    # now that the release is pinned and before the suites install
+    # MicroShift.
+    configure_vm_pcp host1
 
     run_tests host1 \
         --exitonfailure \
