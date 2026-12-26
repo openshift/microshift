@@ -1,8 +1,8 @@
 {
   "release": {
-    "base": "5.1.0-0.nightly-2026-12-15-080847"
+    "base": "5.1.0-0.nightly-2026-12-24-012744"
   },
   "images": {
-    "metrics_server": "quay.io/openshift-release-dev/ocp-v5.0-art-dev@sha256:9f1dd2bd5009d227c0202324d3b2babfa5156104e9d3473f57aea05fae651d72"
+    "metrics_server": "quay.io/openshift-release-dev/ocp-v5.0-art-dev@sha256:2eb7fbfc23febb8391a786d36f3521a2d2bc914f48aeed547a07140cacf8436b"
   }
 }
