@@ -1,0 +1,25 @@
+%include /main-prologue.cfg
+%include /main-network.cfg
+%include /main-liveimg.cfg
+
+%post --log=/dev/console --erroronfail
+
+%include /post-microshift.cfg
+
+%include /post-containers.cfg
+if REPLACE_IMAGE_SIGSTORE_ENABLED ; then
+%include /post-containers-sigstore.cfg
+fi
+
+%include /post-system.cfg
+%include /post-network.cfg
+%include /post-fips.cfg
+
+%end
+
+%post --nochroot --interpreter=/bin/bash --log=/dev/console --erroronfail
+%include /rpm-install-settings.cfg
+%include /post-rpm.cfg
+%end
+
+%include /onerror-logs.cfg

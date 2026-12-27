@@ -744,6 +744,15 @@ wait_for_microshift_to_be_ready() {
     local -r vm_ip=$(get_vm_property "${vmname}" "ip")
     local -r full_vmname="$(full_vm_name "${vmname}")"
 
+    if [[ "$(get_vm_property "${vmname}" rpm_kickstart 2>/dev/null)" == "true" ]]; then
+        if run_command_on_vm "${vmname}" "sudo /usr/bin/microshift healthcheck --timeout 300s"; then
+            record_junit "${vmname}" "pre_test_microshift_healthcheck" "OK"
+            return 0
+        fi
+        record_junit "${vmname}" "pre_test_microshift_healthcheck" "FAILED"
+        exit 1
+    fi
+
     # Wait for MicroShift to be ready
     if ! wait_for_greenboot "${full_vmname}" "${vm_ip}"; then
         record_junit "${vmname}" "pre_test_greenboot_check" "FAILED"
@@ -1048,6 +1057,11 @@ launch_vm() {
     for cfg_file in "${kickstart_idir}"/*.cfg ; do
         vm_initrd_inject+=" --initrd-inject ${cfg_file}"
     done
+    if [[ "$(get_vm_property "${vmname}" rpm_kickstart 2>/dev/null)" == "true" ]]; then
+        # Inject credentials directly, never through the served scenario directory.
+        vm_initrd_inject+=" --initrd-inject /tmp/subscription-manager-org"
+        vm_initrd_inject+=" --initrd-inject /tmp/subscription-manager-act-key"
+    fi
 
     # Implement retries on VM creation that can time out when pulling
     # ostree commits or any other installation error
@@ -1414,6 +1428,59 @@ configure_fast_datapath_repo() {
             "Red Hat Fast Datapath for RHEL 9" \
             "https://cdn.redhat.com/content/dist/layered/rhel9/${arch}/fast-datapath/os"
     fi
+}
+
+# Prepare an RPM installation, falling back to post-boot setup for developers
+# who register interactively. Additional arguments name optional MicroShift RPMs.
+prepare_rpm_kickstart() {
+    local -r vmname="$1"
+    local -r rhel_version="$2"
+    shift 2
+    local ipv6_only=false
+    if [[ "${1:-}" == "--ipv6-only" ]]; then
+        ipv6_only=true
+        shift
+    fi
+
+    if [[ ! -e /tmp/subscription-manager-org && ! -e /tmp/subscription-manager-act-key ]]; then
+        prepare_kickstart "${vmname}" kickstart-liveimg.ks.template "" false "${ipv6_only}"
+        set_vm_property "${vmname}" rpm_kickstart false
+        return
+    fi
+    if [[ ! -s /tmp/subscription-manager-org || ! -s /tmp/subscription-manager-act-key ]]; then
+        error "Incomplete subscription-manager credentials for RPM Kickstart"
+        return 1
+    fi
+    if [[ -z "${LOCAL_REPO}" ]]; then
+        error "LOCAL_REPO is not set"
+        return 1
+    fi
+
+    local target_version
+    target_version=$(local_rpm_version) || return
+    local -a packages=("microshift-${target_version}")
+    local pkg
+    for pkg in "$@"; do
+        packages+=("${pkg}-${target_version}")
+    done
+    if ! "${SKIP_PCP}"; then
+        packages+=(pcp-zeroconf)
+    fi
+
+    prepare_kickstart "${vmname}" kickstart-rpm.ks.template "" false "${ipv6_only}"
+    {
+        printf 'rhel_version=%q\n' "${rhel_version}"
+        printf 'major_version=%q\n' "${MAJOR_VERSION}"
+        printf 'minor_version=%q\n' "${MINOR_VERSION}"
+        printf 'rhocp=%q\n' "${RHOCP_MINOR_Y}"
+        printf 'rhocp_beta=%q\n' "${RHOCP_MINOR_Y_BETA}"
+        printf 'local_repo_url=%q\n' "${WEB_SERVER_URL}/rpm-repos/$(basename "${LOCAL_REPO}")"
+        printf 'skip_pcp=%q\n' "${SKIP_PCP}"
+        printf 'packages=('
+        printf ' %q' "${packages[@]}"
+        printf ' )\n'
+    } > "$(vm_property_filename "${vmname}" rpm-install-settings.cfg)"
+    set_vm_property "${vmname}" rpm_kickstart true
 }
 
 # Configure a bare RHEL VM for RPM-based MicroShift testing.
