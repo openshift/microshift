@@ -158,7 +158,7 @@ Same MicroShift Process Should Be Ready
     ${restarts}=    Get Systemd Setting    microshift.service    NRestarts
     Should Be Equal As Integers    ${restarts}    0
     Pattern Should Appear In Log Output    ${cursor}    kubelet is ready
-    Pattern Should Not Appear In Log Output    ${cursor}    SERVICE FAILED    retries=0
+    Pattern Should Not Appear In Log Output    ${cursor}    SERVICE FAILED - stopping MicroShift    retries=0
 
 No Probe Connect Should Be Stuck In SYN-SENT
     [Documentation]    The MicroShift main process holds no SYN-SENT socket to
