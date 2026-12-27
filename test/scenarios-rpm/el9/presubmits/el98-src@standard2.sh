@@ -7,9 +7,7 @@ export SKIP_GREENBOOT=true
 scenario_create_vms() {
     prepare_rpm_kickstart host1 "9.8"
     launch_vm rhel98-installer
-    if [[ "$(get_vm_property host1 rpm_kickstart)" != "true" ]]; then
-        configure_rpm_scenario host1 "9.8"
-    fi
+    configure_rpm_scenario host1 "9.8"
 }
 
 scenario_remove_vms() {

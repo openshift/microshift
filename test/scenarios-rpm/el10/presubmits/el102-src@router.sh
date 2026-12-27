@@ -5,7 +5,7 @@
 export SKIP_GREENBOOT=true
 
 scenario_create_vms() {
-    prepare_kickstart host1 kickstart-liveimg.ks.template ""
+    prepare_rpm_kickstart host1 "10.2"
     launch_vm rhel102-installer
     configure_rpm_scenario host1 "10.2"
 }

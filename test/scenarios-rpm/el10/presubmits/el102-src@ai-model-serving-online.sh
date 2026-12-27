@@ -21,11 +21,10 @@ scenario_create_vms() {
 
     # Increased disk size for the additional AI model serving container images
     # pulled at runtime (especially OVMS which is ~3.5GiB).
-    LVM_SYSROOT_SIZE=20480 prepare_kickstart host1 kickstart-liveimg.ks.template ""
+    local -a packages=(microshift-ai-model-serving microshift-ai-model-serving-release-info)
+    LVM_SYSROOT_SIZE=20480 prepare_rpm_kickstart host1 "10.2" "${packages[@]}"
     launch_vm rhel102-installer --vm_disksize 30 --vm_vcpus 4
-    configure_rpm_scenario host1 "10.2" \
-        microshift-ai-model-serving \
-        microshift-ai-model-serving-release-info
+    configure_rpm_scenario host1 "10.2" "${packages[@]}"
 }
 
 scenario_remove_vms() {

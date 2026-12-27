@@ -113,19 +113,19 @@ Templates live in `test/kickstart-templates/`:
 - `kickstart-bootc-container.ks.template` — bootc container variant
 - `kickstart-liveimg.ks.template` — live image booting
 - `kickstart-rpm.ks.template` — live image with MicroShift and prerequisites
-  installed during `%post` (EL9 RPM `standard2` pilot)
+  installed during `%post` for EL9 and EL10 RPM presubmits
 - `kickstart-offline.ks.template` — offline ostree installations
 - `kickstart-isolated.ks.template` — ostree on isolated networks
 - `kickstart-centos.ks.template` — CentOS variants
 
 Templates use `REPLACE_*` placeholder variables substituted at runtime (e.g., `REPLACE_BOOT_COMMIT_REF`, `REPLACE_PULL_SECRET`, `REPLACE_HOST_NAME`).
 
-The RPM Kickstart pilot registers the guest, pins the RHEL release, and installs
-the source-built MicroShift RPMs and optional PCP in one DNF transaction. The
+RPM Kickstart registers the guest, pins the RHEL release, and installs the
+source-built MicroShift RPMs and, unless skipped, PCP in one DNF transaction. The
 hypervisor injects subscription credentials separately from the rendered files.
 The existing pre-Robot readiness check runs `microshift healthcheck` for these
-guests. Without activation credentials, the pilot uses the existing post-boot
-setup. Dedicated `rpm-install` scenarios still boot without MicroShift.
+guests. Reused guests and runs without activation credentials use the existing
+post-boot setup. Dedicated `rpm-install` scenarios still boot without MicroShift.
 
 ### Network Configurations
 

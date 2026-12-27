@@ -5,7 +5,7 @@
 export SKIP_GREENBOOT=true
 
 scenario_create_vms() {
-    prepare_kickstart host1 kickstart-liveimg.ks.template ""
+    prepare_rpm_kickstart host1 "10.2"
     # Using multus as secondary network to have 2 nics in different networks.
     launch_vm rhel102-installer --network default,"${VM_MULTUS_NETWORK}"
     configure_rpm_scenario host1 "10.2"

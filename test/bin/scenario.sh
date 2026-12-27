@@ -744,7 +744,7 @@ wait_for_microshift_to_be_ready() {
     local -r vm_ip=$(get_vm_property "${vmname}" "ip")
     local -r full_vmname="$(full_vm_name "${vmname}")"
 
-    if [[ "$(get_vm_property "${vmname}" rpm_kickstart 2>/dev/null)" == "true" ]]; then
+    if [[ "$(get_vm_property "${vmname}" rpm_kickstart 2>/dev/null)" == "installed" ]]; then
         if run_command_on_vm "${vmname}" "sudo /usr/bin/microshift healthcheck --timeout 300s"; then
             record_junit "${vmname}" "pre_test_microshift_healthcheck" "OK"
             return 0
@@ -958,6 +958,10 @@ launch_vm() {
 
     local -r full_vmname="$(full_vm_name "${vmname}")"
     local -r kickstart_url="${WEB_SERVER_URL}/scenario-info/${SCENARIO}/vms/${vmname}/kickstart.ks"
+    local rpm_kickstart=false
+    if [[ "$(get_vm_property "${vmname}" rpm_kickstart 2>/dev/null)" == "requested" ]]; then
+        rpm_kickstart=true
+    fi
 
     local -r vm_pool_name="${VM_POOL_BASENAME}-${full_vmname}"
     local -r vm_pool_dir="${VM_DISK_BASEDIR}/${vm_pool_name}"
@@ -965,6 +969,10 @@ launch_vm() {
     # See if the VM already exists
     if sudo virsh dominfo "${full_vmname}" 2>/dev/null; then
         echo "${full_vmname} already exists"
+        if "${rpm_kickstart}"; then
+            # The existing guest still needs the normal post-boot RPM setup.
+            set_vm_property "${vmname}" rpm_kickstart false
+        fi
         record_junit "${vmname}" "install_vm" "SKIP"
         return 0
     fi
@@ -1057,7 +1065,7 @@ launch_vm() {
     for cfg_file in "${kickstart_idir}"/*.cfg ; do
         vm_initrd_inject+=" --initrd-inject ${cfg_file}"
     done
-    if [[ "$(get_vm_property "${vmname}" rpm_kickstart 2>/dev/null)" == "true" ]]; then
+    if "${rpm_kickstart}"; then
         # Inject credentials directly, never through the served scenario directory.
         vm_initrd_inject+=" --initrd-inject /tmp/subscription-manager-org"
         vm_initrd_inject+=" --initrd-inject /tmp/subscription-manager-act-key"
@@ -1165,6 +1173,9 @@ launch_vm() {
 
         if wait_for_ssh "${ip}"; then
             record_junit "${vmname}" "ssh-access" "OK"
+            if "${rpm_kickstart}"; then
+                set_vm_property "${vmname}" rpm_kickstart installed
+            fi
         else
             record_junit "${vmname}" "ssh-access" "FAILED"
             return 1
@@ -1480,10 +1491,10 @@ prepare_rpm_kickstart() {
         printf ' %q' "${packages[@]}"
         printf ' )\n'
     } > "$(vm_property_filename "${vmname}" rpm-install-settings.cfg)"
-    set_vm_property "${vmname}" rpm_kickstart true
+    set_vm_property "${vmname}" rpm_kickstart requested
 }
 
-# Configure a bare RHEL VM for RPM-based MicroShift testing.
+# Configure a bare or reused RHEL VM for RPM-based MicroShift testing.
 # Sets up firewall, RHSM, PCP, RPM repos, installs MicroShift from source-built
 # RPMs, and waits for all pods to be ready.
 #
@@ -1498,6 +1509,10 @@ configure_rpm_scenario() {
     local -r rhel_version="$2"
     shift 2
     local -a optional_packages=("$@")
+
+    if [[ "$(get_vm_property "${vmname}" rpm_kickstart 2>/dev/null)" == "installed" ]]; then
+        return 0
+    fi
 
     if [[ -z "${LOCAL_REPO}" ]]; then
         echo "ERROR: LOCAL_REPO is not set" >&2

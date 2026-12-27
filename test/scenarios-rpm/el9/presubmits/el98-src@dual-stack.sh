@@ -5,7 +5,7 @@
 export SKIP_GREENBOOT=true
 
 scenario_create_vms() {
-    prepare_kickstart host1 kickstart-liveimg.ks.template ""
+    prepare_rpm_kickstart host1 "9.8"
     launch_vm rhel98-installer --network "${VM_DUAL_STACK_NETWORK}"
     configure_rpm_scenario host1 "9.8"
 }
