@@ -51,34 +51,6 @@ download_build_cache() {
     return 1
 }
 
-# Download only the installer ISO and mirror registry needed by RPM jobs
-download_rpm_cache_artifacts() {
-    local iso
-    if [[ "${CI_JOB_NAME:-}" =~ el10 ]]; then
-        iso="rhel102-installer.iso"
-    else
-        iso="rhel98-installer.iso"
-    fi
-
-    local -r cache_last="$(\
-        ./bin/manage_build_cache.sh getlast \
-            -b "${SCENARIO_BUILD_BRANCH}" -t "${SCENARIO_BUILD_TAG}" | \
-            awk '/LAST:/ {print $NF}' \
-        )"
-    if [ -z "${cache_last}" ]; then
-        echo "ERROR: Could not determine the latest build cache tag"
-        exit 1
-    fi
-
-    echo "Fetching installer ISO '${iso}' from build cache tag '${cache_last}'"
-    $(dry_run) bash -x ./bin/manage_build_cache.sh download-iso \
-        -b "${SCENARIO_BUILD_BRANCH}" -t "${cache_last}" "${iso}"
-
-    echo "Fetching mirror registry storage from build cache tag '${cache_last}'"
-    $(dry_run) bash -x ./bin/manage_build_cache.sh download-mirror \
-        -b "${SCENARIO_BUILD_BRANCH}" -t "${cache_last}"
-}
-
 # Run image build for the 'base' and 'release' layers and update the cache:
 # - Upload build artifacts
 # - Update 'last' to point to the current build tag
@@ -265,21 +237,6 @@ if [ $# -gt 0 ] && [ "$1" = "-update_cache" ] ; then
         exit 1
     fi
 else
-    # RPM jobs build no images and need only a subset of the build cache
-    if [[ "${CI_JOB_NAME:-}" =~ .*rpm.* ]]; then
-        if ! ${HAS_CACHE_ACCESS} ; then
-            echo "ERROR: Access to the build cache is not available"
-            exit 1
-        fi
-        $(dry_run) bash -x ./bin/build_rpms.sh
-        $(dry_run) make -C "${ROOTDIR}" verify-containers
-        download_rpm_cache_artifacts
-        # No images are built: an empty list lets the mirror registry setup run
-        $(dry_run) bash -c ": > \"\${1}\"" _ "${CONTAINER_LIST}"
-        echo "Build phase complete"
-        exit 0
-    fi
-
     GOT_CACHED_DATA=false
     if ${HAS_CACHE_ACCESS} ; then
         if download_build_cache ; then
@@ -287,6 +244,11 @@ else
         fi
     fi
     if ! ${GOT_CACHED_DATA} ; then
+        # RPM jobs rely on cached artifacts because they do not build images.
+        if [[ "${CI_JOB_NAME:-}" =~ .*rpm.* ]]; then
+            echo "ERROR: Could not restore the build cache required by RPM jobs"
+            exit 1
+        fi
         echo "WARNING: Build cache is not available, rebuilding all the artifacts"
     fi
 
@@ -295,7 +257,12 @@ else
     $(dry_run) bash -x ./bin/build_rpms.sh
 
     # Optionally run bootc image builds
-    if ${COMPOSER_CLI_BUILDS} ; then
+    if [[ "${CI_JOB_NAME:-}" =~ .*rpm.* ]]; then
+        # RPM jobs skip the bootc image build, which normally lints the Containerfiles.
+        $(dry_run) make -C "${ROOTDIR}" verify-containers
+        # No images are built: an empty list lets the mirror registry setup run
+        $(dry_run) truncate -s 0 "${CONTAINER_LIST}"
+    elif ${COMPOSER_CLI_BUILDS} ; then
         run_image_build
     else
         run_bootc_image_build
