@@ -13,3 +13,40 @@ reviews:
   labeling_instructions:
     - label: "ready-for-human-review"
       instructions: "Apply when CodeRabbit approves the PR with no outstanding comments or requested changes."
+  path_instructions:
+    - path: "test/suites/**/*.robot"
+      instructions: |
+        Review Robot Framework test changes against the edge test criteria
+        (source: openshift-eng/edge-tooling#355 — the generate-tests skill's
+        profile; a formal ADR will follow in openshift-eng/edge-context).
+        Apply these checks to every added or modified test:
+
+        - **Intent (C1)**: the test's [Documentation] states what it
+          verifies ("Verify that ...") and, where not obvious, one sentence
+          of why the failure mode matters. One-liner docs that force the
+          reviewer to reverse-engineer intent from the code are a finding.
+          No "see <file>.md" in place of content.
+        - **Traceability (C2)**: exactly one "Fulfills <TICKET> AC #n"
+          line per test, matching the feature ticket's acceptance
+          criteria. Duplicated Fulfills/Verifies blocks are a finding.
+          Tests with no ticket reference are a finding unless the PR
+          explains why.
+        - **Dedupe (C7)**: if the PR adds a test verifying a scenario an
+          existing test in the same suite already verifies, flag it as a
+          duplicate.
+        - **Consolidation (C8)**: separate tests that exercise the same
+          physical operations (same restarts, same setup) should be one
+          test with one keyword per assertion, each failing with its own
+          message. Flag test sets that multiply runtime without adding
+          coverage.
+        - **Teardown rules**: no "Run Keyword And Ignore Error" in any
+          teardown section — Robot teardowns already continue on failure.
+        - **No secret material in logs**: certificate subjects, keys, and
+          kubeconfig contents must not be printed into the Robot log;
+          assertion detail must be recoverable from junit messages and
+          the host journal instead.
+
+        These are checkable conventions, not judgment calls — style and
+        importance remain for human reviewers. When a criterion seems
+        wrong for a specific test, say so in the comment rather than
+        blocking silently; the criteria are challenged via the ADR.
