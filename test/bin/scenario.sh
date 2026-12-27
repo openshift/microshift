@@ -1065,12 +1065,6 @@ launch_vm() {
     for cfg_file in "${kickstart_idir}"/*.cfg ; do
         vm_initrd_inject+=" --initrd-inject ${cfg_file}"
     done
-    if "${rpm_kickstart}"; then
-        # Inject credentials directly, never through the served scenario directory.
-        vm_initrd_inject+=" --initrd-inject /tmp/subscription-manager-org"
-        vm_initrd_inject+=" --initrd-inject /tmp/subscription-manager-act-key"
-    fi
-
     # Implement retries on VM creation that can time out when pulling
     # ostree commits or any other installation error
     local vm_created=false
@@ -1087,21 +1081,44 @@ launch_vm() {
         # the bg job does not get its own TTY.
         # If the TTY is not provided, virt-install refuses
         # to attach to the console. `unbuffer` provides the TTY.
-        # shellcheck disable=SC2086
-        if ${timeout_install} unbuffer sudo virt-install \
-            --autoconsole text \
-            --graphics "${graphics_args}" \
-            --name "${full_vmname}" \
-            --vcpus "${vm_vcpus}" \
-            --memory "${vm_memory}" \
-            --disk "pool=${vm_pool_name},size=${vm_disksize}" \
-            ${vm_network_args} \
-            --events on_reboot=restart \
-            --noreboot \
-            ${vm_loc_args} \
-            --extra-args "${vm_extra_args}" \
-            ${vm_initrd_inject} \
-            --wait ; then
+        if (
+            credential_disk=()
+            if "${rpm_kickstart}"; then
+                # The stage-2 installer cannot see arbitrary initramfs files.
+                # Keep credentials on a separate read-only disc, outside artifacts.
+                credential_iso=$(mktemp "${vm_pool_dir}/rpm-credentials.XXXXXXXX") || exit 1
+                trap 'sudo rm -f -- "${credential_iso}"' EXIT
+                genisoimage -quiet -r -V USHIFT_RHSM -o "${credential_iso}" -graft-points \
+                    org=/tmp/subscription-manager-org \
+                    activation-key=/tmp/subscription-manager-act-key || exit 1
+                sudo chgrp qemu "${credential_iso}" || exit 1
+                chmod 0640 "${credential_iso}" || exit 1
+                credential_disk=(--disk "path=${credential_iso},device=cdrom,bus=scsi,target.dev=sdc,readonly=on")
+            fi
+
+            # shellcheck disable=SC2086
+            ${timeout_install} unbuffer sudo virt-install \
+                --autoconsole text \
+                --graphics "${graphics_args}" \
+                --name "${full_vmname}" \
+                --vcpus "${vm_vcpus}" \
+                --memory "${vm_memory}" \
+                --disk "pool=${vm_pool_name},size=${vm_disksize}" \
+                "${credential_disk[@]}" \
+                ${vm_network_args} \
+                --events on_reboot=restart \
+                --noreboot \
+                ${vm_loc_args} \
+                --extra-args "${vm_extra_args}" \
+                ${vm_initrd_inject} \
+                --wait || exit 1
+
+            if "${rpm_kickstart}"; then
+                sudo virsh detach-disk "${full_vmname}" sdc --config || exit 1
+                sudo rm -f -- "${credential_iso}" || exit 1
+                trap - EXIT
+            fi
+        ); then
 
             # Stop retrying when VM is created successfully
             vm_created=true

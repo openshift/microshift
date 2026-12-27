@@ -122,7 +122,8 @@ Templates use `REPLACE_*` placeholder variables substituted at runtime (e.g., `R
 
 RPM Kickstart registers the guest, pins the RHEL release, and installs the
 source-built MicroShift RPMs and, unless skipped, PCP in one DNF transaction. The
-hypervisor injects subscription credentials separately from the rendered files.
+hypervisor attaches subscription credentials on a temporary read-only disc
+and detaches it before first boot.
 The existing pre-Robot readiness check runs `microshift healthcheck` for these
 guests. Reused guests and runs without activation credentials use the existing
 post-boot setup. Dedicated `rpm-install` scenarios still boot without MicroShift.
