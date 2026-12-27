@@ -1417,8 +1417,8 @@ configure_fast_datapath_repo() {
 }
 
 # Configure a bare RHEL VM for RPM-based MicroShift testing.
-# Sets up firewall, RHSM, PCP, RPM repos, installs MicroShift from source-built
-# RPMs, and waits for all pods to be ready.
+# Sets up the firewall, RHSM, and RPM repos, then installs MicroShift from
+# source-built RPMs together with PCP (unless disabled) and waits for readiness.
 #
 # Arguments:
 #   vmname       -- VM name (e.g. "host1")
@@ -1448,7 +1448,6 @@ configure_rpm_scenario() {
     configure_vm_firewall "${vmname}"
     subscription_manager_register "${vmname}"
     run_command_on_vm "${vmname}" "sudo subscription-manager release --set ${rhel_version}"
-    configure_vm_pcp "${vmname}"
 
     configure_rhocp_repo "${RHOCP_MINOR_Y}"       "${MAJOR_VERSION}" "${MINOR_VERSION}"
     configure_rhocp_repo "${RHOCP_MINOR_Y_BETA}"  "${MAJOR_VERSION}" "${MINOR_VERSION}"
@@ -1460,7 +1459,14 @@ configure_rpm_scenario() {
     for pkg in "${optional_packages[@]}"; do
         packages+=("${pkg}-${target_version}")
     done
-    run_command_on_vm "${vmname}" "sudo dnf install -y --allowerasing ${packages[*]}"
+    if ! "${SKIP_PCP}"; then
+        packages+=(pcp-zeroconf)
+    fi
+    run_command_on_vm "${vmname}" "sudo dnf install -y --allowerasing ${packages[*]}" || return
+    if ! "${SKIP_PCP}" &&
+        ! run_command_on_vm "${vmname}" "sudo systemctl enable --now pmcd pmlogger" ; then
+        echo "WARNING: Failed to enable and start the PCP services on ${vmname}"
+    fi
     run_command_on_vm "${vmname}" "sudo systemctl enable --now microshift.service"
     run_command_on_vm "${vmname}" "sudo /usr/bin/microshift healthcheck --timeout 300s"
 }
