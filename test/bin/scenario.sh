@@ -744,17 +744,15 @@ wait_for_microshift_to_be_ready() {
     local -r vm_ip=$(get_vm_property "${vmname}" "ip")
     local -r full_vmname="$(full_vm_name "${vmname}")"
 
+    local skip_greenboot="${SKIP_GREENBOOT}"
     if [[ "$(get_vm_property "${vmname}" rpm_kickstart 2>/dev/null)" == "installed" ]]; then
-        if run_command_on_vm "${vmname}" "sudo /usr/bin/microshift healthcheck --timeout 300s"; then
-            record_junit "${vmname}" "pre_test_microshift_healthcheck" "OK"
-            return 0
-        fi
-        record_junit "${vmname}" "pre_test_microshift_healthcheck" "FAILED"
-        exit 1
+        # MicroShift is present at first boot. Wait for greenboot to finish its
+        # health check before Robot stops or restarts MicroShift.
+        skip_greenboot=false
     fi
 
     # Wait for MicroShift to be ready
-    if ! wait_for_greenboot "${full_vmname}" "${vm_ip}"; then
+    if ! SKIP_GREENBOOT="${skip_greenboot}" wait_for_greenboot "${full_vmname}" "${vm_ip}"; then
         record_junit "${vmname}" "pre_test_greenboot_check" "FAILED"
         exit 1
     fi

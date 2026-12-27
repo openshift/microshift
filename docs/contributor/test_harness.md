@@ -124,9 +124,10 @@ RPM Kickstart registers the guest, pins the RHEL release, and installs the
 source-built MicroShift RPMs and, unless skipped, PCP in one DNF transaction. The
 hypervisor attaches subscription credentials on a temporary read-only disc
 and detaches it before first boot.
-The existing pre-Robot readiness check runs `microshift healthcheck` for these
-guests. Reused guests and runs without activation credentials use the existing
-post-boot setup. Dedicated `rpm-install` scenarios still boot without MicroShift.
+Before Robot starts, the harness waits for the first-boot greenboot check to
+finish: it runs `microshift healthcheck` and can reboot the VM on failure.
+Reused guests and runs without activation credentials use the existing post-boot
+setup. Dedicated `rpm-install` scenarios still boot without MicroShift.
 
 ### Network Configurations
 
