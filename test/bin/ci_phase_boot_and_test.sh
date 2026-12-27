@@ -123,6 +123,15 @@ elif [[ "${SCENARIO_SOURCES}" =~ .*releases.* ]]; then
     export TEST_EXECUTION_TIMEOUT=60m
 fi
 
+# Standard scenarios often finish last; start them first to shorten the batch.
+scenarios=()
+for scenario in "${SCENARIOS_TO_RUN}"/*.sh; do
+    case "${scenario}" in
+        *@standard*.sh) scenarios=("${scenario}" "${scenarios[@]}") ;;
+        *) scenarios+=("${scenario}") ;;
+    esac
+done
+
 TEST_OK=true
 # shellcheck disable=SC2086
 if ! parallel \
@@ -131,7 +140,7 @@ if ! parallel \
     --results "${SCENARIO_INFO_DIR}/{/.}/boot_and_run.log" \
     --joblog "${BOOT_TEST_JOB_LOG}" \
     --delay 5 \
-    bash -x ./bin/scenario.sh "${scenario_action}" ::: "${SCENARIOS_TO_RUN}"/*.sh ; then
+    bash -x ./bin/scenario.sh "${scenario_action}" ::: "${scenarios[@]}" ; then
    TEST_OK=false
 fi
 
