@@ -12,7 +12,7 @@ https://github.com/openshift/csi-external-snapshotter embedded-component df7707f
 https://github.com/openshift/etcd embedded-component b5a4f8d079fbb04200251d5a6bc7c56f79d9d1e3
 https://github.com/openshift/kubernetes embedded-component 9d0cd441721c8d60e32d7b4348e1702039047de6
 https://github.com/openshift/kubernetes-kube-storage-version-migrator embedded-component d24bc4ab1720c439cb3f7b8748b7e2aa9fbfea4f
-https://github.com/openshift/machine-config-operator embedded-component 1094a86e676eebb3e01c692e8355a344c820d030
+https://github.com/openshift/machine-config-operator embedded-component a1131a6c7cf199afc3daf7865f9318bd340518c4
 https://github.com/openshift/openshift-controller-manager embedded-component 6a1bf7e388dc0f05436651e3bb8d0b44d8845a29
 https://github.com/openshift/operator-framework-olm embedded-component d97d7826c4a692b833ef50e4a5afad72e133c04a
 https://github.com/openshift/route-controller-manager embedded-component 4c126441740eac46b0153b280f13d9ed54195249
