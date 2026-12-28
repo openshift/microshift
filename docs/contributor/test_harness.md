@@ -204,3 +204,19 @@ Supporting scripts in `test/bin/`:
 | `mirror_registry.sh` | Local Quay registry for image caching |
 | `manage_hypervisor_config.sh` | libvirt networks, web server, monitoring setup |
 | `common.sh` | Shared variables and utility functions |
+| `vm_ram_budget.sh` | Guest RAM admission budget for the bootc periodic jobs |
+
+### Guest RAM Budget (bootc periodics)
+
+The bootc periodic jobs (`SCENARIO_SOURCES` matching `scenarios-bootc/el<N>/periodics`) limit the RAM configured for the scenario VMs running on the hypervisor. The aggregate must never exceed 120 GB (120,000,000,000 bytes), and scenarios are scheduled against a budget of 108 GiB (`VM_RAM_BUDGET_MIB=110592`). The budget only counts the guest RAM (`virt-install --memory`); QEMU and other hypervisor overhead must be monitored separately.
+
+For these jobs, `ci_phase_boot_and_test.sh` runs at most 24 scenarios at once with the `create-run-shutdown` action, and:
+
+- Before creating any VM, a scenario reserves the RAM of all its VMs, read from the `launch_vm` arguments of the scenario file (`--vm_memory`, or the `VM_DEFAULT_MEMORY_MIB` default of 4096 MiB). When the budget has no room, the scenario waits up to `VM_RAM_BUDGET_WAIT_TIMEOUT` seconds (1800 by default) and then fails with a `vm-ram-admission` JUnit failure and a report of the budget, the reservations and the libvirt domains in its `boot_and_run.log`. A scenario that needs more than the whole budget fails immediately. Waiting scenarios are not queued: the first one that fits when RAM is released is admitted.
+- `launch_vm` charges every VM to the scenario reservation before creating it. A VM that does not fit the reservation is only launched if the budget has room for the difference, without waiting.
+- When a scenario exits, passed or failed, its PCP, SOS and JUnit reports are saved first. Then its VMs are powered off and their RAM is returned to the budget only once libvirt shows them as shut off or removed. VMs that cannot be confirmed as off stay counted until a later admission check confirms them off, once their scenario process is gone; VMs recorded as retained after a failed power off are powered off again by that check.
+- VMs already running when the job starts are counted until they stop.
+
+The budget events of each scenario are saved in `scenario-info/<scenario>/vm-ram-budget.log`. At the end of the job, the boot and test log shows the budget summary and the sampled guest RAM of the running VMs, along with the hypervisor memory availability, memory pressure and QEMU RSS. The bootc release jobs sample the guest RAM without enforcing the budget.
+
+The budget only applies when `VM_RAM_BUDGET_MIB` is set and the scenario runs with the `create-run-shutdown` action. `ci_phase_boot_and_test.sh` unsets the variable for all the other jobs, and local `scenario.sh` runs do not set it. The logic is covered by `test/bin/tests/vm_ram_budget_test.sh`, run with `make verify-test-harness`, which uses fake `virsh` and `sudo` commands and needs no VMs.
