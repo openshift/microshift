@@ -1,4 +1,4 @@
 images:
   - name: quay.io/openshift/kube-metrics-server
     newName: quay.io/openshift-release-dev/ocp-v5.0-art-dev
-    digest: sha256:486fb3f71178c9df34a342eb115175325dd5be4ac1f5a8ea3b9e93af177b33a8
+    digest: sha256:b6fda12f166ad968b1673e56a87a4640e6840842f9d2cd481a161567184fde41
