@@ -1,0 +1,7 @@
+- cluster-ingress-operator embedded-component 47d5d36cacb3b2eae377cbd8591d0634363aa76a to 85876a91f84bf29e079fcfa76983a39876095d09
+  - df7b285 2026-10-28T18:03:21+00:00 address comments
+  - 9e75aae 2026-10-28T18:03:21+00:00 NE-2376: Remove restriction of unmanaged x-k8s.io
+
+- machine-config-operator embedded-component 97a3e3b560fdd2f297f84efa4474a9ad1d0d97dc to eedd66377389f681b9f42df398088d6473e7abd8
+  - 0578c1cc 2026-12-18T15:25:11+00:00 OCPBUGS-157792: certrotation: canonicalize IPs in cert hostnames
+
