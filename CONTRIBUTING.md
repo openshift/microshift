@@ -49,6 +49,7 @@ Pre-merge checks run via `scripts/verify/`:
 |--------|---------------|
 | `make verify-go` | golangci-lint, gofmt (Makefile target, not a script) |
 | `verify-shell.sh` | shellcheck for all bash scripts |
+| `make verify-test-harness` | Tests for the test harness scripts in `test/bin/tests/` (no VMs needed) |
 | `verify-rf.sh` | Robot Framework syntax (robocop) |
 | `verify-py.sh` | Python linting (flake8) |
 | `make lint-ansible` (`verify-ansible.sh`) | Ansible playbook and role linting |

@@ -140,7 +140,7 @@ verify: verify-fast
 
 # Fast verification checks that developers can/should run locally
 .PHONY: verify-fast
-verify-fast: verify-go verify-assets verify-sh verify-py verify-config verify-crds verify-rf
+verify-fast: verify-go verify-assets verify-sh verify-test-harness verify-py verify-config verify-crds verify-rf
 
 # Full verification checks that should run in CI
 # Note that jobs using podman (e.g. verify-containers) cannot run as part of
@@ -171,6 +171,14 @@ verify-golangci:
 .PHONY: verify-sh
 verify-sh:
 	./scripts/verify/verify-shell.sh
+
+# Tests for the test harness scripts that do not need VMs.
+# The timeout makes a hanging test fail instead of blocking the verification.
+.PHONY: verify-test-harness
+verify-test-harness:
+	for t in ./test/bin/tests/*_test.sh ; do \
+		echo "Running $${t}" && timeout --foreground --kill-after=60 900 "$${t}" || exit 1 ; \
+	done
 
 .PHONY: verify-py
 verify-py:
