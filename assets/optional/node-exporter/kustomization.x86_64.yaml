@@ -1,7 +1,7 @@
 images:
   - name: quay.io/openshift/kube-rbac-proxy
     newName: quay.io/openshift-release-dev/ocp-v5.0-art-dev
-    digest: sha256:812033cd590a3e5fc18a2c9a39a919db955f97f9f88bf54bdef0a88ec5a5d643
+    digest: sha256:ea8788bd87d971a9f4d76fde3253d11c52df741f8b89f6fe9206d188dd36be5c
   - name: quay.io/openshift/node-exporter
     newName: quay.io/openshift-release-dev/ocp-v5.0-art-dev
-    digest: sha256:3878a2735a6794279b9eb5d04efaaf9ebd21248fbd035483bc5aff0c6e59d303
+    digest: sha256:de1770ae0455d9ec619118a2f61402895282ff0a579bb5ae9143e18471d90e7d
