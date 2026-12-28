@@ -1,13 +1,9 @@
-- cluster-ingress-operator embedded-component 8e4c40f161d8341d640659ca2779a4294960c183 to 4b5aa7e735e7d8e5b232cdf7af4dcfd257c8151e
-  - 4a381a1 2026-12-17T10:17:48-05:00 OCPBUGS-90505: Guard subscriptionCache creation with OLM capability check
-  - 44f1b73 2026-12-17T10:17:48-05:00 OCPBUGS-90505: Guard OLM watches with capability check in gatewayclass controller
-  - 9ed5913 2026-12-17T10:17:48-05:00 Address review comments
-  - e79f5bc 2026-12-17T10:17:48-05:00 extend subscription unittest to contain expected subscription
-  - 92c40c5 2026-12-17T10:17:48-05:00 Address review comments and make pkg name a constant
-  - 40071e0 2026-12-17T10:17:48-05:00 Add unit tests for the new subscription conflict management logic
-  - bcfc821 2026-12-17T10:17:48-05:00 fix the logic to verify if package is installed
-  - 41637f3 2026-12-17T10:17:48-05:00 Add status conditions to OSSM subscription takeover
-  - f08f33f 2026-12-17T10:17:48-05:00 Address comments
-  - 1579659 2026-12-17T10:17:48-05:00 Add every ossm subscription to state and to related objects
-  - e5aab77 2026-12-17T10:17:47-05:00 NE-2224: Do not take over OSSM subscription
+- cluster-ingress-operator embedded-component 4b5aa7e735e7d8e5b232cdf7af4dcfd257c8151e to 4fd5febf4c6b10f9ff9ec6dcbe0cb7d5e6a40ff9
+  - 4523d99 2026-12-21T17:39:06Z make Istio alias test version-agnostic
+  - 82ba70f 2026-12-21T17:39:06Z resolve Istio alias for Sail installer
+  - 4aa42ef 2026-12-21T17:39:05Z bump to Istio 1.26.8-ossm-3.3.8 images for CVE fixes
+
+- machine-config-operator embedded-component 9627fbce870126e443fde89d588c48a803127223 to c9ad917c00c9a76a5b110f9fde0f370ebf36dada
+  - 6a502761 2026-12-18T15:18:20Z OCPBUGS-157792: certrotation: canonicalize IPs in cert hostnames
+  - 2faeec0d 2026-11-23T09:30:18-05:00 daemon & upgrademonitor: fix MCN stale current config edge case
 
