@@ -15,6 +15,8 @@ SCRIPTDIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 source "${SCRIPTDIR}/common.sh"
 # shellcheck source=test/bin/common_versions.sh
 source "${SCRIPTDIR}/common_versions.sh"
+# shellcheck source=test/bin/vm_ram_budget.sh
+source "${SCRIPTDIR}/vm_ram_budget.sh"
 
 LVM_SYSROOT_SIZE="15360"
 PULL_SECRET="${PULL_SECRET:-${HOME}/.pull-secret.json}"
@@ -890,7 +892,7 @@ launch_vm() {
     local vmname="host1"
     local network="default"
     local network_mtu=""
-    local vm_memory=4096
+    local vm_memory="${VM_DEFAULT_MEMORY_MIB}"
     local vm_vcpus=2
     local vm_disksize=20
     local fips_mode=0
@@ -952,6 +954,13 @@ launch_vm() {
 
     local -r vm_pool_name="${VM_POOL_BASENAME}-${full_vmname}"
     local -r vm_pool_dir="${VM_DISK_BASEDIR}/${vm_pool_name}"
+
+    # Charge the VM RAM to the guest RAM budget, when enabled, before the VM
+    # can start using it
+    if ! vm_ram_charge_vm "${SCENARIO}" "${full_vmname}" "${vm_memory}"; then
+        record_junit "${vmname}" "vm-ram-admission" "FAILED"
+        return 1
+    fi
 
     # See if the VM already exists
     if sudo virsh dominfo "${full_vmname}" 2>/dev/null; then
@@ -1803,12 +1812,26 @@ action_create() {
     # - Preserve the original exit code
     # - Log junit message on failure
     # - Override the exit code if sos report collection fails
+    # - Power off the VMs and release their guest RAM budget, when enabled,
+    #   only after the PCP, SOS and JUnit reports were saved
     # shellcheck disable=SC2154
     trap 'rc=$? ; \
         [ "${rc}" -ne 0 ] && record_junit "setup" "scenario_create_vms" "FAILED" ; \
         collect_pcp_reports || true ; \
         sos_report true || rc=1 ; \
-        close_junit ; exit "${rc}"' EXIT
+        close_junit ; \
+        vm_ram_reclaim_scenario "${SCENARIO}" || true ; \
+        exit "${rc}"' EXIT
+
+    # Reserve the RAM of all the scenario VMs, when the guest RAM budget is
+    # enabled, before creating any of them
+    if vm_ram_scenario_managed; then
+        if ! vm_ram_admit_scenario "${SCENARIO}" "${SCENARIO_SCRIPT}"; then
+            record_junit "setup" "vm-ram-admission" "FAILED"
+            return 1
+        fi
+        record_junit "setup" "vm-ram-admission" "OK"
+    fi
 
     check_dependencies
 
@@ -1862,12 +1885,16 @@ action_run() {
     # - Preserve the original exit code
     # - Log junit message on failure
     # - Override the exit code if sos report collection fails
+    # - Power off the VMs and release their guest RAM budget, when enabled,
+    #   only after the PCP, SOS and JUnit reports were saved
     # shellcheck disable=SC2154
     trap 'rc=$? ; \
         [ "${rc}" -ne 0 ] && record_junit "run" "scenario_run_tests" "FAILED" ; \
         collect_pcp_reports || true ; \
         sos_report true || rc=1 ; \
-        close_junit ; exit "${rc}"' EXIT
+        close_junit ; \
+        vm_ram_reclaim_scenario "${SCENARIO}" || true ; \
+        exit "${rc}"' EXIT
 
     if [ $# -eq 0 ]; then
         RUN_HOST_OVERRIDE=""
@@ -1894,7 +1921,9 @@ scenario.sh (create|boot|run|cleanup|rerun|recreate|login) scenario-script [args
   create-and-run -- create and run for the same scenario.
 
   create-run-shutdown -- Like create-and-run, but power off the VMs
-    when the tests pass. Failed scenarios keep their VMs running.
+    when the tests pass. Failed scenarios keep their VMs running, unless
+    the guest RAM budget is enabled (VM_RAM_BUDGET_MIB), in which case
+    the VMs of all scenarios are powered off after collecting diagnostics.
 
   cleanup -- Remove the VMs created for the scenario.
 
@@ -1949,18 +1978,31 @@ case "${action}" in
         action_run "$@"
         ;;
     create-run-shutdown)
+        # When the guest RAM budget is enabled, the scenario reserves the RAM
+        # of its VMs and the action traps power off the VMs of failed
+        # scenarios after saving their reports
+        VM_RAM_MANAGED_SCENARIO=true
         action_create "$@"
         action_run "$@"
         # Tests passed. Collect the artifacts while the VMs are still
         # running - the EXIT trap set by action_run only fires at process
         # exit, when the VMs are already off - then power the VMs down to
-        # return their CPU and memory to the hypervisor. Failed scenarios
-        # exit through the action traps above and keep their VMs running.
+        # return their CPU and memory to the hypervisor. Without the guest
+        # RAM budget, failed scenarios exit through the action traps above
+        # and keep their VMs running.
         rc=0
         collect_pcp_reports || true
         sos_report true || rc=1
-        trap "close_junit" EXIT
-        shutdown_scenario_vms || echo "WARNING: failed to shut down the VMs for ${SCENARIO}"
+        # With the guest RAM budget, save the JUnit report before the VMs
+        # are powered off and their RAM is released
+        if vm_ram_scenario_managed; then
+            trap - EXIT
+            close_junit
+            vm_ram_reclaim_scenario "${SCENARIO}" || true
+        else
+            trap "close_junit" EXIT
+            shutdown_scenario_vms || echo "WARNING: failed to shut down the VMs for ${SCENARIO}"
+        fi
         exit "${rc}"
         ;;
     *)

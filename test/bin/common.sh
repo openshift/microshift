@@ -32,6 +32,10 @@ VM_POOL_BASENAME="vm-storage"
 # The location for storage for the VMs.
 export VM_DISK_BASEDIR="${IMAGEDIR}/${VM_POOL_BASENAME}"
 
+# The default VM RAM in MiB, used by launch_vm and the guest RAM budget.
+# shellcheck disable=SC2034  # used elsewhere
+VM_DEFAULT_MEMORY_MIB=4096
+
 # The isolated network name used by some VMs.
 export VM_ISOLATED_NETWORK="isolated"
 

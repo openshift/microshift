@@ -8,6 +8,8 @@ export PS4='+ $(date "+%T.%N") ${BASH_SOURCE#$HOME/}:$LINENO \011'
 SCRIPTDIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 # shellcheck source=test/bin/common.sh
 source "${SCRIPTDIR}/common.sh"
+# shellcheck source=test/bin/vm_ram_budget.sh
+source "${SCRIPTDIR}/vm_ram_budget.sh"
 # Directory to crawl for scenarios when creating/running in batch mode.
 # The CI system will override this depending on the job its running.
 SCENARIO_SOURCES="${SCENARIO_SOURCES:-${TESTDIR}/scenarios}"
@@ -86,6 +88,7 @@ fi
 # and the c7g.metal instance has 64 cores / 128GiB.
 jobs_arg=""
 scenario_action="create-and-run"
+enforce_guest_ram_budget=false
 if [[ "${SCENARIO_SOURCES}" =~ c2cc ]]; then
     # Limit amount of parallel scenarios for the C2CC jobs
     # to avoid over-provisioning the resources.
@@ -121,6 +124,30 @@ elif [[ "${SCENARIO_SOURCES}" =~ .*releases.* ]]; then
     # pull images in parallel.
     export GREENBOOT_TIMEOUT=1200
     export TEST_EXECUTION_TIMEOUT=60m
+elif vm_ram_budget_lane "${SCENARIO_SOURCES}"; then
+    # Bootc periodic scenarios used to start all at once and keep their VMs
+    # until the end of the job, so the configured guest RAM could exceed the
+    # hypervisor allowance. Power off the VMs of every scenario once its
+    # diagnostics are collected, and admit scenarios against a guest RAM
+    # budget that accounts for all their VMs, including the ones that could
+    # not be confirmed as powered off. The job limit only bounds the number
+    # of scenario processes; the budget is what caps the guest RAM.
+    jobs_arg="-j 24"
+    scenario_action="create-run-shutdown"
+    enforce_guest_ram_budget=true
+    export VM_RAM_BUDGET_MIB="${VM_RAM_BUDGET_MIB:-${VM_RAM_DEFAULT_BUDGET_MIB}}"
+    export VM_RAM_BUDGET_DIR
+    vm_ram_budget_init "${SCENARIOS_TO_RUN}"
+fi
+
+# Only the lanes that initialized the guest RAM budget above may enforce it
+if ! "${enforce_guest_ram_budget}"; then
+    unset VM_RAM_BUDGET_MIB
+fi
+
+# Record the configured guest RAM of the running VMs over time
+if vm_ram_observed_lane "${SCENARIO_SOURCES}"; then
+    vm_ram_sampler_start
 fi
 
 TEST_OK=true
@@ -134,8 +161,11 @@ if ! parallel \
     bash -x ./bin/scenario.sh "${scenario_action}" ::: "${SCENARIOS_TO_RUN}"/*.sh ; then
    TEST_OK=false
 fi
+vm_ram_sampler_stop
 
 cat "${BOOT_TEST_JOB_LOG}"
+
+vm_ram_budget_summary || true
 
 echo "Boot and test phase complete"
 if ! "${TEST_OK}"; then
