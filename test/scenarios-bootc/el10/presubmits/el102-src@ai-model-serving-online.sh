@@ -23,7 +23,7 @@ scenario_create_vms() {
 
     # Increased disk size because of the additional embedded images (especially OVMS which is ~3.5GiB)
     LVM_SYSROOT_SIZE=20480 prepare_kickstart host1 kickstart-bootc.ks.template rhel102-bootc-source-optionals
-    launch_vm rhel102-bootc --vm_disksize 30 --vm_vcpus 4
+    launch_vm rhel102-bootc --vm_disksize 30 --vm_vcpus 4 --vm_memory 8192
 }
 
 scenario_remove_vms() {
