@@ -33,6 +33,14 @@ ${SCAP_DS_FILE}                 ${EMPTY}
 ${CIS_REQUIREMENTS_FILE}        ${EMPTY}
 ${CIS_HARDEN_FILE}              ${EMPTY}
 
+# Bounds for installing the Ansible dependencies listed in the requirements
+# file: attempts per install step, delay between attempts, and the per-attempt
+# timeout and grace period before the attempt is killed (both in seconds).
+${CIS_DEPS_ATTEMPTS}            3x
+${CIS_DEPS_RETRY_INTERVAL}      30s
+${CIS_DEPS_ATTEMPT_TIMEOUT}     300
+${CIS_DEPS_KILL_AFTER}          10
+
 # Rules that MicroShift is known to cause. Any new failure outside this
 # set means MicroShift introduced an unexpected CIS regression.
 @{KNOWN_MICROSHIFT_RULES}
@@ -117,13 +125,52 @@ Harden And Scan Baseline
     Run CIS Scan    ${OSCAP_BASELINE_FILE}
 
 Apply CIS Hardening
-    [Documentation]    Install prerequisites, upload assets, and run the CIS hardening playbook
-    Command Should Work    dnf install -y openscap-scanner scap-security-guide ansible-core
-    Command Should Work    ansible-galaxy collection install 'community.general:<10.0.0' ansible.posix
+    [Documentation]    Install prerequisites, upload assets, install the Ansible dependencies
+    ...    listed in the requirements file, and run the CIS hardening playbook
+    Command Should Work    dnf install -y openscap-scanner scap-security-guide ansible-core git-core
     SSHLibrary.Put File    ${CURDIR}/../../assets/cis/${CIS_REQUIREMENTS_FILE}    /tmp/cis-requirements.yml
     SSHLibrary.Put File    ${CURDIR}/../../assets/cis/${CIS_HARDEN_FILE}    /tmp/cis-harden.yml
-    Command Should Work    ansible-galaxy role install -r /tmp/cis-requirements.yml
+    Install CIS Ansible Dependencies    /tmp/cis-requirements.yml
     Run Hardening Playbook
+
+Install CIS Ansible Dependencies
+    [Documentation]    Install the collections and roles pinned in the requirements file
+    ...    from their Git sources, retrying each step a bounded number of times.
+    ...    A failure is reported as a CIS setup error, not as a CIS result.
+    [Arguments]    ${requirements_file}
+    TRY
+        Wait Until Keyword Succeeds    ${CIS_DEPS_ATTEMPTS}    ${CIS_DEPS_RETRY_INTERVAL}
+        ...    Ansible Galaxy Install Should Succeed    collection    --offline -r ${requirements_file}
+        Wait Until Keyword Succeeds    ${CIS_DEPS_ATTEMPTS}    ${CIS_DEPS_RETRY_INTERVAL}
+        ...    Ansible Galaxy Install Should Succeed    role    --no-deps --force -r ${requirements_file}
+    EXCEPT    AS    ${error}
+        Fail    CIS setup: failed to install Ansible dependencies: ${error}
+    END
+
+Ansible Galaxy Install Should Succeed
+    [Documentation]    Run one time-limited ansible-galaxy install attempt on the host.
+    ...    Fail with the install step, its exit code or a timeout diagnostic, and the last
+    ...    lines of its error output (stdout when stderr is empty). Full output is logged.
+    [Arguments]    ${content_type}    ${install_args}
+    VAR    ${step}=    ansible-galaxy ${content_type} install
+    ${ssh_timeout}=    Evaluate    int($CIS_DEPS_ATTEMPT_TIMEOUT) + int($CIS_DEPS_KILL_AFTER) + 30
+    TRY
+        ${stdout}    ${stderr}    ${rc}=    SSHLibrary.Execute Command
+        ...    timeout --kill-after=${CIS_DEPS_KILL_AFTER} ${CIS_DEPS_ATTEMPT_TIMEOUT} ${step} ${install_args}
+        ...    sudo=True    return_rc=True    return_stdout=True    return_stderr=True    timeout=${ssh_timeout}
+    EXCEPT    AS    ${ssh_error}
+        Fail    ${step} SSH execution failed or exceeded ${ssh_timeout}s: ${ssh_error}
+    END
+    Log    ${stdout}
+    Log    ${stderr}
+    ${output}=    Evaluate    "\\n".join(($stderr.strip() or $stdout.strip() or "(no output)").splitlines()[-20:])
+    IF    ${rc} == 124
+        Fail    ${step} timed out after ${CIS_DEPS_ATTEMPT_TIMEOUT}s (rc=124): ${output}
+    ELSE IF    ${rc} == 137 or ${rc} < 0
+        Fail    ${step} was killed (rc=${rc}), likely after the ${CIS_DEPS_ATTEMPT_TIMEOUT}s timeout: ${output}
+    ELSE IF    ${rc} != 0
+        Fail    ${step} failed (rc=${rc}): ${output}
+    END
 
 Reboot And Reconnect
     [Documentation]    Reboot the host and wait for SSH to come back.
