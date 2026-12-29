@@ -15,6 +15,8 @@ STAGING_DIR="${REPOROOT}/_output/staging"
 PULL_SECRET_FILE="${HOME}/.pull-secret.json"
 declare -a ARCHS=("amd64" "arm64")
 declare -A GOARCH_TO_UNAME_MAP=( ["amd64"]="x86_64" ["arm64"]="aarch64" )
+# Istio components that the operator deploys for MicroShift: the istiod control plane and the gateway proxies
+declare -a OSSM_RUNTIME_OPERANDS=("istiod" "proxy")
 
 title() {
     echo -e "\E[34m$1\E[00m";
@@ -40,19 +42,39 @@ check_preconditions() {
         echo "ERROR: oc is not present on the system - please install"
         exit 1
     fi
+
+    if ! hash curl; then
+        echo "ERROR: curl is not present on the system - please install"
+        exit 1
+    fi
 }
 
+# Downloads the official Gateway API Standard channel release artifact. Besides the CRDs, it
+# includes the safe-upgrades ValidatingAdmissionPolicy (and binding) shipped by upstream.
 download_gateway_api_manifests() {
-    dest="$1"
-    version="$2"
+    local -r dest="$1"
+    local -r version="$2"
+    local -r url="https://github.com/kubernetes-sigs/gateway-api/releases/download/v${version}/standard-install.yaml"
+    local -r manifest_file="${dest}/gateway.networking.k8s.io_crds.yaml"
+    local -r download_file="${manifest_file}.download"
 
-    title "downloading Gateway API manifests ${version}"
-    local GATEWAY_API_STAGING="${STAGING_DIR}/gateway-api"
-    rm -rf "${GATEWAY_API_STAGING}"
-    mkdir -p "${GATEWAY_API_STAGING}"
+    title "downloading Gateway API Standard channel manifests v${version}"
+    curl -fsSL --retry 3 -o "${download_file}" "${url}"
 
-    crd_file="${dest}/gateway.networking.k8s.io_crds.yaml"
-    oc kustomize "github.com/kubernetes-sigs/gateway-api/config/crd?ref=v${version}" > "${crd_file}"
+    # The artifact must contain CRDs, and every resource in it must be annotated with the
+    # requested bundle version and the Standard channel.
+    local crd_count
+    local unexpected
+    crd_count=$(yq ea '[select(.kind == "CustomResourceDefinition")] | length' "${download_file}")
+    unexpected=$(BUNDLE_VERSION="v${version}" yq ea '[select(.kind != null) |
+        select(.metadata.annotations["gateway.networking.k8s.io/bundle-version"] != strenv(BUNDLE_VERSION) or
+               .metadata.annotations["gateway.networking.k8s.io/channel"] != "standard") |
+        .kind + "/" + .metadata.name] | join(" ")' "${download_file}")
+    if [[ "${crd_count}" -eq 0 || -n "${unexpected}" ]]; then
+        >&2 echo "ERROR: ${url} has ${crd_count} CRDs and resources not annotated as v${version} Standard channel: '${unexpected}'"
+        return 1
+    fi
+    mv "${download_file}" "${manifest_file}"
 }
 
 # Runs each OSSM rebase step in sequence, commiting the step's output to git
@@ -126,6 +148,12 @@ download_ossm_operator_bundle_manifest() {
         return 1
       }
 
+      # Fail before any asset is updated if the bundle does not provide the images MicroShift needs
+      get_ossm_runtime_images "${PWD}/${csv}" > /dev/null || {
+        popd
+        return 1
+      }
+
       download_gateway_api_manifests "${PWD}" "${gateway_api_version}"
       extract_ossm_rbac_from_cluster_service_version "${PWD}" "${csv}" "${namespace}"
       extract_ossm_deploy_from_cluster_service_version "${PWD}" "${csv}" "${namespace}"
@@ -167,6 +195,60 @@ patch_image_values() {
 }
 
 
+# Prints the "name<TAB>image" pairs of the images used at runtime: the images of the operator Deployment
+# containers, which are referenced by container name (see patch_image_values), and the images of the
+# OSSM_RUNTIME_OPERANDS for the Istio version selected in the MicroShift Istio resource. The operator gets
+# the operand images of every Istio version it supports from the images.<version>.<component> annotations
+# of its Deployment, and the bundle lists them in .spec.relatedImages.
+get_ossm_runtime_images() {
+    local -r csv_manifest="$1"
+    local -r istio_manifest="${REPOROOT}/assets/optional/gateway-api/02-istio.yaml"
+
+    local istio_version
+    istio_version=$(yq '.spec.version' "${istio_manifest}") || return 1
+    if [[ ! "${istio_version}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+        >&2 echo "ERROR: ${istio_manifest} must select an exact Istio version, found '${istio_version}'"
+        return 1
+    fi
+
+    local containers
+    containers=$(yq '.spec.install.spec.deployments[].spec.template.spec.containers[] | [.name, .image] | @tsv' "${csv_manifest}") || return 1
+    if [[ -z "${containers}" ]]; then
+        >&2 echo "ERROR: no operator Deployment containers found in ${csv_manifest}"
+        return 1
+    fi
+    local -a images
+    mapfile -t images <<< "${containers}"
+
+    local component
+    local key
+    local image
+    local listed
+    for component in "${OSSM_RUNTIME_OPERANDS[@]}"; do
+        key="images.${istio_version//./_}.${component}"
+        image=$(KEY="${key}" yq '.spec.install.spec.deployments[].spec.template.metadata.annotations[strenv(KEY)] // ""' "${csv_manifest}") || return 1
+        if [[ -z "${image}" ]]; then
+            >&2 echo "ERROR: the OSSM bundle does not provide the ${component} image for Istio ${istio_version} selected in ${istio_manifest}"
+            return 1
+        fi
+        listed=$(IMAGE="${image}" yq '[.spec.relatedImages[] | select(.image == strenv(IMAGE))] | length' "${csv_manifest}") || return 1
+        if [[ "${listed}" == "0" ]]; then
+            >&2 echo "ERROR: ${image} (${key}) is not listed in the OSSM bundle relatedImages"
+            return 1
+        fi
+        images+=("${key//./_}"$'\t'"${image}")
+    done
+
+    local entry
+    for entry in "${images[@]}"; do
+        if [[ ! "${entry}" =~ $'\t'[^[:space:]]+@sha256:[0-9a-f]{64}$ ]]; then
+            >&2 echo "ERROR: '${entry}' is not an image pinned by digest"
+            return 1
+        fi
+    done
+    printf '%s\n' "${images[@]}" | LC_ALL=C sort -u
+}
+
 write_ossm_images_for_arch() {
     local arch="$1"
     title "Updating images for ${arch}"
@@ -180,6 +262,12 @@ write_ossm_images_for_arch() {
     local kustomization_arch_file="${REPOROOT}/assets/optional/gateway-api/kustomization.${GOARCH_TO_UNAME_MAP[${arch}]}.yaml"
     local gateway_api_release_json="${REPOROOT}/assets/optional/gateway-api/release-gateway-api-${GOARCH_TO_UNAME_MAP[${arch}]}.json"
 
+    local images
+    if ! images=$(get_ossm_runtime_images "${csv_manifest}"); then
+        >&2 echo "ERROR: failed to select the OSSM runtime images from ${csv_manifest}"
+        return 1
+    fi
+
     local base_release
     base_release=$(yq ".spec.version" "${csv_manifest}")
     jq -n "{\"release\": {\"base\": \"${base_release}\"}, \"images\": {}}" > "${gateway_api_release_json}"
@@ -187,10 +275,9 @@ write_ossm_images_for_arch() {
     cat <<EOF > "${kustomization_arch_file}"
 images:
 EOF
-    images=$(yq '.spec.relatedImages[].name?' "${csv_manifest}")
-    for image_name in ${images}; do
-        local new_image
-        new_image=$(yq ".spec.relatedImages[] | select(.name == \"${image_name}\") | .image" "${csv_manifest}")
+    local image_name
+    local new_image
+    while IFS=$'\t' read -r image_name new_image; do
         local new_image_name="${new_image%@*}"
         local new_image_digest="${new_image#*@}"
         cat <<EOF >> "${kustomization_arch_file}"
@@ -199,7 +286,7 @@ EOF
     digest: ${new_image_digest}
 EOF
         yq -i -o json ".images += {\"${image_name}\": \"${new_image}\"}" "${gateway_api_release_json}"
-    done
+    done <<< "${images}"
 }
 
 update_ossm_images() {

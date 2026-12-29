@@ -4,13 +4,16 @@ assets:
     src: ossm/amd64/
     no_clean: True
     files:
+      # The istioctl ConsoleCLIDownload, the servicemeshoperator3-metrics-reader ClusterRole and its
+      # ClusterRoleBinding for the openshift-monitoring Prometheus are not copied from the bundle
+      # because MicroShift provides neither the OpenShift console nor the OpenShift monitoring stack.
       # CRDs
+      - file: 00-extensions.istio.io_trafficextensions.yaml
+        src: extensions.istio.io_trafficextensions.yaml
       - file: 00-extensions.istio.io_wasmplugins.yaml
         src: extensions.istio.io_wasmplugins.yaml
       - file: 00-gateway.networking.k8s.io_crds.yaml
         src: gateway.networking.k8s.io_crds.yaml
-      - file: 00-metrics-reader_rbac.authorization.k8s.io_v1_clusterrole.yaml
-        src: metrics-reader_rbac.authorization.k8s.io_v1_clusterrole.yaml
       - file: 00-networking.istio.io_destinationrules.yaml
         src: networking.istio.io_destinationrules.yaml
       - file: 00-networking.istio.io_envoyfilters.yaml
@@ -33,10 +36,12 @@ assets:
         src: sailoperator.io_istiocnis.yaml
       - file: 00-sailoperator.io_istiorevisions.yaml
         src: sailoperator.io_istiorevisions.yaml
+      - file: 00-sailoperator.io_istiorevisiontags.yaml
+        src: sailoperator.io_istiorevisiontags.yaml
       - file: 00-sailoperator.io_istios.yaml
         src: sailoperator.io_istios.yaml
-      - file: 00-sailoperator.io_remoteistios.yaml
-        src: sailoperator.io_remoteistios.yaml
+      - file: 00-sailoperator.io_ztunnels.yaml
+        src: sailoperator.io_ztunnels.yaml
       - file: 00-security.istio.io_authorizationpolicies.yaml
         src: security.istio.io_authorizationpolicies.yaml
       - file: 00-security.istio.io_peerauthentications.yaml
@@ -67,6 +72,8 @@ assets:
       - file: 02-gatewayclass.yaml
         ignore: "Provided by MicroShift"
       - file: 02-istio.yaml
+        ignore: "Provided by MicroShift"
+      - file: 02-istiorevisiontag.yaml
         ignore: "Provided by MicroShift"
       # Kustomize files
       - file: kustomization.yaml
