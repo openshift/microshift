@@ -5,6 +5,7 @@ Documentation       Verify that MicroShift only introduces expected CIS Level 2
 ...                 every new failure belongs to a known set of rules inherent
 ...                 to Kubernetes container networking.
 
+Library             Collections
 Resource            ../../resources/common.resource
 Resource            ../../resources/oc.resource
 Resource            ../../resources/ostree-health.resource
