@@ -289,9 +289,6 @@ func ProvisionMetricsServerCerts(ctx context.Context, cfg *config.Config) error 
 	if err := waitForNamespace(ctx, clientset, metricsNamespace); err != nil {
 		return fmt.Errorf("waiting for namespace %s: %w", metricsNamespace, err)
 	}
-	if err := waitForMetricsServerServingCert(ctx, clientset); err != nil {
-		return fmt.Errorf("waiting for metrics-server serving cert: %w", err)
-	}
 
 	certsDir := cryptomaterial.CertsDirectory(config.DataDir)
 
@@ -363,6 +360,10 @@ func ProvisionMetricsServerCerts(ctx context.Context, cfg *config.Config) error 
 	}
 
 	klog.Infof("Provisioned metrics-server kubelet client cert and CA bundle")
+
+	if err := waitForMetricsServerServingCert(ctx, clientset); err != nil {
+		return fmt.Errorf("waiting for metrics-server serving cert: %w", err)
+	}
 	return nil
 }
 
