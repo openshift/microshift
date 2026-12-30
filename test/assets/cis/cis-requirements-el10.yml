@@ -2,6 +2,13 @@ roles:
   - name: ansible-role-rhel10-cis
     src: https://github.com/RedHatOfficial/ansible-role-rhel10-cis
     version: "0.1.80"
+# Collections are installed from release tags in their Git repositories rather
+# than from Ansible Galaxy. community.general stays below 10 as for RHEL 9.
+# ansible.posix 2.2 requires ansible-core 2.16 or newer, which RHEL 10 provides.
 collections:
-  - community.general
-  - ansible.posix
+  - name: https://github.com/ansible-collections/community.general.git
+    type: git
+    version: "9.5.13"
+  - name: https://github.com/ansible-collections/ansible.posix.git
+    type: git
+    version: "2.2.2"
