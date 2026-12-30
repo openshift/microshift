@@ -12,7 +12,9 @@ Suite Teardown      Logout MicroShift Host
 CRI-O Uses Overlay With Metacopy
     [Documentation]    Verify the active storage driver and mount options reported by CRI-O.
     ${status}=    Command Should Work    crio status config
-    ${config}=    Evaluate    tomli.loads($status)["crio"]    modules=tomli
+    # Robocop already requires tomli on runners older than Python 3.11.
+    ${toml}=    Evaluate    __import__("tomllib" if sys.version_info >= (3, 11) else "tomli")    modules=sys
+    ${config}=    Evaluate    $toml.loads($status)["crio"]
     Should Be Equal    ${config}[storage_driver]    overlay
     ${options}=    Evaluate    $config.get("storage_option", [])
     ${mount_options}=    Evaluate

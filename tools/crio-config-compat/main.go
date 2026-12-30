@@ -2,14 +2,19 @@
 package main
 
 import (
+	"context"
 	"errors"
 	"flag"
 	"fmt"
+	"log"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"time"
 )
+
+const rpmQueryTimeout = 30 * time.Second
 
 // Package pair from the COS10 amd64 and arm64 runs that reproduced the
 // incompatibility. On a bump, retest without the workaround before updating it.
@@ -21,7 +26,7 @@ func main() {
 	flag.Parse()
 
 	if err := run(filepath.Clean(*root), queryPackageVersions); err != nil {
-		_, _ = fmt.Fprintf(os.Stderr, "ERROR: %v\n", err) // Best effort; the command still exits nonzero.
+		diagnosticf("ERROR: %v", err)
 		os.Exit(1)
 	}
 }
@@ -51,10 +56,16 @@ func run(root string, queryVersions func(string) (string, error)) error {
 }
 
 func queryPackageVersions(root string) (string, error) {
-	cmd := exec.Command("rpm", "--root", root, "-q", "--qf",
+	ctx, cancel := context.WithTimeout(context.Background(), rpmQueryTimeout)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, "rpm", "--root", root, "-q", "--qf",
 		`%{NAME} %{EPOCHNUM}:%{VERSION}-%{RELEASE}\n`, "cri-o", "containers-common")
+	cmd.WaitDelay = time.Second
 	out, err := cmd.Output()
 	if err != nil {
+		if ctx.Err() != nil {
+			return "", fmt.Errorf("querying CRI-O packages in %s: %w", root, ctx.Err())
+		}
 		var exitErr *exec.ExitError
 		if errors.As(err, &exitErr) {
 			return "", fmt.Errorf("querying CRI-O packages in %s: %w: %s", root, err,
@@ -66,7 +77,14 @@ func queryPackageVersions(root string) (string, error) {
 }
 
 func infof(format string, args ...any) {
-	_, _ = fmt.Fprintf(os.Stderr, "INFO: "+format+"\n", args...) // Progress logging is best effort.
+	diagnosticf("INFO: "+format, args...)
+}
+
+func diagnosticf(format string, args ...any) {
+	message := fmt.Sprintf(format, args...)
+	if _, err := fmt.Fprintln(os.Stderr, message); err != nil {
+		log.New(os.Stdout, "", 0).Printf("%s (stderr write failed: %v)", message, err)
+	}
 }
 
 func pathExists(path string) (bool, error) {

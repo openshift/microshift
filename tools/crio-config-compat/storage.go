@@ -157,7 +157,12 @@ func loadStorageConfig(root string) (types.TomlConfig, map[string]toml.Key, erro
 		}
 		for _, key := range metadata.Keys() {
 			if !isAppendAttribute(key) {
-				sourceKeys[key.String()] = key
+				// TOML may omit parent tables from the metadata when
+				// only a nested table was declared.
+				for i := 1; i <= len(key); i++ {
+					path := key[:i]
+					sourceKeys[path.String()] = path
+				}
 			}
 		}
 	}

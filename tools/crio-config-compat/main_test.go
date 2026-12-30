@@ -213,6 +213,32 @@ auto-userns-min-size = 0
 	}
 }
 
+func TestPreserveZeroValuedStorageTable(t *testing.T) {
+	root := t.TempDir()
+	writeFixture(t, root, vendorConfigDir+"/storage.conf", "[storage]\ndriver = 'overlay'\n[storage.options.overlay]\nmountopt = 'nodev'\n")
+	writeFixture(t, root, localConfigDir+"/storage.conf.d/99-empty.conf", "[storage.options.overlay]\nmountopt = ''\n")
+	if err := configureStorage(root); err != nil {
+		t.Fatal(err)
+	}
+	var output struct {
+		Storage struct {
+			Options struct {
+				Overlay struct{ MountOpt string }
+			}
+		}
+	}
+	metadata, err := toml.DecodeFile(filepath.Join(root, crioStorageConf), &output)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !metadata.IsDefined("storage", "options", "overlay", "mountopt") || output.Storage.Options.Overlay.MountOpt != "" {
+		t.Fatal("expected an explicit empty overlay mountopt")
+	}
+	if metadata.IsDefined("storage", "options", "vfs") {
+		t.Fatal("an unspecified storage table was added")
+	}
+}
+
 func TestSignatureOverrides(t *testing.T) {
 	root := storageFixture(t)
 	writeFixture(t, root, vendorConfigDir+"/policy.json", `{"default":[{"type":"reject"}]}`)
