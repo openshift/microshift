@@ -5,6 +5,7 @@ Documentation       Verify that MicroShift only introduces expected CIS Level 2
 ...                 every new failure belongs to a known set of rules inherent
 ...                 to Kubernetes container networking.
 
+Library             Collections
 Resource            ../../resources/common.resource
 Resource            ../../resources/oc.resource
 Resource            ../../resources/ostree-health.resource
@@ -32,6 +33,14 @@ ${OSCAP_PROFILE}                xccdf_org.ssgproject.content_profile_cis
 ${SCAP_DS_FILE}                 ${EMPTY}
 ${CIS_REQUIREMENTS_FILE}        ${EMPTY}
 ${CIS_HARDEN_FILE}              ${EMPTY}
+
+# Bounds for installing the Ansible dependencies listed in the requirements
+# file: attempts per install step, delay between attempts, and the per-attempt
+# timeout and grace period before the attempt is killed (both in seconds).
+${CIS_DEPS_ATTEMPTS}            3x
+${CIS_DEPS_RETRY_INTERVAL}      30s
+${CIS_DEPS_ATTEMPT_TIMEOUT}     300
+${CIS_DEPS_KILL_AFTER}          10
 
 # Rules that MicroShift is known to cause. Any new failure outside this
 # set means MicroShift introduced an unexpected CIS regression.
@@ -117,13 +126,46 @@ Harden And Scan Baseline
     Run CIS Scan    ${OSCAP_BASELINE_FILE}
 
 Apply CIS Hardening
-    [Documentation]    Install prerequisites, upload assets, and run the CIS hardening playbook
-    Command Should Work    dnf install -y openscap-scanner scap-security-guide ansible-core
-    Command Should Work    ansible-galaxy collection install 'community.general:<10.0.0' ansible.posix
+    [Documentation]    Install prerequisites, upload assets, install the Ansible dependencies
+    ...    listed in the requirements file, and run the CIS hardening playbook
+    Command Should Work    dnf install -y openscap-scanner scap-security-guide ansible-core git-core
     SSHLibrary.Put File    ${CURDIR}/../../assets/cis/${CIS_REQUIREMENTS_FILE}    /tmp/cis-requirements.yml
     SSHLibrary.Put File    ${CURDIR}/../../assets/cis/${CIS_HARDEN_FILE}    /tmp/cis-harden.yml
-    Command Should Work    ansible-galaxy role install -r /tmp/cis-requirements.yml
+    Install CIS Ansible Dependencies    /tmp/cis-requirements.yml
     Run Hardening Playbook
+
+Install CIS Ansible Dependencies
+    [Documentation]    Install the collections and roles pinned in the requirements file
+    ...    from their Git sources, retrying each step a bounded number of times.
+    ...    A failure is reported as a CIS setup error, not as a CIS result.
+    [Arguments]    ${requirements_file}
+    TRY
+        Wait Until Keyword Succeeds    ${CIS_DEPS_ATTEMPTS}    ${CIS_DEPS_RETRY_INTERVAL}
+        ...    Ansible Galaxy Install Should Succeed    collection    --offline -r ${requirements_file}
+        Wait Until Keyword Succeeds    ${CIS_DEPS_ATTEMPTS}    ${CIS_DEPS_RETRY_INTERVAL}
+        ...    Ansible Galaxy Install Should Succeed    role    --no-deps --force -r ${requirements_file}
+    EXCEPT    AS    ${error}
+        Fail    CIS setup: failed to install Ansible dependencies: ${error}
+    END
+
+Ansible Galaxy Install Should Succeed
+    [Documentation]    Run one ansible-galaxy install attempt on the host, bounded by timeout(1)
+    ...    with a kill grace period and by an SSH command timeout. stdout and stderr are logged.
+    ...    A nonzero exit code fails with the install step, the exit code, and the last lines
+    ...    of stderr (stdout when stderr is empty). SSH errors are not caught here.
+    [Arguments]    ${content_type}    ${install_args}
+    VAR    ${step}=    ansible-galaxy ${content_type} install
+    ${ssh_timeout}=    Evaluate    int($CIS_DEPS_ATTEMPT_TIMEOUT) + int($CIS_DEPS_KILL_AFTER) + 30
+    ${stdout}    ${stderr}    ${rc}=    SSHLibrary.Execute Command
+    ...    timeout --kill-after=${CIS_DEPS_KILL_AFTER} ${CIS_DEPS_ATTEMPT_TIMEOUT} ${step} ${install_args}
+    ...    sudo=True    return_rc=True    return_stdout=True    return_stderr=True    timeout=${ssh_timeout}
+    ...    output_if_timeout=True
+    Log    ${stdout}
+    Log    ${stderr}
+    IF    ${rc} != 0
+        ${output}=    Evaluate    "\\n".join(($stderr.strip() or $stdout.strip() or "(no output)").splitlines()[-20:])
+        Fail    ${step} failed (rc=${rc}): ${output}
+    END
 
 Reboot And Reconnect
     [Documentation]    Reboot the host and wait for SSH to come back.
