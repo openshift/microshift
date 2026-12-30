@@ -149,27 +149,20 @@ Install CIS Ansible Dependencies
     END
 
 Ansible Galaxy Install Should Succeed
-    [Documentation]    Run one time-limited ansible-galaxy install attempt on the host.
-    ...    Fail with the install step, its exit code or a timeout diagnostic, and the last
-    ...    lines of its error output (stdout when stderr is empty). Full output is logged.
+    [Documentation]    Run one ansible-galaxy install attempt on the host, bounded by timeout(1)
+    ...    with a kill grace period and by an SSH command timeout. stdout and stderr are logged.
+    ...    A nonzero exit code fails with the install step, the exit code, and the last lines
+    ...    of stderr (stdout when stderr is empty). SSH errors are not caught here.
     [Arguments]    ${content_type}    ${install_args}
     VAR    ${step}=    ansible-galaxy ${content_type} install
     ${ssh_timeout}=    Evaluate    int($CIS_DEPS_ATTEMPT_TIMEOUT) + int($CIS_DEPS_KILL_AFTER) + 30
-    TRY
-        ${stdout}    ${stderr}    ${rc}=    SSHLibrary.Execute Command
-        ...    timeout --kill-after=${CIS_DEPS_KILL_AFTER} ${CIS_DEPS_ATTEMPT_TIMEOUT} ${step} ${install_args}
-        ...    sudo=True    return_rc=True    return_stdout=True    return_stderr=True    timeout=${ssh_timeout}
-    EXCEPT    AS    ${ssh_error}
-        Fail    ${step} SSH execution failed or exceeded ${ssh_timeout}s: ${ssh_error}
-    END
+    ${stdout}    ${stderr}    ${rc}=    SSHLibrary.Execute Command
+    ...    timeout --kill-after=${CIS_DEPS_KILL_AFTER} ${CIS_DEPS_ATTEMPT_TIMEOUT} ${step} ${install_args}
+    ...    sudo=True    return_rc=True    return_stdout=True    return_stderr=True    timeout=${ssh_timeout}
     Log    ${stdout}
     Log    ${stderr}
-    ${output}=    Evaluate    "\\n".join(($stderr.strip() or $stdout.strip() or "(no output)").splitlines()[-20:])
-    IF    ${rc} == 124
-        Fail    ${step} timed out after ${CIS_DEPS_ATTEMPT_TIMEOUT}s (rc=124): ${output}
-    ELSE IF    ${rc} == 137 or ${rc} < 0
-        Fail    ${step} was killed (rc=${rc}), likely after the ${CIS_DEPS_ATTEMPT_TIMEOUT}s timeout: ${output}
-    ELSE IF    ${rc} != 0
+    IF    ${rc} != 0
+        ${output}=    Evaluate    "\\n".join(($stderr.strip() or $stdout.strip() or "(no output)").splitlines()[-20:])
         Fail    ${step} failed (rc=${rc}): ${output}
     END
 
