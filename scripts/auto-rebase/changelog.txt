@@ -1,3 +1,4 @@
-- machine-config-operator embedded-component 1bbbf75c75fedd6a4d98a71954a78a534d7f29f6 to 5603de163f4dd3168f08fdfd49dbf7e6184e820a
-  - ebe48111 2026-12-21T15:19:11Z OCPBUGS-115146: Deduplicate OperatorDegraded warning at the event source
+- openshift-controller-manager embedded-component 726a0562818b68faccfa130ae7ea17ff42915418 to b389ca68da5f301d31cdbb4d3acbb0270f37b56f
+  - 8f5e80c 2026-11-06T01:24:05Z Address CVE-2026-116591
+  - 39a61c6 2026-11-06T01:24:05Z Address CVE-2026-116591 (vendor changes)
 
