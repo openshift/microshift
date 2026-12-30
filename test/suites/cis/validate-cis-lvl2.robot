@@ -159,6 +159,7 @@ Ansible Galaxy Install Should Succeed
     ${stdout}    ${stderr}    ${rc}=    SSHLibrary.Execute Command
     ...    timeout --kill-after=${CIS_DEPS_KILL_AFTER} ${CIS_DEPS_ATTEMPT_TIMEOUT} ${step} ${install_args}
     ...    sudo=True    return_rc=True    return_stdout=True    return_stderr=True    timeout=${ssh_timeout}
+    ...    output_if_timeout=True
     Log    ${stdout}
     Log    ${stderr}
     IF    ${rc} != 0
