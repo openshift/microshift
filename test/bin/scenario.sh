@@ -1417,20 +1417,66 @@ configure_fast_datapath_repo() {
 }
 
 # Configure a bare RHEL VM for RPM-based MicroShift testing.
-# Sets up firewall, RHSM, PCP, RPM repos, installs MicroShift from source-built
-# RPMs, and waits for all pods to be ready.
+# Sets up firewall, RHSM, PCP, RPM repos, and (unless --skip-install is given)
+# installs MicroShift from source-built RPMs and waits for healthcheck.
 #
 # Arguments:
 #   vmname       -- VM name (e.g. "host1")
 #   rhel_version -- e.g. "9.8" or "10.2"
-#   [extra...]   -- optional MicroShift subpackages to install alongside the
-#                   base microshift RPM (e.g. "microshift-ai-model-serving").
-#                   Each is pinned to the same locally-built version.
+#   [options / extra packages...]
+#     --skip-install          Skip installing/starting MicroShift (for suites
+#                             that test RPM installation directly).
+#     --with-previous-release Also enable Y-1 RHOCP and previous release repos
+#                             for RPM upgrade tests.
+#     <package>...            Optional MicroShift subpackages to install
+#                             alongside the base microshift RPM (e.g.
+#                             "microshift-ai-model-serving"), pinned to the
+#                             same locally-built version.
 configure_rpm_scenario() {
     local -r vmname="$1"
     local -r rhel_version="$2"
     shift 2
-    local -a optional_packages=("$@")
+
+    local skip_install=false
+    local with_previous_release=false
+    local -a optional_packages=()
+    while [[ $# -gt 0 ]]; do
+        case "$1" in
+            --skip-install)
+                skip_install=true
+                ;;
+            --with-previous-release)
+                with_previous_release=true
+                ;;
+            --*)
+                echo "ERROR: unknown option: $1" >&2
+                return 1
+                ;;
+            *)
+                optional_packages+=("$1")
+                ;;
+        esac
+        shift
+    done
+
+    configure_vm_firewall "${vmname}"
+    subscription_manager_register "${vmname}"
+    run_command_on_vm "${vmname}" "sudo subscription-manager release --set ${rhel_version}"
+    configure_vm_pcp "${vmname}"
+
+    configure_rhocp_repo "${RHOCP_MINOR_Y}"       "${MAJOR_VERSION}" "${MINOR_VERSION}"
+    configure_rhocp_repo "${RHOCP_MINOR_Y_BETA}"  "${MAJOR_VERSION}" "${MINOR_VERSION}"
+    configure_fast_datapath_repo
+
+    if "${with_previous_release}"; then
+        configure_rhocp_repo "${RHOCP_MINOR_Y1}"      "${PREVIOUS_MAJOR_VERSION}" "${PREVIOUS_MINOR_VERSION}"
+        configure_rhocp_repo "${RHOCP_MINOR_Y1_BETA}" "${PREVIOUS_MAJOR_VERSION}" "${PREVIOUS_MINOR_VERSION}"
+        configure_microshift_mirror "${PREVIOUS_RELEASE_REPO}"
+    fi
+
+    if "${skip_install}"; then
+        return 0
+    fi
 
     if [[ -z "${LOCAL_REPO}" ]]; then
         echo "ERROR: LOCAL_REPO is not set" >&2
@@ -1445,14 +1491,6 @@ configure_rpm_scenario() {
     target_version=$(local_rpm_version)
     local -r target_version
 
-    configure_vm_firewall "${vmname}"
-    subscription_manager_register "${vmname}"
-    run_command_on_vm "${vmname}" "sudo subscription-manager release --set ${rhel_version}"
-    configure_vm_pcp "${vmname}"
-
-    configure_rhocp_repo "${RHOCP_MINOR_Y}"       "${MAJOR_VERSION}" "${MINOR_VERSION}"
-    configure_rhocp_repo "${RHOCP_MINOR_Y_BETA}"  "${MAJOR_VERSION}" "${MINOR_VERSION}"
-    configure_fast_datapath_repo
     configure_microshift_mirror "${repo_url}"
 
     local -a packages=("microshift-${target_version}")
