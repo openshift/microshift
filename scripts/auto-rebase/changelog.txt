@@ -1,6 +1,0 @@
-- ovn-kubernetes image-amd64 302bfd1610f40fef35060cc608ac725b27fab9c4 to 65d68eb5b21330ab010283ccaa57e7e3625688a0
-  - aadaf09d 2026-12-22T16:17:57+02:00 ote: check cluster version for EVPN support
-  - bcdd322f 2026-12-21T19:12:04+02:00 ote: hard-code EVPN FG name
-  - fce45c6e 2026-12-21T19:10:34+02:00 ote: run MACSecurity tests when feature is enabled
-  - 7c87dc61 2026-12-21T18:55:38+02:00 ote: extedn ocp-infra-provider to have cluster-version
-
