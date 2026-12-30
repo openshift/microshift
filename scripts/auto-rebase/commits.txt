@@ -13,7 +13,7 @@ https://github.com/openshift/etcd embedded-component 3661ad725ea71f290acd26a01b2
 https://github.com/openshift/kubernetes embedded-component e19b06edc0f428a5a4fb6175090d677749e9a646
 https://github.com/openshift/kubernetes-kube-storage-version-migrator embedded-component c67b43a2519e63f02e4be27ae6c8d4edcbc75950
 https://github.com/openshift/machine-config-operator embedded-component 377ee3a9c65a68fa53ec383af8bf0f09648f4424
-https://github.com/openshift/openshift-controller-manager embedded-component 72964318318f2a65e66b766a288b2241e6a6c51e
+https://github.com/openshift/openshift-controller-manager embedded-component 66d26407d8e39a7027ef00589db0f37dad681987
 https://github.com/openshift/operator-framework-olm embedded-component 8fdfa673e1ee051aa848bb638e18387d0339d8ac
 https://github.com/openshift/route-controller-manager embedded-component ebe57a684ad9095c22adfd04c8b636fb7999c7e6
 https://github.com/openshift/service-ca-operator embedded-component 65de774e51f5a8e470b5392f1b9b4b17d9e2dd22
@@ -23,7 +23,7 @@ https://github.com/openshift/csi-external-snapshotter image-amd64 a570de6a368dab
 https://github.com/openshift/router image-amd64 97ee3f5ccc8a868bfc7273df15edc0b120755164
 https://github.com/openshift/router image-amd64 97ee3f5ccc8a868bfc7273df15edc0b120755164
 https://github.com/openshift/kube-rbac-proxy image-amd64 75554a0355eb0c9b25904102437a529703af89b8
-https://github.com/openshift/ovn-kubernetes image-amd64 ba12bbe7ab910ff3114f5518729fcfc195e20d9d
+https://github.com/openshift/ovn-kubernetes image-amd64 7b23ec35b4fc12c657cf7cb8a5d34b9b4d2b4107
 https://github.com/openshift/kubernetes image-amd64 e19b06edc0f428a5a4fb6175090d677749e9a646
 https://github.com/openshift/service-ca-operator image-amd64 65de774e51f5a8e470b5392f1b9b4b17d9e2dd22
 https://github.com/openshift/oc image-arm64 81244cca89714e8091488728e70b96ce08d1f6e3
@@ -32,6 +32,6 @@ https://github.com/openshift/csi-external-snapshotter image-arm64 a570de6a368dab
 https://github.com/openshift/router image-arm64 97ee3f5ccc8a868bfc7273df15edc0b120755164
 https://github.com/openshift/router image-arm64 97ee3f5ccc8a868bfc7273df15edc0b120755164
 https://github.com/openshift/kube-rbac-proxy image-arm64 75554a0355eb0c9b25904102437a529703af89b8
-https://github.com/openshift/ovn-kubernetes image-arm64 ba12bbe7ab910ff3114f5518729fcfc195e20d9d
+https://github.com/openshift/ovn-kubernetes image-arm64 7b23ec35b4fc12c657cf7cb8a5d34b9b4d2b4107
 https://github.com/openshift/kubernetes image-arm64 e19b06edc0f428a5a4fb6175090d677749e9a646
 https://github.com/openshift/service-ca-operator image-arm64 65de774e51f5a8e470b5392f1b9b4b17d9e2dd22
