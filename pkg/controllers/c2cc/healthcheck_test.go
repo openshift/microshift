@@ -11,6 +11,7 @@ import (
 	fakeclientset "github.com/openshift/microshift/pkg/generated/clientset/versioned/fake"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	apivalidation "k8s.io/apimachinery/pkg/api/validation"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	ktesting "k8s.io/client-go/testing"
@@ -25,12 +26,18 @@ func TestCrNameForRemote(t *testing.T) {
 		{"IPv4", "10.100.0.2", "c2cc-10-100-0-2"},
 		{"IPv6", "fd00::2", "c2cc-fd00--2"},
 		{"IPv6 full", "2001:db8::1", "c2cc-2001-db8--1"},
+		{"IPv6 trailing double-colon", "2001:db8:1:2:3:4::", "c2cc-2001-db8-1-2-3-4--0"},
+		{"IPv6 short trailing double-colon", "fd00:1::", "c2cc-fd00-1--0"},
+		{"IPv6 trailing single zero group", "fd00::1:0", "c2cc-fd00--1-0"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			ip := net.ParseIP(tt.nextHop)
 			require.NotNil(t, ip)
-			assert.Equal(t, tt.expected, crNameForRemote(ip))
+
+			got := crNameForRemote(ip)
+			assert.Equal(t, tt.expected, got)
+			assert.Empty(t, apivalidation.NameIsDNSSubdomain(got, false), "generated CR name %q must be a valid DNS1123 subdomain", got)
 		})
 	}
 }
