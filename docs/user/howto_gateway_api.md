@@ -21,30 +21,37 @@ For the purpose of this document only the first RPM is required.
 Once installed you should be able to see the gateway api resources in the api server:
 ```bash
 # Available resources for gateway api functionality. Note that not all of these are used/supported.
-$ oc api-resources  | egrep "istio|gateway"
-wasmplugins                                             extensions.istio.io/v1alpha1        true         WasmPlugin
-gatewayclasses                      gc                  gateway.networking.k8s.io/v1        false        GatewayClass
-gateways                            gtw                 gateway.networking.k8s.io/v1        true         Gateway
-grpcroutes                                              gateway.networking.k8s.io/v1        true         GRPCRoute
-httproutes                                              gateway.networking.k8s.io/v1        true         HTTPRoute
-referencegrants                     refgrant            gateway.networking.k8s.io/v1beta1   true         ReferenceGrant
-destinationrules                    dr                  networking.istio.io/v1              true         DestinationRule
-envoyfilters                                            networking.istio.io/v1alpha3        true         EnvoyFilter
-gateways                            gw                  networking.istio.io/v1              true         Gateway
-proxyconfigs                                            networking.istio.io/v1beta1         true         ProxyConfig
-serviceentries                      se                  networking.istio.io/v1              true         ServiceEntry
-sidecars                                                networking.istio.io/v1              true         Sidecar
-virtualservices                     vs                  networking.istio.io/v1              true         VirtualService
-workloadentries                     we                  networking.istio.io/v1              true         WorkloadEntry
-workloadgroups                      wg                  networking.istio.io/v1              true         WorkloadGroup
-istiocnis                                               sailoperator.io/v1alpha1            false        IstioCNI
-istiorevisions                      istiorev            sailoperator.io/v1alpha1            false        IstioRevision
-istios                                                  sailoperator.io/v1alpha1            false        Istio
-remoteistios                                            sailoperator.io/v1alpha1            false        RemoteIstio
-authorizationpolicies               ap                  security.istio.io/v1                true         AuthorizationPolicy
-peerauthentications                 pa                  security.istio.io/v1                true         PeerAuthentication
-requestauthentications              ra                  security.istio.io/v1                true         RequestAuthentication
-telemetries                         telemetry           telemetry.istio.io/v1               true         Telemetry
+$ oc api-resources | grep -E "istio|gateway|sailoperator"
+trafficextensions                                 extensions.istio.io/v1alpha1      true         TrafficExtension
+wasmplugins                                       extensions.istio.io/v1alpha1      true         WasmPlugin
+backendtlspolicies                  btlspolicy    gateway.networking.k8s.io/v1      true         BackendTLSPolicy
+gatewayclasses                      gc            gateway.networking.k8s.io/v1      false        GatewayClass
+gateways                            gtw           gateway.networking.k8s.io/v1      true         Gateway
+grpcroutes                                        gateway.networking.k8s.io/v1      true         GRPCRoute
+httproutes                                        gateway.networking.k8s.io/v1      true         HTTPRoute
+listenersets                        lset          gateway.networking.k8s.io/v1      true         ListenerSet
+referencegrants                     refgrant      gateway.networking.k8s.io/v1      true         ReferenceGrant
+tcproutes                                         gateway.networking.k8s.io/v1      true         TCPRoute
+tlsroutes                                         gateway.networking.k8s.io/v1      true         TLSRoute
+udproutes                                         gateway.networking.k8s.io/v1      true         UDPRoute
+destinationrules                    dr            networking.istio.io/v1            true         DestinationRule
+envoyfilters                                      networking.istio.io/v1alpha3      true         EnvoyFilter
+gateways                            gw            networking.istio.io/v1            true         Gateway
+proxyconfigs                                      networking.istio.io/v1beta1       true         ProxyConfig
+serviceentries                      se            networking.istio.io/v1            true         ServiceEntry
+sidecars                                          networking.istio.io/v1            true         Sidecar
+virtualservices                     vs            networking.istio.io/v1            true         VirtualService
+workloadentries                     we            networking.istio.io/v1            true         WorkloadEntry
+workloadgroups                      wg            networking.istio.io/v1            true         WorkloadGroup
+istiocnis                                         sailoperator.io/v1                false        IstioCNI
+istiorevisions                      istiorev      sailoperator.io/v1                false        IstioRevision
+istiorevisiontags                   istiorevtag   sailoperator.io/v1                false        IstioRevisionTag
+istios                                            sailoperator.io/v1                false        Istio
+ztunnels                                          sailoperator.io/v1                false        ZTunnel
+authorizationpolicies               ap            security.istio.io/v1              true         AuthorizationPolicy
+peerauthentications                 pa            security.istio.io/v1              true         PeerAuthentication
+requestauthentications              ra            security.istio.io/v1              true         RequestAuthentication
+telemetries                         telemetry     telemetry.istio.io/v1             true         Telemetry
 
 # A gateway class for applications to use gateways on
 $ oc get gatewayclass openshift-gateway-api -o yaml
@@ -74,6 +81,17 @@ istiod-openshift-gateway-api   1/1     1            1           26h
 servicemesh-operator3          1/1     1            1           26h
 ```
 There are also additional roles and role bindings, not shown here for brevity.
+
+The Gateway API CRDs come from the upstream Standard channel release bundle. The installed bundle version is available in the CRD annotations:
+```bash
+$ oc get crd gateways.gateway.networking.k8s.io -o jsonpath='{.metadata.annotations.gateway\.networking\.k8s\.io/bundle-version}'
+v1.7.1
+```
+The Gateway API resources are handled by the Istio controller that the bundled OpenShift Service Mesh operator deploys. Not all the installed CRDs are handled by it: `UDPRoute` resources are accepted by the API server, but they are ignored and do not get any status.
+
+The `default` `IstioRevisionTag` makes the `openshift-gateway-api` control plane handle the gateways that do not select a control plane revision with the `istio.io/rev` label.
+
+The bundle also includes the upstream `safe-upgrades.gateway.networking.k8s.io` `ValidatingAdmissionPolicy` and its binding. They reject installing Gateway API CRDs older than v1.7.0, as well as Experimental channel CRDs on top of the installed Standard channel CRDs. MicroShift creates them again on every start while the `microshift-gateway-api` RPM is installed, and while they exist, older Gateway API CRDs cannot be applied, including those shipped by older MicroShift releases.
 
 ## Configuring Gateways
 In order to use the feature we need an application that we want to expose through a gateway, a gateway, and some routes.
@@ -283,25 +301,104 @@ server: istio-envoy
 content-length: 0
 ```
 
+## Upgrading from a release based on OpenShift Service Mesh 3.0 Technology Preview
+> **Warning:** Upgrading in place from a MicroShift release whose `microshift-gateway-api` RPM is based on OpenShift Service Mesh 3.0 Technology Preview is not supported.
+
+Those releases install the `istios`, `istiorevisions` and `istiocnis` `sailoperator.io` CRDs with `v1alpha1` as their storage version, while this release, based on the current OpenShift Service Mesh operator, only defines their `v1` version. The API server rejects the update of a CRD that removes a version listed in its `status.storedVersions`, so the manifests of this release cannot be applied on top of those of a previous release, and the Service Mesh operator fails to start.
+
+With the default manifest paths, MicroShift applies the `000-microshift-gateway-api` manifests before the manifests of the other optional RPMs in `/usr/lib/microshift/manifests.d`, and before the manifests in `/etc/microshift/manifests` and `/etc/microshift/manifests.d`. On every start, MicroShift retries the failing manifests every 10 seconds for up to 10 minutes, and only then applies those other manifests.
+
+### Reinstalling the Gateway API add-on
+On RPM-based systems, remove the Gateway API add-on of the previous release before you update MicroShift, then install the add-on of the new release. Run these steps while the previous release is still installed. They do not cover ostree and bootc systems, or systems where the new release is already installed.
+
+> **Note:** These steps were checked on a test API server without a MicroShift host. They have not been validated end to end on an RPM-based system.
+
+> **Warning:** Reinstalling permanently deletes the Gateway API and Istio resources, including the `Gateway`, `HTTPRoute`, `GRPCRoute` and `ReferenceGrant` resources that you created, and it does not keep a copy of them. Keep your own manifests of these resources to create them again. Gateway traffic can stop as soon as the control plane is deleted, and it only resumes after you create the gateways again with the new release. Updating MicroShift also restarts MicroShift or the host, which can interrupt other workloads.
+
+1. With the previous release running, remove the Gateway API add-on as described in [Uninstall](#uninstall), including its checks and stop conditions.
+
+2. Update MicroShift, following the MicroShift update procedure for RPM-based systems. Before you restart MicroShift or reboot the host, as that procedure requires, install the add-on RPMs of the new release:
+   ```bash
+   $ sudo dnf update microshift
+   $ sudo dnf install -y microshift-gateway-api microshift-gateway-api-release-info
+   $ sudo systemctl restart microshift
+   ```
+   For a minor-version update, reboot the host instead of restarting MicroShift.
+
+3. Verify the new control plane. Do not continue until both checks succeed:
+   ```bash
+   $ oc get crd istios.sailoperator.io -o jsonpath='{.status.storedVersions}'
+   ["v1"]
+   $ sudo microshift healthcheck --namespace openshift-gateway-api --deployments servicemesh-operator3,istiod-openshift-gateway-api --timeout 300s
+   ```
+
+4. Create your Gateway API resources again from your own manifests, and verify every gateway and route:
+   ```bash
+   $ oc wait gateways.gateway.networking.k8s.io/<name> -n <namespace> --for=condition=Programmed --timeout=5m
+   $ oc get httproutes.gateway.networking.k8s.io <name> -n <namespace> -o jsonpath='{.status.parents[*].conditions[?(@.type=="Accepted")].status}'
+   True
+   ```
+   Check every `HTTPRoute` and `GRPCRoute` in the same way. Then send requests through each gateway, as shown in [Configuring Gateways](#configuring-gateways).
+
 ## Uninstall
-Gateway API is installed through RPM packages, therefore removing them will erase the files for all the new manifests.
-```bash
-$ sudo dnf remove -y microshift-gateway-api-release-info microshift-gateway-api
-```
+Removing the Gateway API add-on permanently deletes the Gateway API and Istio resources in all namespaces, including the `Gateway`, `HTTPRoute`, `GRPCRoute` and `ReferenceGrant` resources that you created. Gateway traffic stops. Your `Secret`, `Service` and application resources are kept, but the `Deployment` and `Service` that istiod created for each gateway are deleted with the gateway. The `openshift-gateway-api` namespace is kept.
 
-However, this is not enough because the resources remain installed in etcd. To completely remove Gateway API resources we need to do the following:
-* Remove the user defined `Gateway`, `HTTPRoute` and `GRPCRoute` resources. These depend on your application.
-* Remove `openshift-gateway-api` namespace. This will remove all the namespaced resources.
-  ```bash
-  $ oc delete namespace openshift-gateway-api
-  ```
-* Remove `ClusterRole` and `ClusterRoleBindings`.
-  ```bash
-  $ oc get clusterrole | grep -E "openshift-gateway-api|servicemesh-operator" | awk '{print $1}' | xargs oc delete clusterrole
-  $ oc delete clusterrolebinding | grep -E "openshift-gateway-api|servicemesh-operator" | awk '{print $1}' | xargs oc delete clusterrolebinding
-  ```
-* Remove CRD definitions.
-  ```bash
-  $ oc get crd | grep -E "gateway|istio" | awk '{print $1}' | xargs oc delete crd
-  ```
+1. Check that the add-on is the only user of the Gateway API, Istio and Service Mesh CRDs and of the `safe-upgrades.gateway.networking.k8s.io` admission policy, because they are deleted for the whole cluster. These commands do not change anything, and they only show indicators of other users, not proof that there are none. For example, the role check does not show roles that grant access to all API groups with `*`:
+   ```bash
+   $ oc get $(oc api-resources --api-group=sailoperator.io -o name | paste -sd, -) -o name
+   istiorevision.sailoperator.io/openshift-gateway-api
+   istio.sailoperator.io/openshift-gateway-api
+   $ oc get gatewayclasses.gateway.networking.k8s.io -o custom-columns=NAME:.metadata.name,CONTROLLER:.spec.controllerName
+   NAME                    CONTROLLER
+   istio                   openshift.io/gateway-controller
+   istio-remote            istio.io/unmanaged-gateway
+   openshift-gateway-api   openshift.io/gateway-controller
+   $ oc get $(oc api-resources --api-group=gateway.networking.k8s.io --namespaced -o name | paste -sd, -) -A -o custom-columns=KIND:.kind,NAMESPACE:.metadata.namespace,NAME:.metadata.name,OWNER:.metadata.ownerReferences[*].kind
+   $ oc get $(oc api-resources -o name | grep -E '\.istio\.io$' | paste -sd, -) -A
+   No resources found
+   $ oc get clusterroles,roles -A --no-headers -o custom-columns=KIND:.kind,NAMESPACE:.metadata.namespace,NAME:.metadata.name,API_GROUPS:.rules[*].apiGroups | grep -E 'gateway\.networking\.k8s\.io|\.istio\.io|sailoperator\.io' | awk '{print $1, $2, $3}'
+   ClusterRole <none> istio-reader-clusterrole-openshift-gateway-api-openshift-gateway-api
+   ClusterRole <none> istiod-clusterrole-openshift-gateway-api-openshift-gateway-api
+   ClusterRole <none> servicemesh-operator3
+   Role openshift-gateway-api istiod-openshift-gateway-api
+   $ oc get deployment servicemesh-operator3 -n openshift-gateway-api
+   NAME                    READY   UP-TO-DATE   AVAILABLE   AGE
+   servicemesh-operator3   1/1     1            1           26h
+   ```
+   The `sailoperator.io` resources of the add-on are the `openshift-gateway-api` `Istio` and `IstioRevision` resources, and, in releases based on the current OpenShift Service Mesh operator, the `default` `IstioRevisionTag` resource. Stop, and do not remove the add-on, if a command fails, or if:
+   * There are other `sailoperator.io` resources. Another Service Mesh installation uses the same CRDs.
+   * A `GatewayClass` has a controller other than `openshift.io/gateway-controller` or `istio.io/unmanaged-gateway`. Another Gateway API implementation uses the Gateway API CRDs.
+   * A Gateway API resource has an owner. Another controller manages it.
+   * There are Istio resources, such as `VirtualService` or `DestinationRule` resources. The add-on does not create them.
+   * A role other than the four roles in the example grants access to these APIs. Other software is allowed to use them, such as the AI Model Serving, cert-manager or kube-state-metrics add-ons.
+   * The `servicemesh-operator3` deployment is not ready. It must remove the control plane in step 3.
+   * You cannot positively confirm, as the administrator, that no software other than the add-on uses these CRDs or the admission policy.
 
+2. Remove the RPM packages, so that MicroShift no longer applies the add-on manifests. The resources remain in the cluster until you delete them in the next steps.
+   ```bash
+   $ sudo dnf remove -y microshift-gateway-api-release-info microshift-gateway-api
+   ```
+
+3. Delete the `IstioRevisionTag` and `Istio` resources, and wait until the Service Mesh operator removes the control plane, including its webhook configurations. Releases based on OpenShift Service Mesh 3.0 Technology Preview do not have the `IstioRevisionTag` resource: skip the first command on them. Run the commands one at a time. Each `oc delete` command waits up to five minutes for the resource to be gone, including the removal of its finalizers. Do not remove finalizers. If a deletion or a wait times out, stop, and do not continue with the later commands and steps: check the logs of the operator with `oc logs deployment/servicemesh-operator3 -n openshift-gateway-api`.
+   ```bash
+   $ oc delete istiorevisiontags.sailoperator.io default --timeout=5m
+   $ oc delete istios.sailoperator.io openshift-gateway-api --timeout=5m
+   $ oc wait --for=delete istiorevisions.sailoperator.io/openshift-gateway-api --timeout=5m
+   $ oc wait --for=delete deployment/istiod-openshift-gateway-api -n openshift-gateway-api --timeout=5m
+   ```
+
+4. Delete the CRDs of the add-on, with all of their resources, and the Gateway API `ValidatingAdmissionPolicy` and its binding. The lists include the CRDs of all releases, and `--ignore-not-found` skips the CRDs that a release does not have. If a deletion does not finish, do not remove finalizers.
+   ```bash
+   $ oc delete crd --ignore-not-found {backendtlspolicies,gatewayclasses,gateways,grpcroutes,httproutes,listenersets,referencegrants,tcproutes,tlsroutes,udproutes}.gateway.networking.k8s.io
+   $ oc delete crd --ignore-not-found {destinationrules,envoyfilters,gateways,proxyconfigs,serviceentries,sidecars,virtualservices,workloadentries,workloadgroups}.networking.istio.io {authorizationpolicies,peerauthentications,requestauthentications}.security.istio.io telemetries.telemetry.istio.io {trafficextensions,wasmplugins}.extensions.istio.io
+   $ oc delete crd --ignore-not-found {istiocnis,istiorevisions,istiorevisiontags,istios,remoteistios,ztunnels}.sailoperator.io
+   $ oc delete validatingadmissionpolicybinding,validatingadmissionpolicy safe-upgrades.gateway.networking.k8s.io --ignore-not-found
+   ```
+
+5. Delete the Service Mesh operator and its permissions:
+   ```bash
+   $ oc delete deployment/servicemesh-operator3 service/servicemesh-operator3-metrics-service serviceaccount/servicemesh-operator3 role/servicemesh-operator3 rolebinding/servicemesh-operator3 -n openshift-gateway-api --ignore-not-found
+   $ oc delete clusterrolebinding/servicemesh-operator3 clusterrole/servicemesh-operator3 --ignore-not-found
+   ```
+
+The `openshift-gateway-api` namespace remains, with any objects that you created in it and the objects that istiod created at run time, such as the `istio-ca-secret` Secret with its certificate authority. istiod also leaves an `istio-ca-root-cert` ConfigMap in other namespaces. A new installation of the add-on uses the namespace and the certificate authority again, and keeps the `istio-ca-root-cert` ConfigMaps up to date.
