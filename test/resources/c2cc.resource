@@ -544,6 +544,9 @@ RemoteCluster CR Name From IP
     [Arguments]    ${ip}
     ${dashed}=    Replace String    ${ip}    .    -
     ${dashed}=    Replace String    ${dashed}    :    -
+    IF    '${dashed}'.endswith('-')
+        VAR    ${dashed}=    ${dashed}0
+    END
     RETURN    c2cc-${dashed}
 
 Primary NextHop IP For Host
