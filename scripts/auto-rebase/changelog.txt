@@ -1,17 +1,7 @@
-- cluster-ingress-operator embedded-component b90068a57d6ae0139a8a8717f1e16f15407882f7 to 86e876a74dca27c91e0e3166b6885684de9f8339
-  - 78300d0 2026-12-11T12:50:34Z OCPBUGS-106014: Adapt Sail RBAC to OSSM 3.3.8
-  - 0cca090 2026-11-04T13:16:23Z OCPBUGS-105442: improve Sail RBAC verification
-  - b28ec61 2026-11-04T13:16:02Z OCPBUGS-105442: Remove escalate/bind from Sail Library ClusterRole
+- machine-config-operator embedded-component 43b4ca56d5343d878a36848dc68ce21816033cb5 to f65f0c6becf48812d2a8e36ac5682dff59732445
+  - b1433261 2026-12-11T15:07:18Z OCPBUGS-156064: on-prem: time out API VIP sessions to unreachable masters
 
-- machine-config-operator embedded-component dad921b43424974057af8215e4b26fffc4bb9e37 to 43b4ca56d5343d878a36848dc68ce21816033cb5
-  - c0377546 2026-12-23T15:33:50Z OCPBUGS-150716: e2e-ocl: drop storage MC and overrides from rollout test
-  - 41ff24bf 2026-12-18T14:50:40Z OCPBUGS-157792: certrotation: canonicalize IPs in cert hostnames
-  - 222e1c4d 2026-12-18T09:28:56Z OCPBUGS-153452: configure-ovs: don't escape ':' when listing cloned profiles
-  - 08c8c0b6 2026-12-15T23:28:03Z OCPBUGS-128502: order chrony-wait after ovs-configuration
-  - 3df47cbc 2026-12-15T15:40:25Z test: clarify skopeo version comparison case names
-  - 1d3680de 2026-12-15T15:40:22Z OCPBUGS-149748: compare skopeo release versions for Sigstore
-  - 9ae77561 2026-12-10T22:34:31-05:00 mosb: add 'patch' verb back for 'configmaps' resource
-
-- ovn-kubernetes image-amd64 a684fee170b470a985ca594d4ae4043a36a6b2bc to 3845b49f81b77654171f75f59007d105f3186358
-  - 8678d031 2026-11-23T15:41:22+05:30 evpn: fix nil dereference in shouldDeleteNeighbors
+- openshift-controller-manager embedded-component f33af2098ca26cd602b452645e29e3072088e6cc to 912d61166bcd57ea80c5d817d73fd3184ff81719
+  - 75b3b29 2026-11-06T02:00:43Z Address CVE-2026-116591
+  - 170d02d 2026-11-06T02:00:43Z Address CVE-2026-116591 (vendor changes)
 

@@ -1,6 +1,6 @@
 {
   "release": {
-    "base": "4.22.0-0.nightly-arm64-2026-12-27-233949"
+    "base": "4.22.0-0.nightly-arm64-2026-12-30-233949"
   },
   "images": {
     "cli": "quay.io/openshift-release-dev/ocp-v4.0-art-dev@sha256:459f091fb7d87406f4afa7ba4ba6cb7d701ccebcbaaa09756a0f18abc17e527c",
