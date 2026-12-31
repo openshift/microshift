@@ -116,5 +116,10 @@ func crNameForRemote(nextHop net.IP) string {
 	s := nextHop.String()
 	s = strings.ReplaceAll(s, ".", "-")
 	s = strings.ReplaceAll(s, ":", "-")
+	if strings.HasSuffix(s, "-") {
+		// Names must end alphanumeric; a trailing "::" becomes "--".
+		// RFC 5952 never emits "::0", so the suffix cannot collide.
+		s += "0"
+	}
 	return "c2cc-" + s
 }
