@@ -1,3 +1,0 @@
-- machine-config-operator embedded-component 1094a86e676eebb3e01c692e8355a344c820d030 to a1131a6c7cf199afc3daf7865f9318bd340518c4
-  - 71687650 2026-11-28T05:36:19+00:00 mcs: replace wildcard permissions with explicit verbs
-
