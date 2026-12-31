@@ -1,0 +1,7 @@
+- cluster-ingress-operator embedded-component f1c253a8c26d112c12300e2d76eacab625269ebd to ef284f738fe2b430cf693f02743fffc98621ca67
+  - 89c5cb54 2026-12-21T14:12:43Z OCPBUGS-160951: Harden NLB node SG rule cleanup
+  - 1bb0aae1 2026-12-21T13:47:28Z OCPBUGS-160951: Clean up leaked NLB node SG rules
+
+- openshift-controller-manager embedded-component 85ff3b2f27f87848db905d77fae1b100c24b3526 to 49c17ee61e93ea42161d545e298338f6433c0273
+  - 2554af9 2026-12-16T11:57:23Z NO-JIRA: Address CVE-2026-116591 via upstream bump
+
