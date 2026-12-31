@@ -1,7 +1,7 @@
 https://github.com/openshift/api embedded-component 40a487067b991b4374b3a4bd065b7eee23c29945
 https://github.com/openshift/cluster-csi-snapshot-controller-operator embedded-component 41e9a6ccf361de2b37c0e91c2e03fb7fec31a634
 https://github.com/openshift/cluster-dns-operator embedded-component 09e58b646c01e9ab8a3615dfeefcde6d291b621e
-https://github.com/openshift/cluster-ingress-operator embedded-component f1c253a8c26d112c12300e2d76eacab625269ebd
+https://github.com/openshift/cluster-ingress-operator embedded-component ef284f738fe2b430cf693f02743fffc98621ca67
 https://github.com/openshift/cluster-kube-apiserver-operator embedded-component 315b80916bf19708a5a2967c2857ce033b2e0499
 https://github.com/openshift/cluster-kube-controller-manager-operator embedded-component 47571e0e3eebc0994b7df6e4e335b269839d2d19
 https://github.com/openshift/cluster-kube-scheduler-operator embedded-component 449df20e3d95bd0f337be913880fab40f131e51f
@@ -13,7 +13,7 @@ https://github.com/openshift/etcd embedded-component d122cd764a72ee4c681acfa5bb3
 https://github.com/openshift/kubernetes embedded-component 271d73d084dceec046417a0fe3f5fa7fbb8cce1d
 https://github.com/openshift/kubernetes-kube-storage-version-migrator embedded-component c67b43a2519e63f02e4be27ae6c8d4edcbc75950
 https://github.com/openshift/machine-config-operator embedded-component 8dbf77f501c8cff75c94170c84266d956c8f5ec0
-https://github.com/openshift/openshift-controller-manager embedded-component 85ff3b2f27f87848db905d77fae1b100c24b3526
+https://github.com/openshift/openshift-controller-manager embedded-component 49c17ee61e93ea42161d545e298338f6433c0273
 https://github.com/openshift/operator-framework-olm embedded-component 68916cc3ed7e6892fca2d81f24a74ba37d023303
 https://github.com/openshift/route-controller-manager embedded-component e15fbc10e5e770c771b2d1364c3c2b08121e3e7a
 https://github.com/openshift/service-ca-operator embedded-component c11508b1b2c5729c3d9ee8d1dd1f40b070ff4121
