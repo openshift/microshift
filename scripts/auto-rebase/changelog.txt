@@ -1,4 +1,0 @@
-- openshift-controller-manager embedded-component 726a0562818b68faccfa130ae7ea17ff42915418 to b389ca68da5f301d31cdbb4d3acbb0270f37b56f
-  - 8f5e80c 2026-11-06T01:24:05Z Address CVE-2026-116591
-  - 39a61c6 2026-11-06T01:24:05Z Address CVE-2026-116591 (vendor changes)
-
