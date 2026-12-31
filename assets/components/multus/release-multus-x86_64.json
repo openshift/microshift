@@ -1,6 +1,6 @@
 {
   "release": {
-    "base": "4.20.0-0.nightly-2026-12-26-212158"
+    "base": "4.20.0-0.nightly-2026-12-30-092158"
   },
   "images": {
     "multus-cni-microshift": "quay.io/openshift-release-dev/ocp-v4.0-art-dev@sha256:83dd1810d951d8023fc5e8d50d146f5228fd7ea949520c86743165e3fa5084ce",
