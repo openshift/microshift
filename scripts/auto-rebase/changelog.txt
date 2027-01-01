@@ -1,0 +1,5 @@
+- cluster-ingress-operator embedded-component b2142f04c847759378b2fb2b7731bf5ba5bef114 to ab708f7e08dac9c2082438d7de68f864e6fcf52a
+  - 75eb49ac 2026-12-20T00:34:15Z OCPBUGS-160386: Wait for manager start in late-registration test
+  - a3558154 2026-12-20T00:34:15Z OCPBUGS-160386: Report fake manager start errors in tests
+  - 83efec1e 2026-12-20T00:34:15Z OCPBUGS-160386: Run Gateway API dependent controllers under the manager
+

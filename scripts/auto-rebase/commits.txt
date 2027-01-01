@@ -1,7 +1,7 @@
 https://github.com/openshift/api embedded-component 889c1f5c276a3d8fd57adad88c8ffcf1b4e3d3f4
 https://github.com/openshift/cluster-csi-snapshot-controller-operator embedded-component 41e9a6ccf361de2b37c0e91c2e03fb7fec31a634
 https://github.com/openshift/cluster-dns-operator embedded-component 09e58b646c01e9ab8a3615dfeefcde6d291b621e
-https://github.com/openshift/cluster-ingress-operator embedded-component b2142f04c847759378b2fb2b7731bf5ba5bef114
+https://github.com/openshift/cluster-ingress-operator embedded-component ab708f7e08dac9c2082438d7de68f864e6fcf52a
 https://github.com/openshift/cluster-kube-apiserver-operator embedded-component 2338c31f527f7e15e6a90fad4e36d4aed129d7a9
 https://github.com/openshift/cluster-kube-controller-manager-operator embedded-component e141b220495630a4bb91221afb0f52740053acc5
 https://github.com/openshift/cluster-kube-scheduler-operator embedded-component 449df20e3d95bd0f337be913880fab40f131e51f
