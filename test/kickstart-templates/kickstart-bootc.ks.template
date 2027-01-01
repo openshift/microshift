@@ -3,6 +3,21 @@
 %include /main-network.cfg
 %include /main-ostreecontainer.cfg
 
+%post --nochroot --log=/dev/console --erroronfail
+if REPLACE_CRIO_CONFIG_COMPAT ; then
+    set -e
+    # Adapt the containers-common 6.0 configuration for the EL9-built CRI-O.
+    # Download into the installer filesystem, not the deployed image.
+    compat_tool=$(mktemp /tmp/crio-config-compat.XXXXXXXX)
+    trap 'rm -f "${compat_tool}"' EXIT
+    curl --fail --silent --show-error --retry 3 --connect-timeout 10 --max-time 60 \
+        --output "${compat_tool}" 'REPLACE_CRIO_COMPAT_URL'
+    printf '%s  %s\n' 'REPLACE_CRIO_COMPAT_SHA256' "${compat_tool}" | sha256sum --check
+    chmod +x "${compat_tool}"
+    "${compat_tool}" --root /mnt/sysroot
+fi
+%end
+
 %post --log=/dev/console --erroronfail
 
 %include /post-microshift.cfg

@@ -118,6 +118,20 @@ Templates live in `test/kickstart-templates/`:
 
 Templates use `REPLACE_*` placeholder variables substituted at runtime (e.g., `REPLACE_BOOT_COMMIT_REF`, `REPLACE_PULL_SECRET`, `REPLACE_HOST_NAME`).
 
+### CRI-O Configuration Compatibility
+
+CentOS Stream 10 ships `containers-common` 6.0, which moves the vendor defaults to `/usr/share/containers` and splits the storage configuration into drop-in directories. The EL9-built CRI-O only reads `/etc/containers` and a single `storage.conf`, so signed Red Hat image pulls fail and storage settings are lost ([OCPBUGS-129494](https://redhat.atlassian.net/browse/OCPBUGS-129494), closed Won't Do).
+
+Scenarios that must run against a functional CRI-O on CentOS Stream 10 set the following in the scenario file:
+
+```bash
+CRIO_CONFIG_COMPAT=true
+```
+
+The `crio-config-compat` tool (`tools/crio-config-compat/`, built by `scripts/fetch_tools.sh`) is staged alongside the VM's Kickstart on the test harness HTTP server. A guarded `kickstart-bootc.ks.template` `%post --nochroot` section downloads and verifies it against the SHA-256 recorded in the Kickstart. The installer runs it against the installed filesystem before the chrooted configuration and the first boot, then removes the temporary binary. The tool copies the missing signature configuration into `/etc/containers`, generates a private `/etc/crio/storage.conf` from the split vendor defaults using the native `containers/storage` configuration loading, and selects it for CRI-O only through a systemd drop-in. Administrator-provided configuration is preserved.
+
+The setting is disabled by default and does not affect CentOS Stream 9, RHEL or ostree scenarios. The tool checks the installed `cri-o` and `containers-common` RPM versions and releases before making changes. If either package changes, test the new combination without the workaround first. Remove the workaround if it is no longer needed; otherwise revalidate it before updating the expected package versions.
+
 ### Network Configurations
 
 VMs can be provisioned with different network setups:
@@ -133,6 +147,7 @@ VMs can be provisioned with different network setups:
 Test suites live in `test/suites/`, organized by feature area:
 
 - `standard1/`, `standard2/` — core functionality
+- `crio/` — signed image pulls and live CRI-O storage configuration on CentOS Stream bootc
 - `certificates/` — certificate status, renewal, custom certificates, and CA bundles
 - `certificates-rotation/` — automatic certificate rotation and recovery from expired CAs
 - `backup/` — backup/restore operations
