@@ -25,7 +25,7 @@ scenario_create_vms() {
 
     LVM_SYSROOT_SIZE=20480 prepare_kickstart host1 kickstart-bootc.ks.template cos10-bootc-source-optionals
     # Three nics - one for sriov, one for macvlan, another for ipvlan (they cannot enslave the same interface)
-    launch_vm centos10-bootc --network "${networks}" --vm_disksize 25 --vm_vcpus 4
+    launch_vm centos10-bootc --network "${networks}" --vm_disksize 30 --vm_vcpus 6 --vm_memory 8192
 }
 
 scenario_remove_vms() {

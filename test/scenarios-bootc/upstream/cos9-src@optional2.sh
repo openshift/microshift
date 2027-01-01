@@ -11,7 +11,7 @@ GREENBOOT_TIMEOUT=1200
 
 scenario_create_vms() {
     LVM_SYSROOT_SIZE=20480 prepare_kickstart host1 kickstart-bootc.ks.template cos9-bootc-source-optionals
-    launch_vm centos9-bootc --vm_disksize 25 --vm_vcpus 4
+    launch_vm centos9-bootc --vm_disksize 30 --vm_vcpus 6 --vm_memory 8192
 }
 
 scenario_remove_vms() {
