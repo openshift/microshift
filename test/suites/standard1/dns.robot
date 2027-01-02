@@ -53,12 +53,11 @@ Dynamic Hosts File Update Without Restart
     [Documentation]    Verify hosts file changes are reflected without MicroShift or pod restarts
     [Setup]    Setup With Custom Hosts File
     Resolve Host From Pod    ${HOSTNAME}
-    ${updated_hostname}=    Generate Random HostName
-    Add Entry To Hosts    ${FAKE_LISTEN_IP}    ${updated_hostname}    ${CUSTOM_HOSTS_FILE}
-    Resolve Host From Pod    ${updated_hostname}
-    [Teardown]    Run Keywords
-    ...    Remove Entry From Hosts    ${updated_hostname}    ${CUSTOM_HOSTS_FILE}
-    ...    AND    Teardown Hosts File    ${HOSTNAME}
+    ${UPDATED_HOSTNAME}=    Generate Random HostName
+    VAR    ${UPDATED_HOSTNAME}=    ${UPDATED_HOSTNAME}    scope=TEST
+    Add Entry To Hosts    ${FAKE_LISTEN_IP}    ${UPDATED_HOSTNAME}    ${CUSTOM_HOSTS_FILE}
+    Resolve Host From Pod    ${UPDATED_HOSTNAME}
+    [Teardown]    Teardown Dynamic Hosts File Update
 
 Disable CoreDNS Hosts And Verify ConfigMap Removed
     [Documentation]    Enable CoreDNS hosts, then disable it and verify hosts-file configmap is removed
@@ -118,6 +117,15 @@ Teardown Hosts File
     ...    Remove Fake IP From NIC    ${FAKE_LISTEN_IP}
     ...    AND
     ...    Remove Drop In MicroShift Config    20-dns
+
+Teardown Dynamic Hosts File Update
+    [Documentation]    Remove the extra custom hosts entry when its hostname was generated,
+    ...    then always run the base hosts file teardown
+    ${extra_hostname}=    Get Variable Value    ${UPDATED_HOSTNAME}    ${EMPTY}
+    IF    "${extra_hostname}" != "${EMPTY}"
+        Remove Entry From Hosts    ${extra_hostname}    ${CUSTOM_HOSTS_FILE}
+    END
+    Teardown Hosts File    ${HOSTNAME}
 
 Check CoreDNS Hosts Feature
     [Documentation]    Skip suite if CoreDNS hosts feature is not available
