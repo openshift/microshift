@@ -49,10 +49,16 @@ SSH Connection To MicroShift Host Should Be Functional
 
 Reboot MicroShift Host
     [Documentation]    Reboot the MicroShift host, waiting until SSH connection
-    ...    is working again and boot identifier changes. Exactly one reboot
-    ...    should have happened. Returns the new boot identifier.
+    ...    is working again and boot identifier changes. Returns the new boot
+    ...    identifier.
+    ...
+    ...    By default, exactly one reboot should have happened. Callers that expect
+    ...    the host to reboot again on its own (e.g. greenboot rebooting a failing
+    ...    deployment) set '${exact_reboot_count}' to ${FALSE}, which requires at
+    ...    least one reboot instead.
     ...
     ...    Expects that initial SSH connection to MicroShift host is active.
+    [Arguments]    ${exact_reboot_count}=${TRUE}
 
     # Save the initial boot identifier and number of reboots
     ${bootid}=    Get Current Boot Id
@@ -65,10 +71,15 @@ Reboot MicroShift Host
     ${cur_bootid}=    Wait Until Keyword Succeeds    5m    5s
     ...    System Should Be Rebooted    ${bootid}
 
-    # Verify that there was exactly one reboot
+    # Verify that there was exactly one reboot, or at least one if more are expected
     ${cur_reboots}=    Get Last Reboots Count
     ${exp_reboots}=    Evaluate    ${reboots} + 1
-    Should Be Equal As Integers    ${cur_reboots}    ${exp_reboots}
+    IF    ${exact_reboot_count}
+        Should Be Equal As Integers    ${cur_reboots}    ${exp_reboots}
+    ELSE
+        Should Be True    ${cur_reboots} >= ${exp_reboots}
+        ...    msg=Expected reboot count >= ${exp_reboots}, got ${cur_reboots}
+    END
 
     RETURN    ${cur_bootid}
 

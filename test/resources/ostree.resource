@@ -52,7 +52,9 @@ Deploy Commit Expecting A Rollback
     ${deploy_id}=    Deploy Commit    ${ref}    ${write_agent_cfg}    ${registry_url}
 
     Write Greenboot Microshift Wait Timeout    90
-    Reboot MicroShift Host
+    # The new deployment is expected to fail greenboot, which reboots the host
+    # again, possibly before the reboot count is read: require at least one reboot.
+    Reboot MicroShift Host    exact_reboot_count=${FALSE}
 
     Log To Console    "System rebased to ${ref} and rebooted - waiting for system to roll back"
     Wait Until Keyword Succeeds    20m    15s
