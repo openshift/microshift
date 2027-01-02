@@ -35,6 +35,7 @@ New Deployment Is Consistently Unhealthy And Rolls Back
     ...    True
     ...    ${BOOTC_REGISTRY}
 
+    Wait Until Greenboot Health Check Exited
     Wait For MicroShift Service
     Backup Should Exist    ${backup}
 
